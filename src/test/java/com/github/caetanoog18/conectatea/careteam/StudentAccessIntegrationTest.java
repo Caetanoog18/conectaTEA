@@ -96,7 +96,6 @@ class StudentAccessIntegrationTest {
         readProfile(student.getId()).andExpect(status().isOk());
 
         UUID secondSchool = UUID.randomUUID();
-        database.execute("ALTER TABLE institutions DROP CONSTRAINT uk_institutions_singleton");
         database.update("""
                 INSERT INTO institutions (id, name, email, city, state)
                 VALUES (?, 'Secondary school', 'secondary@example.org', 'Blumenau', 'SC')

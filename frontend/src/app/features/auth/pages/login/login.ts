@@ -51,7 +51,10 @@ export class Login {
             this.route.snapshot.queryParamMap.get(
               'returnUrl') ?? '/dashboard';
 
-          void this.router.navigateByUrl(returnUrl);
+          void this.router.navigate(['/schools'], {
+            queryParams: {returnUrl},
+            replaceUrl: true
+          });
         },
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(this.resolveErrorMessage(error));

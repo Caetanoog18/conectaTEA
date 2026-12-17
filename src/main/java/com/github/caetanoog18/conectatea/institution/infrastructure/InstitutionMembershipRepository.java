@@ -33,6 +33,7 @@ public interface InstitutionMembershipRepository
             """, nativeQuery = true)
     void registerAccount(@Param("institutionId") UUID institutionId, @Param("userId") UUID userId);
 
+    @EntityGraph(attributePaths = "institution")
     @Query("""
             SELECT membership
             FROM InstitutionMembership membership
@@ -44,6 +45,7 @@ public interface InstitutionMembershipRepository
             """)
     List<InstitutionMembership> findActiveByUserEmail(@Param("email") String email);
 
+    @EntityGraph(attributePaths = "institution")
     @Query("""
             SELECT membership
             FROM InstitutionMembership membership

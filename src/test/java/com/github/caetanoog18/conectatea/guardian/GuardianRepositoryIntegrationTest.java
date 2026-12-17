@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.guardian;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.guardian.domain.Guardian;
 import com.github.caetanoog18.conectatea.guardian.domain.GuardianRelationship;
@@ -28,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
+@Sql("/school.sql")
 class GuardianRepositoryIntegrationTest {
     @Autowired
     private GuardianRepository guardianRepository;

@@ -18,6 +18,7 @@ import com.github.caetanoog18.conectatea.shared.domain.Cpf;
 import com.github.caetanoog18.conectatea.shared.domain.CpfAlreadyInUseException;
 import com.github.caetanoog18.conectatea.shared.domain.RegistrationConflictException;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,13 +38,17 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuditedOperation auditedOperation;
 
+    private final String platformEmail;
+
     public UserService(
+            @Value("${app.platform.admin-email:${app.bootstrap.admin.email:}}") String platformEmail,
             InstitutionMembershipRepository memberships,
             CurrentInstitutionService institutions,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuditedOperation auditedOperation
     ) {
+        this.platformEmail = platformEmail.trim();
         this.memberships = memberships;
         this.institutions = institutions;
         this.userRepository = userRepository;
@@ -122,6 +127,10 @@ public class UserService {
 
         if (!request.active() && user.getEmail().equalsIgnoreCase(authenticatedEmail)) {
             throw new SelfDeactivationException();
+        }
+
+        if (!request.active() && user.getEmail().equalsIgnoreCase(platformEmail)) {
+            throw new RegistrationConflictException();
         }
 
         boolean singleMembership = memberships.countById_UserId(userId) == 1;

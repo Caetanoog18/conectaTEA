@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.student;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.student.domain.Student;
 import com.github.caetanoog18.conectatea.student.infrastructure.StudentRepository;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
+@Sql("/school.sql")
 class StudentRepositoryIntegrationTest {
     @Autowired
     private StudentRepository studentRepository;

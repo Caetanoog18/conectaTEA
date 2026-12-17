@@ -10,7 +10,6 @@ public final class SecondSchool {
 
     public static UUID create(JdbcTemplate database) {
         UUID id = UUID.randomUUID();
-        database.execute("ALTER TABLE institutions DROP CONSTRAINT uk_institutions_singleton");
         database.update("""
                 INSERT INTO institutions (id, name, email, city, state)
                 VALUES (?, 'Secondary school', 'secondary@example.org', 'Blumenau', 'SC')

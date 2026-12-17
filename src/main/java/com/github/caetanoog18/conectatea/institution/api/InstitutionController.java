@@ -27,9 +27,9 @@ import java.net.URI;
 @Tag(
         name = "Instituição",
         description = """
-                Cadastro da única instituição desta instalação.
+                Cadastro de instituições e manutenção da escola selecionada.
                 A consulta exige autenticação.
-                Criação e atualização exigem ADMINISTRATOR no JWT.
+                O administrador da plataforma cria escolas. O administrador local atualiza a sua escola.
                 """
 )
 @ApiResponse(
@@ -48,7 +48,7 @@ public class InstitutionController {
     @Operation(
             operationId = "createInstitution",
             summary = "Cadastrar a instituição",
-            description = "Permitido somente quando ainda não existe instituição cadastrada.",
+            description = "Exige a conta administrativa da plataforma.",
             responses = {
                     @ApiResponse(
                             responseCode = "201",
@@ -70,7 +70,7 @@ public class InstitutionController {
                     ),
                     @ApiResponse(
                             responseCode = "409",
-                            description = "Já existe uma instituição cadastrada"
+                            description = "CNPJ já cadastrado"
                     )
             }
     )

@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.consent;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentStatus;
@@ -36,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
+@Sql("/school.sql")
 class ConsentTermRepositoryIntegrationTest {
     @Autowired
     private ConsentTermRepository consentTermRepository;

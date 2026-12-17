@@ -1,18 +1,19 @@
 package com.github.caetanoog18.conectatea.support;
 
+import org.springframework.test.context.jdbc.Sql;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
 
+@Sql("/school.sql")
 public abstract class RegistrationIntegrationSupport {
     @Autowired
     private JdbcTemplate database;
 
     @BeforeEach
     protected void prepareRegistrationAccess() {
-        insertSchool("Primary");
         insertAccount("ADMINISTRATOR");
         insertAccount("PEDAGOGICAL_COORDINATOR");
         insertAccount("TEACHER");
@@ -37,7 +38,6 @@ public abstract class RegistrationIntegrationSupport {
     }
 
     protected UUID insertStudentInSecondSchool() {
-        database.execute("ALTER TABLE institutions DROP CONSTRAINT uk_institutions_singleton");
         UUID institutionId = insertSchool("Secondary");
         UUID studentId = UUID.randomUUID();
 

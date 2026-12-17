@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.observation;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.identity.domain.User;
@@ -34,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
+@Sql("/school.sql")
 class ObservationRepositoryIntegrationTest {
     @Autowired
     private ObservationRepository observationRepository;

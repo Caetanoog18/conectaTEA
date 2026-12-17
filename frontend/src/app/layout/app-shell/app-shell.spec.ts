@@ -9,6 +9,7 @@ describe('AppShell', () => {
   let fixture: ComponentFixture<AppShell>;
 
   const auth = {
+    schoolName: () => 'Alpha',
     getCurrentUserEmail: vi.fn(),
     getCurrentUserRoles: vi.fn(),
     logout: vi.fn()
@@ -41,6 +42,7 @@ describe('AppShell', () => {
   it('should start with the mobile menu closed', async () => {
     await setup();
 
+    expect(fixture.nativeElement.textContent).toContain('Alpha');
     expect(component.menuOpen()).toBe(false);
   });
 

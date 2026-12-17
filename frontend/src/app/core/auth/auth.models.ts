@@ -8,6 +8,7 @@ export interface TokenResponse {
 
 export interface JwtPayload {
   sub?: string;
+  institution_id?: string;
   exp?: number;
   iat?: number;
   roles?: string[];

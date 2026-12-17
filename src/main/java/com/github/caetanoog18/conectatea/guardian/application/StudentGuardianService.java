@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.guardian.application;
 
+import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.guardian.api.dto.CreateStudentGuardianLinkRequest;
@@ -29,17 +30,20 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class StudentGuardianService {
+    private final RegistrationAccess access;
     private final StudentGuardianRepository linkRepository;
     private final StudentRepository studentRepository;
     private final GuardianRepository guardianRepository;
     private final AuditedOperation auditedOperation;
 
     public StudentGuardianService(
+            RegistrationAccess access,
             StudentGuardianRepository linkRepository,
             StudentRepository studentRepository,
             GuardianRepository guardianRepository,
             AuditedOperation auditedOperation
     ) {
+        this.access = access;
         this.linkRepository = linkRepository;
         this.studentRepository = studentRepository;
         this.guardianRepository = guardianRepository;
@@ -77,6 +81,8 @@ public class StudentGuardianService {
                 request.primaryContact()
         );
 
+        link.assignInstitution(access.institutionId());
+
         return StudentGuardianResponse.from(save(link));
     }
 
@@ -84,7 +90,7 @@ public class StudentGuardianService {
         findStudent(studentId);
 
         return linkRepository
-                .findAllByStudent_IdOrderByGuardian_FullNameAsc(studentId)
+                .findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(access.institutionId(), studentId)
                 .stream()
                 .map(StudentGuardianResponse::from)
                 .toList();
@@ -94,7 +100,7 @@ public class StudentGuardianService {
         findGuardian(guardianId);
 
         return linkRepository
-                .findAllByGuardian_IdOrderByStudent_FullNameAsc(guardianId)
+                .findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(access.institutionId(), guardianId)
                 .stream()
                 .map(StudentGuardianResponse::from)
                 .toList();
@@ -150,16 +156,20 @@ public class StudentGuardianService {
     }
 
     private Student findStudent(UUID studentId) {
-        return studentRepository.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
+        return studentRepository
+                .findByIdAndInstitutionId(studentId, access.institutionId())
+                .orElseThrow(() -> new StudentNotFoundException(studentId));
     }
 
     private Guardian findGuardian(UUID guardianId) {
-        return guardianRepository.findById(guardianId).orElseThrow(() -> new GuardianNotFoundException(guardianId));
+        return guardianRepository
+                .findByIdAndInstitutionId(guardianId, access.institutionId())
+                .orElseThrow(() -> new GuardianNotFoundException(guardianId));
     }
 
     private StudentGuardian findLink(UUID studentId, UUID guardianId) {
         return linkRepository
-                .findByStudent_IdAndGuardian_Id(studentId, guardianId)
+                .findByInstitutionIdAndStudent_IdAndGuardian_Id(access.institutionId(), studentId, guardianId)
                 .orElseThrow(StudentGuardianLinkNotFoundException::new);
     }
 

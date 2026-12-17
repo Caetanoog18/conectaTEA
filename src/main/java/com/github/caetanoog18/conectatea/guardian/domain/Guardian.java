@@ -21,7 +21,10 @@ public class Guardian {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "user_id", unique = true)
+    @Column(name = "institution_id", updatable = false)
+    private UUID institutionId;
+
+    @Column(name = "user_id")
     private UUID userId;
 
     @Column(name = "full_name", nullable = false, length = 120)
@@ -73,6 +76,18 @@ public class Guardian {
     ) {
         update(fullName, cpf, email, phone, userId);
         this.active = true;
+    }
+
+    public UUID getInstitutionId() {
+        return institutionId;
+    }
+
+    public void assignInstitution(UUID institutionId) {
+        if (this.institutionId != null || id != null) {
+            throw new IllegalStateException("Institution assignment is only allowed before creation");
+        }
+
+        this.institutionId = java.util.Objects.requireNonNull(institutionId);
     }
 
     public UUID getId() {

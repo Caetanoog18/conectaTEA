@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.student;
 
+import com.github.caetanoog18.conectatea.support.RegistrationIntegrationSupport;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.student.domain.Student;
 import com.github.caetanoog18.conectatea.student.infrastructure.StudentRepository;
@@ -43,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class StudentManagementIntegrationTest {
+class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -275,7 +276,8 @@ class StudentManagementIntegrationTest {
     }
 
     private static RequestPostProcessor withRole(String role) {
-        return jwt().authorities(new SimpleGrantedAuthority("ROLE_" + role));
+        return jwt().jwt(token -> token.subject(role + "@example.org"))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
     private AuditEvent auditEventFrom(MvcResult result) {
@@ -340,5 +342,18 @@ class StudentManagementIntegrationTest {
                 .andExpect(status().isBadRequest());
 
         assertThat(studentRepository.count()).isZero();
+    }
+
+    @Test
+    void shouldHideStudentsFromAnotherInstitution() throws Exception {
+        UUID otherStudentId = insertStudentInSecondSchool();
+
+        mockMvc.perform(get("/api/students").with(withRole("ADMINISTRATOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+
+        mockMvc.perform(get("/api/students/{studentId}", otherStudentId)
+                        .with(withRole("ADMINISTRATOR")))
+                .andExpect(status().isNotFound());
     }
 }

@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.student.application;
 
+import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.shared.api.dto.PagedResponse;
@@ -26,13 +27,16 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class StudentService {
+    private final RegistrationAccess access;
     private final StudentRepository studentRepository;
     private final AuditedOperation auditedOperation;
 
     public StudentService(
+            RegistrationAccess access,
             StudentRepository studentRepository,
             AuditedOperation auditedOperation
     ) {
+        this.access = access;
         this.studentRepository = studentRepository;
         this.auditedOperation = auditedOperation;
     }
@@ -50,13 +54,13 @@ public class StudentService {
     }
 
     private StudentResponse createStudent(StudentRequest request) {
-        if (studentRepository.existsByEnrollmentNumberIgnoreCase(request.enrollmentNumber())) {
+        if (studentRepository.existsByInstitutionIdAndEnrollmentNumberIgnoreCase(access.institutionId(), request.enrollmentNumber())) {
             throw new EnrollmentNumberAlreadyInUseException();
         }
 
         String cpf = Cpf.normalize(request.cpf());
 
-        if (studentRepository.existsByCpf(cpf)) {
+        if (studentRepository.existsByInstitutionIdAndCpf(access.institutionId(), cpf)) {
             throw new CpfAlreadyInUseException();
         }
 
@@ -71,13 +75,15 @@ public class StudentService {
                 cpf
         );
 
+        student.assignInstitution(access.institutionId());
+
         return StudentResponse.from(save(student));
     }
 
     public PagedResponse<StudentResponse> findAll(int page, int size) {
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "fullName"));
 
-        Page<StudentResponse> students = studentRepository.findAll(pageable).map(StudentResponse::from);
+        Page<StudentResponse> students = studentRepository.findAllByInstitutionId(access.institutionId(), pageable).map(StudentResponse::from);
 
         return PagedResponse.from(students);
     }
@@ -99,13 +105,13 @@ public class StudentService {
     private StudentResponse updateStudent(UUID studentId, StudentRequest request) {
         Student student = findStudent(studentId);
 
-        if (studentRepository.existsByEnrollmentNumberIgnoreCaseAndIdNot(request.enrollmentNumber(), studentId)) {
+        if (studentRepository.existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(access.institutionId(), request.enrollmentNumber(), studentId)) {
             throw new EnrollmentNumberAlreadyInUseException();
         }
 
         String cpf = Cpf.normalize(request.cpf());
 
-        if (studentRepository.existsByCpfAndIdNot(cpf, studentId)) {
+        if (studentRepository.existsByInstitutionIdAndCpfAndIdNot(access.institutionId(), cpf, studentId)) {
             throw new CpfAlreadyInUseException();
         }
 
@@ -150,7 +156,9 @@ public class StudentService {
     }
 
     private Student findStudent(UUID studentId) {
-        return studentRepository.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
+        return studentRepository
+                .findByIdAndInstitutionId(studentId, access.institutionId())
+                .orElseThrow(() -> new StudentNotFoundException(studentId));
     }
 
     private Student save(Student student) {

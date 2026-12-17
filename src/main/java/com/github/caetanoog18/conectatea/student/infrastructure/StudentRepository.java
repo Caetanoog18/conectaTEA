@@ -15,6 +15,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
+    Page<Student> findAllByInstitutionId(UUID institutionId, Pageable pageable);
+
+    Optional<Student> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(UUID institutionId, String enrollmentNumber);
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(UUID institutionId, String enrollmentNumber, UUID id);
+    boolean existsByInstitutionIdAndCpf(UUID institutionId, String cpf);
+    boolean existsByInstitutionIdAndCpfAndIdNot(UUID institutionId, String cpf, UUID id);
+
     Optional<Student> findByEnrollmentNumberIgnoreCase(String enrollmentNumber);
 
     boolean existsByEnrollmentNumberIgnoreCase(String enrollmentNumber);

@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.guardian;
 
+import com.github.caetanoog18.conectatea.support.RegistrationIntegrationSupport;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditEvent;
@@ -45,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class GuardianManagementIntegrationTest {
+class GuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -300,7 +301,8 @@ class GuardianManagementIntegrationTest {
     }
 
     private static RequestPostProcessor withRole(String role) {
-        return jwt().authorities(new SimpleGrantedAuthority("ROLE_" + role));
+        return jwt().jwt(token -> token.subject(role + "@example.org"))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
     private AuditEvent auditEventFrom(MvcResult result) {

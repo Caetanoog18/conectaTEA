@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.institution.application;
 
+import com.github.caetanoog18.conectatea.identity.domain.User;
 import com.github.caetanoog18.conectatea.institution.domain.InstitutionMembership;
 import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionMembershipRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -38,6 +39,16 @@ public class CurrentInstitutionService {
         return resolveMembership(email, institutionId);
     }
 
+    public UUID requireMatchingAccount(User account) {
+        InstitutionContext context = getCurrent();
+
+        if (!context.userId().equals(account.getId()) || context.role() != account.getRole()) {
+            throw accessDenied();
+        }
+
+        return context.institutionId();
+    }
+
     public InstitutionContext requireAccess(UUID institutionId) {
         JwtAuthenticationToken authentication = getAuthentication();
         String email = getAuthenticatedEmail(authentication);
@@ -55,7 +66,6 @@ public class CurrentInstitutionService {
         if (!(authentication instanceof JwtAuthenticationToken jwt) || !jwt.isAuthenticated()) {
             throw accessDenied();
         }
-
         return jwt;
     }
 

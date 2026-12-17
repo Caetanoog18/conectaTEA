@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.careteam;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -51,6 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class StudentAccessIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
@@ -83,6 +86,38 @@ class StudentAccessIntegrationTest {
     private StudentGuardian guardianLink;
     private StudentProfessionalLink professionalLink;
     private RequestPostProcessor professionalToken;
+
+    @Autowired
+    private JdbcTemplate database;
+
+    @Test
+    void shouldRestrictAccessToTheSelectedSchool() throws Exception {
+        grantConsent();
+        readProfile(student.getId()).andExpect(status().isOk());
+
+        UUID secondSchool = UUID.randomUUID();
+        database.execute("ALTER TABLE institutions DROP CONSTRAINT uk_institutions_singleton");
+        database.update("""
+                INSERT INTO institutions (id, name, email, city, state)
+                VALUES (?, 'Secondary school', 'secondary@example.org', 'Blumenau', 'SC')
+                """, secondSchool);
+        database.update("""
+                INSERT INTO institution_memberships (institution_id, user_id, role, active)
+                VALUES (?, ?, ?, true)
+                """, secondSchool, professional.getId(), professional.getRole().name());
+
+        readDirectory().andExpect(status().isForbidden());
+
+        professionalToken = jwt()
+                .jwt(token -> token.subject(professional.getEmail())
+                        .claim("institution_id", secondSchool.toString()))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + professional.getRole().name()));
+
+        readDirectory().andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+        readProfile(student.getId()).andExpect(status().isForbidden());
+        readContacts().andExpect(status().isForbidden());
+    }
 
     @BeforeEach
     void setUp() {
@@ -369,7 +404,7 @@ class StudentAccessIntegrationTest {
                 .andExpect(status().isUnauthorized());
 
         mockMvc.perform(
-                get("/api/me/students/{studentId}/legal-guardians", student.getId()))
+                        get("/api/me/students/{studentId}/legal-guardians", student.getId()))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -546,7 +581,7 @@ class StudentAccessIntegrationTest {
     @Test
     void unauthenticatedRequestShouldBeRejected() throws Exception {
         mockMvc.perform(
-                get("/api/me/students/{studentId}", student.getId()))
+                        get("/api/me/students/{studentId}", student.getId()))
                 .andExpect(status().isUnauthorized());
     }
 

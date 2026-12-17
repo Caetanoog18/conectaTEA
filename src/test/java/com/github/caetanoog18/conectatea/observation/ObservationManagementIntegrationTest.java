@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.observation;
 
+import com.github.caetanoog18.conectatea.support.SchoolMembershipTest;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -53,7 +55,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class ObservationManagementIntegrationTest {
+@Sql("/school.sql")
+class ObservationManagementIntegrationTest extends SchoolMembershipTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
     @Autowired private StudentRepository studentRepository;
@@ -397,5 +400,14 @@ class ObservationManagementIntegrationTest {
 
     private static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    @Test
+    void inactiveMembershipShouldBlockObservationAccess() throws Exception {
+        grantConsent();
+        disableMembership(teacher.getId());
+
+        listAsTeacher().andExpect(status().isForbidden());
+        createAs(teacher).andExpect(status().isForbidden());
     }
 }

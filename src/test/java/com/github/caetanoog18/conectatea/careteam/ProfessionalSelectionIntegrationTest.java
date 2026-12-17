@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.careteam;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.identity.domain.User;
 import com.github.caetanoog18.conectatea.identity.domain.UserRole;
@@ -32,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class ProfessionalSelectionIntegrationTest {
     @Autowired
     private MockMvc mockMvc;

@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.timeline;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -53,6 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class TimelineIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private EntityManager entityManager;

@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.careteam.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.careteam.api.dto.AccessibleStudentResponse;
 import com.github.caetanoog18.conectatea.careteam.api.dto.LegalGuardianContactResponse;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -28,6 +29,7 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class StudentAccessService {
+    private final CurrentInstitutionService institutions;
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final StudentProfessionalLinkRepository linkRepository;
@@ -35,12 +37,14 @@ public class StudentAccessService {
     private final StudentGuardianRepository guardianLinkRepository;
 
     public StudentAccessService(
+            CurrentInstitutionService institutions,
             UserRepository userRepository,
             StudentRepository studentRepository,
             StudentProfessionalLinkRepository linkRepository,
             ConsentTermRepository consentRepository,
             StudentGuardianRepository guardianLinkRepository
     ) {
+        this.institutions = institutions;
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.linkRepository = linkRepository;
@@ -62,6 +66,7 @@ public class StudentAccessService {
         );
 
         var students = studentRepository.findAccessibleToProfessional(
+                institutions.requireMatchingAccount(professional),
                 professional.getId(),
                 ConsentStatus.ACTIVE,
                 now,
@@ -134,7 +139,8 @@ public class StudentAccessService {
             Instant now,
             LocalDate today
     ) {
-        Student student = studentRepository.findById(studentId)
+        Student student = studentRepository
+                .findByIdAndInstitutionId(studentId, institutions.requireMatchingAccount(professional))
                 .filter(Student::isActive)
                 .orElseThrow(StudentAccessService::denied);
 

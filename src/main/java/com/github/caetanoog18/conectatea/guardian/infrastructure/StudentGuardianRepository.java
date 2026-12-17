@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface StudentGuardianRepository extends JpaRepository<StudentGuardian, UUID> {
+    Optional<StudentGuardian> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
     Optional<StudentGuardian> findByInstitutionIdAndStudent_IdAndGuardian_Id(
             UUID institutionId,
             UUID studentId,

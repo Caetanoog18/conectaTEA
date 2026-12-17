@@ -21,6 +21,9 @@ public class AuditEvent {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "institution_id", updatable = false)
+    private UUID institutionId;
+
     @Column(name = "actor_user_id", updatable = false)
     private UUID actorUserId;
 
@@ -56,6 +59,19 @@ public class AuditEvent {
             UUID resourceId,
             UUID requestId
     ) {
+        this(actorUserId, action, outcome, studentId, resourceId, requestId, null);
+    }
+
+    public AuditEvent(
+            UUID actorUserId,
+            AuditAction action,
+            AuditOutcome outcome,
+            UUID studentId,
+            UUID resourceId,
+            UUID requestId,
+            UUID institutionId
+    ) {
+        this.institutionId = institutionId;
         this.actorUserId = actorUserId;
 
         this.action = Objects.requireNonNull(action, "Audit action is required");
@@ -70,6 +86,10 @@ public class AuditEvent {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getInstitutionId() {
+        return institutionId;
     }
 
     public UUID getActorUserId() {

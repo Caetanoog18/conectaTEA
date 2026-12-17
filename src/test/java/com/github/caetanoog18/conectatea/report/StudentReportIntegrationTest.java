@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.report;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import com.github.caetanoog18.conectatea.support.SecondSchool;
 import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
@@ -69,6 +71,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class StudentReportIntegrationTest {
+    @Autowired
+    private JdbcTemplate database;
+
+    @Test
+    void otherSchoolShouldNotGenerateReports() throws Exception {
+        UUID otherSchool = SecondSchool.addMember(database, teacher.getId());
+        var token = jwt().jwt(builder -> builder.subject(teacher.getEmail())
+                .claim("institution_id", otherSchool.toString()));
+
+        mockMvc.perform(reportRequest(FROM, TO).with(token)).andExpect(status().isForbidden());
+        mockMvc.perform(pdfRequest(FROM, TO).with(token)).andExpect(status().isForbidden());
+    }
+
     private static final Instant FROM = Instant.parse("2026-01-01T00:00:00Z");
     private static final Instant TO = Instant.parse("2026-02-01T00:00:00Z");
 

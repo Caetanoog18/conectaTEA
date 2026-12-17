@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.audit.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.api.dto.AuditEventResponse;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditEventFilter;
@@ -16,15 +17,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuditQueryService {
+    private final CurrentInstitutionService institutions;
     private final AuditEventQueryRepository queryRepository;
     private final UserRepository userRepository;
     private final AuditedOperation auditedOperation;
 
     public AuditQueryService(
+            CurrentInstitutionService institutions,
             AuditEventQueryRepository queryRepository,
             UserRepository userRepository,
             AuditedOperation auditedOperation
     ) {
+        this.institutions = institutions;
         this.queryRepository = queryRepository;
         this.userRepository = userRepository;
         this.auditedOperation = auditedOperation;
@@ -56,7 +60,7 @@ public class AuditQueryService {
                     }
 
                     var result = queryRepository
-                            .search(filter, PageRequest.of(page, size))
+                            .search(institutions.requireAdministrator(), filter, PageRequest.of(page, size))
                             .map(AuditEventResponse::from);
 
                     return PagedResponse.from(result);

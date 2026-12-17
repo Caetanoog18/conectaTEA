@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.report.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.observation.api.dto.ObservationResponse;
@@ -21,17 +22,20 @@ public class StudentReportService {
     private static final int MAX_OBSERVATIONS = 500;
     private static final Duration MAX_PERIOD = Duration.ofDays(366);
 
+    private final CurrentInstitutionService institutions;
     private final ReportAccessService reportAccessService;
     private final ObservationRepository observationRepository;
     private final AuditedOperation auditedOperation;
     private final StudentReportPdfRenderer pdfRenderer;
 
     public StudentReportService(
+            CurrentInstitutionService institutions,
             ReportAccessService reportAccessService,
             ObservationRepository observationRepository,
             AuditedOperation auditedOperation,
             StudentReportPdfRenderer pdfRenderer
     ) {
+        this.institutions = institutions;
         this.reportAccessService = reportAccessService;
         this.observationRepository = observationRepository;
         this.auditedOperation = auditedOperation;
@@ -78,6 +82,7 @@ public class StudentReportService {
         validatePeriod(request);
 
         var observations = observationRepository.findForReport(
+                institutions.getCurrent().institutionId(),
                 studentId,
                 access.purpose(),
                 request.from(),

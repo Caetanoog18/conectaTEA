@@ -25,8 +25,17 @@ public interface MedicalDocumentRepository extends JpaRepository<MedicalDocument
             )
             from MedicalDocument d
             where d.student.id = :studentId
+              and d.student.institutionId = :institutionId
             """)
-    Page<MedicalDocumentResponse> findMetadataByStudentId(@Param("studentId") UUID studentId, Pageable pageable);
+    Page<MedicalDocumentResponse> findMetadataByStudentId(
+            @Param("studentId") UUID studentId,
+            @Param("institutionId") UUID institutionId,
+            Pageable pageable
+    );
 
-    Optional<MedicalDocument> findByIdAndStudent_Id(UUID id, UUID studentId);
+    Optional<MedicalDocument> findByIdAndStudent_IdAndStudent_InstitutionId(
+            UUID id,
+            UUID studentId,
+            UUID institutionId
+    );
 }

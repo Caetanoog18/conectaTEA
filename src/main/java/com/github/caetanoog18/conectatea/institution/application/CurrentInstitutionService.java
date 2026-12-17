@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.institution.application;
 
+import java.util.Optional;
+import com.github.caetanoog18.conectatea.identity.domain.UserRole;
 import com.github.caetanoog18.conectatea.identity.domain.User;
 import com.github.caetanoog18.conectatea.institution.domain.InstitutionMembership;
 import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionMembershipRepository;
@@ -37,6 +39,31 @@ public class CurrentInstitutionService {
         UUID institutionId = parseInstitutionId(institutionClaim);
 
         return resolveMembership(email, institutionId);
+    }
+
+    public UUID requireAdministrator() {
+        InstitutionContext context = getCurrent();
+
+        if (context.role() != UserRole.ADMINISTRATOR) {
+            throw accessDenied();
+        }
+
+        return context.institutionId();
+    }
+
+    public Optional<UUID> findAuditInstitution(UUID actorId) {
+        if (actorId == null) {
+            return Optional.empty();
+        }
+
+        try {
+            InstitutionContext context = getCurrent();
+            return Optional.of(context)
+                    .filter(value -> actorId.equals(value.userId()))
+                    .map(InstitutionContext::institutionId);
+        } catch (AccessDeniedException exception) {
+            return Optional.empty();
+        }
     }
 
     public UUID requireMatchingAccount(User account) {

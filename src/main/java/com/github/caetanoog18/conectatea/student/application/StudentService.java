@@ -81,9 +81,18 @@ public class StudentService {
     }
 
     public PagedResponse<StudentResponse> findAll(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "fullName"));
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.asc("fullName"),
+                        Sort.Order.asc("id")
+                )
+        );
 
-        Page<StudentResponse> students = studentRepository.findAllByInstitutionId(access.institutionId(), pageable).map(StudentResponse::from);
+        Page<StudentResponse> students = studentRepository
+                .findAllByInstitutionId(access.institutionId(), pageable)
+                .map(StudentResponse::from);
 
         return PagedResponse.from(students);
     }

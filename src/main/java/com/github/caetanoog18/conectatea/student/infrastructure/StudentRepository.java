@@ -16,15 +16,37 @@ import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
     Page<Student> findAllByInstitutionId(UUID institutionId, Pageable pageable);
-
     Optional<Student> findByIdAndInstitutionId(UUID id, UUID institutionId);
 
-    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(UUID institutionId, String enrollmentNumber);
+    @Query(value = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM students
+                WHERE institution_id = :institutionId
+                  AND LOWER(enrollment_number) = LOWER(:enrollmentNumber)
+            )
+            """, nativeQuery = true)
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(
+            @Param("institutionId") UUID institutionId,
+            @Param("enrollmentNumber") String enrollmentNumber
+    );
 
-    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(UUID institutionId, String enrollmentNumber, UUID id);
+    @Query(value = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM students
+                WHERE institution_id = :institutionId
+                  AND LOWER(enrollment_number) = LOWER(:enrollmentNumber)
+                  AND id <> :studentId
+            )
+            """, nativeQuery = true)
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(
+            @Param("institutionId") UUID institutionId,
+            @Param("enrollmentNumber") String enrollmentNumber,
+            @Param("studentId") UUID studentId
+    );
 
     boolean existsByInstitutionIdAndCpf(UUID institutionId, String cpf);
-
     boolean existsByInstitutionIdAndCpfAndIdNot(UUID institutionId, String cpf, UUID id);
 
     Optional<Student> findByEnrollmentNumberIgnoreCase(String enrollmentNumber);

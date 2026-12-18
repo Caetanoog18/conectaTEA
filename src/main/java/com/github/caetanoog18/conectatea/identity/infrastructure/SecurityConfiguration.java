@@ -29,6 +29,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -37,6 +38,8 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.time.Clock;
+
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 @EnableMethodSecurity
@@ -77,27 +80,27 @@ public class SecurityConfiguration {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(authorize -> {
+                    authorize.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     authorize.requestMatchers(
-                                    "/actuator/health",
-                                    "/actuator/info"
-                            )
-                            .permitAll()
-                            .requestMatchers(
-                                    "/api/auth/login",
-                                    "/api/session/login",
-                                    "/api/session/refresh",
-                                    "/api/session/logout"
-                            )
-                            .permitAll();
+                            HttpMethod.GET,
+                            "/actuator/health",
+                            "/actuator/info"
+                    ).permitAll();
+
+                    authorize.requestMatchers(
+                            HttpMethod.POST,
+                            "/api/auth/login",
+                            "/api/session/login",
+                            "/api/session/refresh",
+                            "/api/session/logout",
+                            "/api/invitations/accept"
+                    ).permitAll();
 
                     if (apiDocsEnabled) {
-                        authorize.requestMatchers(documentationPaths)
-                                .permitAll();
+                        authorize.requestMatchers(documentationPaths).permitAll();
                     } else {
-                        authorize.requestMatchers(documentationPaths)
-                                .denyAll();
+                        authorize.requestMatchers(documentationPaths).denyAll();
                     }
-
                     authorize.anyRequest().authenticated();
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2

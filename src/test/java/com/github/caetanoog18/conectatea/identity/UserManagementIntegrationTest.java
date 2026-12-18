@@ -102,70 +102,42 @@ class UserManagementIntegrationTest extends RegistrationIntegrationSupport {
     private AuditEventRepository auditEventRepository;
 
     @Test
-    void administratorShouldCreateUser() throws Exception {
+    void administratorShouldNotCreateUserDirectly() throws Exception {
         String requestBody = """
-                {
-                  "fullName": "Maria da Silva",
-                  "email": "maria@conectatea.com",
-                  "password": "StrongPassword123!",
-                  "role": "TEACHER",
-                  "cpf": "52998224725"
-                }
-                """;
+            {
+              "fullName": "Maria da Silva",
+              "email": "maria@conectatea.com",
+              "password": "StrongPassword123!",
+              "role": "TEACHER",
+              "cpf": "52998224725"
+            }
+            """;
 
-        MvcResult result = mockMvc.perform(
-                        post("/api/users")
-                                .with(administrator())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(requestBody)
-                )
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value("maria@conectatea.com"))
-                .andExpect(jsonPath("$.role").value("TEACHER"))
-                .andExpect(jsonPath("$.active").value(true))
-                .andExpect(jsonPath("$.passwordHash").doesNotExist())
-                .andExpect(header().exists("X-Request-ID"))
-                .andReturn();
+        mockMvc.perform(
+                post("/api/users")
+                        .with(administrator())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody)
+        ).andExpect(status().isMethodNotAllowed());
 
-        var savedUser = userRepository.findByEmailIgnoreCase("maria@conectatea.com").orElseThrow();
-
-        assertThat(database.queryForObject("""
-                SELECT COUNT(*) FROM institution_memberships WHERE user_id = ? AND active
-                """, Long.class, savedUser.getId())).isEqualTo(1L);
-        assertThat(savedUser.getPasswordHash()).isNotEqualTo("StrongPassword123!");
-        assertThat(passwordEncoder.matches("StrongPassword123!", savedUser.getPasswordHash())).isTrue();
-
-        String requestIdHeader = result.getResponse().getHeader("X-Request-ID");
-
-        assertThat(requestIdHeader).isNotBlank();
-
-        UUID requestId = UUID.fromString(requestIdHeader);
-
-        var auditEvent = auditEventRepository.findAllByRequestIdOrderByOccurredAtAscIdAsc(requestId).getFirst();
-
-        assertThat(auditEvent.getAction()).isEqualTo(AuditAction.USER_CREATE);
-        assertThat(auditEvent.getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
-        assertThat(auditEvent.getResourceId()).isEqualTo(savedUser.getId());
+        assertThat(userRepository.existsByEmailIgnoreCase("maria@conectatea.com")).isFalse();
     }
 
     @Test
-    void teacherShouldNotCreateUser() throws Exception {
+    void teacherShouldNotSendInvitation() throws Exception {
         String requestBody = """
-                {
-                  "fullName": "Maria da Silva",
-                  "email": "maria@conectatea.com",
-                  "password": "StrongPassword123!",
-                  "role": "TEACHER",
-                  "cpf": "52998224725"
-                }
-                """;
+            {
+              "email": "maria@conectatea.com",
+              "role": "TEACHER"
+            }
+            """;
 
         mockMvc.perform(
-                        post("/api/users")
-                                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER")))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(requestBody))
-                .andExpect(status().isForbidden());
+                post("/api/invitations")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody)
+        ).andExpect(status().isForbidden());
     }
 
     @Test

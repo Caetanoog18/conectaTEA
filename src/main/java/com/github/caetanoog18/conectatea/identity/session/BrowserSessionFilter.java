@@ -19,7 +19,8 @@ public final class BrowserSessionFilter extends OncePerRequestFilter {
     private static final Set<String> PUBLIC = Set.of(
             "/api/session/login",
             "/api/session/refresh",
-            "/api/session/logout"
+            "/api/session/logout",
+            "/api/invitations/accept"
     );
 
     private final BrowserSessions sessions;

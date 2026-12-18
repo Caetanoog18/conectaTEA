@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  color: #244b44;
+  font-family: Arial, sans-serif;
+}
+
+.register-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f3f7f6;
+  box-sizing: border-box;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 36px;
+  background: #ffffff;
+  border: 1px solid #dae7e3;
+  border-radius: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 30px rgb(20 70 60 / 6%);
+}
+
+.brand {
+  margin: 0 0 24px;
+  color: #146b5d;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  color: #173f38;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.description {
+  margin-bottom: 24px;
+  color: #526e68;
+  line-height: 1.5;
+}
+
+fieldset {
+  display: grid;
+  gap: 20px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #bdd2cc;
+  border-radius: 8px;
+  color: #244b44;
+  font: inherit;
+}
+
+input:focus-visible {
+  outline: 3px solid #b0e1d7;
+  border-color: #126b5c;
+}
+
+span {
+  font-size: 13px;
+  color: #526e68;
+}
+
+small {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.primary-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  background: #146b5d;
+  color: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.primary-button:hover {
+  background: #105448;
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.error-message,
+.success-message {
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.error-message {
+  color: #912018;
+  background: #fff1f0;
+}
+
+.success-message {
+  color: #155f50;
+  background: #edf8f3;
+}
+
+a {
+  color: #146b5d;
+}
+
+@media (max-width: 540px) {
+  .register-page {
+    padding: 16px;
+  }
+
+  .register-card {
+    padding: 24px;
+  }
+}

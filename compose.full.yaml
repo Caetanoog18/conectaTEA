@@ -14,6 +14,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: unless-stopped
 
   backend:
     build:
@@ -31,9 +40,21 @@ services:
       INITIAL_ADMIN_PASSWORD: ${FINAL_ADMIN_PASSWORD:?Defina FINAL_ADMIN_PASSWORD}
       INITIAL_ADMIN_CPF: ${FINAL_ADMIN_CPF:?Defina FINAL_ADMIN_CPF}
       CORS_ALLOWED_ORIGINS: http://localhost:${FINAL_WEB_PORT:-8088}
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT: "5000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT: "5000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_WRITETIMEOUT: "5000"
+      APP_INVITATION_BASE_URL: http://localhost:${FINAL_WEB_PORT:-8088}
+      APP_INVITATION_SENDER: no-reply@conectatea.local
+      APP_INVITATION_VALIDITY: PT24H
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health"]
       interval: 10s

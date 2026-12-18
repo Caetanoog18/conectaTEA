@@ -1,0 +1,57 @@
+name: conectatea-performance
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: conectatea
+      POSTGRES_USER: conectatea
+      POSTGRES_PASSWORD: ${FINAL_DB_PASSWORD:?Missing database password}
+    volumes:
+      - performance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conectatea -d conectatea"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/conectatea
+      SPRING_DATASOURCE_USERNAME: conectatea
+      SPRING_DATASOURCE_PASSWORD: ${FINAL_DB_PASSWORD:?Missing database password}
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      APP_COOKIE_SECURE: "false"
+      JWT_SECRET: ${FINAL_JWT_SECRET:?Missing JWT secret}
+      INITIAL_ADMIN_NAME: Performance Administrator
+      INITIAL_ADMIN_EMAIL: performance@example.org
+      INITIAL_ADMIN_PASSWORD: ${FINAL_ADMIN_PASSWORD:?Missing administrator password}
+      INITIAL_ADMIN_CPF: ${FINAL_ADMIN_CPF:?Missing administrator CPF}
+      CORS_ALLOWED_ORIGINS: http://localhost:8090
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+      APP_INVITATION_BASE_URL: http://localhost:8090
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 18
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  performance-data:

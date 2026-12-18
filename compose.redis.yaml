@@ -1,0 +1,39 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    networks:
+      - cache
+
+  backend:
+    environment:
+      APP_STUDENTCOUNTCACHE_ENABLED: "${STUDENT_COUNT_CACHE_ENABLED:-true}"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_DATA_REDIS_TIMEOUT: 300ms
+      SPRING_DATA_REDIS_CONNECT_TIMEOUT: 300ms
+      SPRING_DATA_REDIS_REPOSITORIES_ENABLED: "false"
+      MANAGEMENT_HEALTH_REDIS_ENABLED: "false"
+    networks:
+      - default
+      - cache
+
+networks:
+  cache:
+    internal: true

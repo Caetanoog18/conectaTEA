@@ -14,6 +14,8 @@ import com.github.caetanoog18.conectatea.student.infrastructure.StudentRepositor
 import com.github.caetanoog18.conectatea.shared.domain.Cpf;
 import com.github.caetanoog18.conectatea.shared.domain.CpfAlreadyInUseException;
 import com.github.caetanoog18.conectatea.shared.domain.RegistrationConflictException;
+import com.github.caetanoog18.conectatea.student.infrastructure.cache.StudentCountService;
+import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,8 +23,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import java.util.UUID;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -30,15 +32,18 @@ public class StudentService {
     private final RegistrationAccess access;
     private final StudentRepository studentRepository;
     private final AuditedOperation auditedOperation;
+    private final StudentCountService studentCountService;
 
     public StudentService(
             RegistrationAccess access,
             StudentRepository studentRepository,
-            AuditedOperation auditedOperation
+            AuditedOperation auditedOperation,
+            StudentCountService studentCountService
     ) {
         this.access = access;
         this.studentRepository = studentRepository;
         this.auditedOperation = auditedOperation;
+        this.studentCountService = studentCountService;
     }
 
     @Transactional
@@ -81,18 +86,25 @@ public class StudentService {
     }
 
     public PagedResponse<StudentResponse> findAll(int page, int size) {
+        UUID institutionId = access.institutionId();
+
         PageRequest pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by(
-                        Sort.Order.asc("fullName"),
-                        Sort.Order.asc("id")
-                )
+                Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))
         );
 
-        Page<StudentResponse> students = studentRepository
-                .findAllByInstitutionId(access.institutionId(), pageable)
-                .map(StudentResponse::from);
+        List<StudentResponse> content = studentRepository
+                .findStudentsByInstitutionId(institutionId, pageable)
+                .stream()
+                .map(StudentResponse::from)
+                .toList();
+
+        Page<StudentResponse> students = PageableExecutionUtils.getPage(
+                content,
+                pageable,
+                () -> studentCountService.count(institutionId)
+        );
 
         return PagedResponse.from(students);
     }

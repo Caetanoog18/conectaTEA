@@ -13,10 +13,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
     Page<Student> findAllByInstitutionId(UUID institutionId, Pageable pageable);
     Optional<Student> findByIdAndInstitutionId(UUID id, UUID institutionId);
+    List<Student> findStudentsByInstitutionId(UUID institutionId, Pageable pageable);
 
     @Query(value = """
             SELECT EXISTS (

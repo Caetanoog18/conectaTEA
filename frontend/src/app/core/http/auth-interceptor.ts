@@ -26,7 +26,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     '/api/session/login',
     '/api/session/current',
     '/api/session/refresh',
-    '/api/session/logout'
+    '/api/session/logout',
+    '/api/invitations/accept'
   ];
 
   if (lifecycle.includes(request.url)) {

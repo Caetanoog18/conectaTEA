@@ -14,12 +14,16 @@ export interface User {
   updatedAt: string;
 }
 
-export interface CreateUserRequest {
-  fullName: string;
+export interface SendInvitationRequest {
   email: string;
-  password: string;
   role: UserRole;
+}
+
+export interface AcceptInvitationRequest {
+  token: string;
+  fullName: string;
   cpf: string;
+  password: string;
 }
 
 export const USER_ROLE_OPTIONS = ALL_ROLES.map(value => ({

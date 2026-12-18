@@ -1,10 +1,14 @@
 package com.github.caetanoog18.conectatea.identity.api;
 
-import com.github.caetanoog18.conectatea.identity.api.dto.CreateUserRequest;
-import com.github.caetanoog18.conectatea.shared.api.dto.PagedResponse;
 import com.github.caetanoog18.conectatea.identity.api.dto.UpdateUserStatusRequest;
 import com.github.caetanoog18.conectatea.identity.api.dto.UserResponse;
 import com.github.caetanoog18.conectatea.identity.application.UserService;
+import com.github.caetanoog18.conectatea.shared.api.dto.PagedResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -12,25 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
-import java.net.URI;
+import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
@@ -62,54 +48,6 @@ public class UserController {
     public UserController(UserService userService) {
         this.userService = userService;
     }
-
-    @Operation(
-            operationId = "createUser",
-            summary = "Cadastrar usuário",
-            description = """
-                Cria uma conta ativa com o perfil informado.
-                O e-mail deve ser único, desconsiderando maiúsculas e minúsculas.
-                A senha é recebida em texto e armazenada como hash.
-                A resposta não contém a senha nem o hash.
-                """,
-            responses = {
-                    @ApiResponse(
-                            responseCode = "201",
-                            description = "Usuário criado",
-                            useReturnTypeSchema = true,
-                            headers = @Header(
-                                    name = "Location",
-                                    description = "Endereço do usuário criado",
-                                    schema = @Schema(type = "string", format = "uri")
-                            )
-                    ),
-                    @ApiResponse(
-                            responseCode = "400",
-                            description = "Dados de cadastro inválidos"
-                    ),
-                    @ApiResponse(
-                            responseCode = "409",
-                            description = "E-mail já utilizado"
-                    )
-            }
-    )
-    @PostMapping
-    public ResponseEntity<UserResponse> create(
-            @Valid @RequestBody CreateUserRequest request,
-            @Parameter(hidden = true)
-            @AuthenticationPrincipal Jwt jwt
-    ) {
-        UserResponse response = userService.create(request, jwt.getSubject());
-
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(response.id())
-                .toUri();
-
-        return ResponseEntity.created(location).body(response);
-    }
-
     @Operation(
             operationId = "listUsers",
             summary = "Listar usuários",

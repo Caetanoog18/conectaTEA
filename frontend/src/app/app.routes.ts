@@ -34,6 +34,12 @@ export const routes: Routes = [
         .then(component => component.Login)
   },
   {
+    path: 'register',
+    loadComponent: () =>
+      import('./features/auth/pages/register/register')
+        .then(component => component.Register)
+  },
+  {
     path: '',
     canActivate: [authGuard],
     canActivateChild: [authGuard, schoolGuard, roleGuard],

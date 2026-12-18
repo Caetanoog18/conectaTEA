@@ -1,0 +1,147 @@
+<main class="register-page">
+  <section class="register-card">
+    <header>
+      <p class="brand">ConectaTEA</p>
+      <h1>Concluir cadastro</h1>
+    </header>
+
+    @if (completed()) {
+      <div class="success-message" role="status">
+        <h2>Cadastro concluído!</h2>
+
+        <p>
+          Sua conta foi criada. Agora você pode acessar
+          o ConectaTEA com seu e-mail e sua senha.
+        </p>
+
+        <a routerLink="/login" class="primary-button">
+          Acessar o sistema
+        </a>
+      </div>
+    } @else if (invalidInvitation()) {
+      <div class="error-message" role="alert">
+        <h2>Convite indisponível</h2>
+
+        <p>
+          Abra novamente o link recebido por e-mail.
+          Se o convite estiver expirado ou já tiver sido utilizado,
+          solicite um novo convite ao administrador.
+        </p>
+
+        <a routerLink="/login">Voltar ao login</a>
+      </div>
+    } @else {
+      <p class="description">
+        Preencha seus dados e defina uma senha pessoal.
+      </p>
+
+      @if (errorMessage()) {
+        <div class="error-message" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="save()"
+        [attr.aria-busy]="saving()"
+      >
+        <fieldset [disabled]="saving()">
+          <div class="field">
+            <label for="fullName">Nome completo</label>
+
+            <input
+              id="fullName"
+              type="text"
+              formControlName="fullName"
+              autocomplete="name"
+              maxlength="120"
+              required
+            >
+
+            @if (
+              form.controls.fullName.touched &&
+              form.controls.fullName.invalid
+              ) {
+              <small>Informe seu nome completo.</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="cpf">CPF</label>
+
+            <input
+              id="cpf"
+              type="text"
+              inputmode="numeric"
+              formControlName="cpf"
+              placeholder="000.000.000-00"
+              maxlength="14"
+              required
+            >
+
+            @if (
+              form.controls.cpf.touched &&
+              form.controls.cpf.invalid
+              ) {
+              <small>Informe um CPF válido.</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="password">Senha</label>
+
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="64"
+              required
+            >
+
+            <span>Utilize entre 12 e 64 caracteres.</span>
+
+            @if (
+              form.controls.password.touched &&
+              form.controls.password.invalid
+              ) {
+              <small>
+                Confira o tamanho da senha e o limite de 72 bytes.
+              </small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Confirmar senha</label>
+
+            <input
+              id="confirmPassword"
+              type="password"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+              maxlength="64"
+              required
+            >
+
+            @if (
+              form.controls.confirmPassword.touched &&
+              form.hasError('passwordMismatch')
+              ) {
+              <small>As senhas devem ser iguais.</small>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Cadastrando...' : 'Concluir cadastro' }}
+          </button>
+        </fieldset>
+      </form>
+    }
+  </section>
+</main>

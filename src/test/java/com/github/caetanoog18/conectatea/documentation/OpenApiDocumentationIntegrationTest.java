@@ -127,21 +127,33 @@ class OpenApiDocumentationIntegrationTest {
     }
 
     @Test
-    void shouldDocumentUserCreationAndStatusConflict() throws Exception {
+    void shouldDocumentInvitationsAndStatusConflict() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(
-                        "$.paths['/api/users'].post.operationId").value("createUser"))
+                        "$.paths['/api/invitations'].post.operationId"
+                ).value("sendInvitation"))
                 .andExpect(jsonPath(
-                        "$.paths['/api/users'].post.responses['201']").exists())
+                        "$.paths['/api/invitations'].post.responses['204']"
+                ).exists())
                 .andExpect(jsonPath(
-                        "$.paths['/api/users'].post.responses['201'].headers.Location").exists())
+                        "$.paths['/api/invitations'].post.responses['403']"
+                ).exists())
                 .andExpect(jsonPath(
-                        "$.paths['/api/users'].post.responses['409']").exists())
+                        "$.paths['/api/invitations'].post.responses['409']"
+                ).exists())
                 .andExpect(jsonPath(
-                        "$.paths['/api/users'].post.responses['403']").exists())
+                        "$.paths['/api/invitations/accept'].post.operationId"
+                ).value("acceptInvitation"))
                 .andExpect(jsonPath(
-                        "$.paths['/api/users/{userId}/status'].patch.responses['409']").exists());
+                        "$.paths['/api/invitations/accept'].post.responses['410']"
+                ).exists())
+                .andExpect(jsonPath(
+                        "$.paths['/api/users'].post"
+                ).doesNotExist())
+                .andExpect(jsonPath(
+                        "$.paths['/api/users/{userId}/status'].patch.responses['409']"
+                ).exists());
     }
 
     @Test
@@ -183,7 +195,7 @@ class OpenApiDocumentationIntegrationTest {
 
     @Test
     void shouldDocumentUserPasswordConstraints() throws Exception {
-        String password = "$.components.schemas.CreateUserRequest.properties.password";
+        String password = "$.components.schemas.AcceptInvitationRequest.properties.password";
 
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())

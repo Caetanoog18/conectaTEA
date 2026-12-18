@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {PagedResponse} from '../../../core/models/paged-response';
-import {CreateUserRequest, User} from './user.models';
+import {AcceptInvitationRequest, SendInvitationRequest, User} from './user.models';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +15,24 @@ export class UserService {
       .set('page', page)
       .set('size', size);
 
-    return this.http.get<PagedResponse<User>>('/api/users', {params});
+    return this.http.get<PagedResponse<User>>(
+      '/api/users',
+      {params}
+    );
   }
 
-  create(request: CreateUserRequest): Observable<User> {
-    return this.http.post<User>('/api/users', request);
+  sendInvitation(request: SendInvitationRequest): Observable<void> {
+    return this.http.post<void>(
+      '/api/invitations',
+      request
+    );
+  }
+
+  acceptInvitation(request: AcceptInvitationRequest): Observable<void> {
+    return this.http.post<void>(
+      '/api/invitations/accept',
+      request
+    );
   }
 
   updateStatus(userId: string, active: boolean): Observable<User> {

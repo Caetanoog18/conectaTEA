@@ -93,7 +93,10 @@ class OpenApiContractCompletenessTest {
             "/api/me/students/{studentId}/legal-guardians",
 
             "/api/me/students/{studentId}/medical-documents",
-            "/api/me/students/{studentId}/medical-documents/{documentId}/file"
+            "/api/me/students/{studentId}/medical-documents/{documentId}/file",
+
+            "/api/invitations",
+            "/api/invitations/accept"
     );
 
     private static final Set<String> EXPECTED_OPERATION_IDS = Set.of(
@@ -106,7 +109,9 @@ class OpenApiContractCompletenessTest {
             "login",
             "getCurrentUser",
 
-            "createUser",
+            "sendInvitation",
+            "acceptInvitation",
+
             "listUsers",
             "getUser",
             "updateUserStatus",

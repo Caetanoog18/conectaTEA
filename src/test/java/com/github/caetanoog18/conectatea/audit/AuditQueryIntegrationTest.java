@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.audit;
 
+import org.springframework.test.context.jdbc.Sql;
+import com.github.caetanoog18.conectatea.support.SecondSchool;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditOutcome;
@@ -39,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class AuditQueryIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private JdbcTemplate jdbcTemplate;
@@ -105,6 +108,8 @@ class AuditQueryIntegrationTest {
         var events = auditRepository.findAllByRequestIdOrderByOccurredAtAscIdAsc(queryRequestId);
 
         assertThat(events).hasSize(1);
+        assertThat(events.getFirst().getInstitutionId())
+                .isEqualTo(jdbcTemplate.queryForObject("SELECT id FROM institutions", UUID.class));
         assertThat(events.getFirst().getAction()).isEqualTo(AuditAction.AUDIT_EVENTS_LIST);
         assertThat(events.getFirst().getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
         assertThat(events.getFirst().getActorUserId()).isEqualTo(administrator.getId());
@@ -274,8 +279,8 @@ class AuditQueryIntegrationTest {
     @Test
     void unknownIdentityShouldBeRejected() throws Exception {
         mockMvc.perform(
-                get("/api/audit-events")
-                        .with(jwt().jwt(token -> token.subject("missing@example.com"))))
+                        get("/api/audit-events")
+                                .with(jwt().jwt(token -> token.subject("missing@example.com"))))
                 .andExpect(status().isForbidden());
     }
 
@@ -310,6 +315,19 @@ class AuditQueryIntegrationTest {
                 .andExpect(status().isMethodNotAllowed());
     }
 
+    @Test
+    void shouldExcludeEventsOfOtherSchoolsFromContentAndCount() throws Exception {
+        UUID event = seed(studentId, teacher.getId(), requestId, AuditAction.OBSERVATION_READ,
+                AuditOutcome.SUCCESS, "2026-01-10T08:00:00Z");
+        UUID otherSchool = SecondSchool.create(jdbcTemplate);
+        jdbcTemplate.update("UPDATE audit_events SET institution_id = ? WHERE id = ?", otherSchool, event);
+
+        read("requestId", requestId.toString())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.content").isEmpty());
+    }
+
     private ResultActions read(String... parameters) throws Exception {
         var request = get("/api/audit-events")
                 .with(jwt().jwt(token -> token.subject(administrator.getEmail())));
@@ -341,9 +359,10 @@ class AuditQueryIntegrationTest {
                     student_id,
                     resource_id,
                     request_id,
-                    occurred_at
+                    occurred_at,
+                    institution_id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT id FROM institutions))
                 """,
                 eventId,
                 actorId,

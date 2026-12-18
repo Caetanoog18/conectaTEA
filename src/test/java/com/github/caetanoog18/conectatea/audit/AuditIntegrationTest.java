@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.audit;
 
+import com.github.caetanoog18.conectatea.support.AuthenticatedSchoolTest;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
@@ -39,6 +40,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.server.ResponseStatusException;
@@ -65,7 +67,8 @@ import static org.mockito.Mockito.doThrow;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
-class AuditIntegrationTest {
+@Sql("/school.sql")
+class AuditIntegrationTest extends AuthenticatedSchoolTest {
     @Autowired private ObservationService observationService;
     @Autowired private TimelineService timelineService;
     @Autowired private AuditedOperation auditedOperation;
@@ -164,7 +167,7 @@ class AuditIntegrationTest {
                 observationService.findAll(studentId, -1, 20, fixture.teacher().getEmail()))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(exception -> assertThat(((ResponseStatusException) exception)
-                                .getStatusCode().value())
+                        .getStatusCode().value())
                         .isEqualTo(400));
 
         rollbackTestTransaction();
@@ -246,9 +249,9 @@ class AuditIntegrationTest {
                 .save(any(AuditEvent.class));
 
         assertThatThrownBy(() -> observationService.create(
-                studentId,
-                request(),
-                fixture.teacher().getEmail()
+                        studentId,
+                        request(),
+                        fixture.teacher().getEmail()
                 )
         )
                 .isInstanceOf(ResponseStatusException.class)
@@ -417,6 +420,7 @@ class AuditIntegrationTest {
             );
         }
 
+        authenticate(teacher);
         return new Fixture(student, teacher);
     }
 

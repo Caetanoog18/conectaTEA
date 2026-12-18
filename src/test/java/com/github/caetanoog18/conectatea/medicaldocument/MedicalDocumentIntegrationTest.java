@@ -1,5 +1,8 @@
 package com.github.caetanoog18.conectatea.medicaldocument;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import com.github.caetanoog18.conectatea.support.SecondSchool;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditOutcome;
@@ -59,7 +62,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class MedicalDocumentIntegrationTest {
+    @Autowired
+    private JdbcTemplate database;
+
+    @Test
+    void otherSchoolShouldNotDownloadMedicalDocuments() throws Exception {
+        UUID documentId = uploadValid();
+        UUID otherSchool = SecondSchool.addMember(database, physician.getId());
+
+        mvc.perform(get("/api/me/students/{studentId}/medical-documents/{documentId}/file",
+                        student.getId(), documentId)
+                        .with(jwt().jwt(builder -> builder.subject(physician.getEmail())
+                                        .claim("institution_id", otherSchool.toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_PHYSICIAN"))))
+                .andExpect(status().isForbidden());
+    }
+
     @Autowired
     private MockMvc mvc;
 

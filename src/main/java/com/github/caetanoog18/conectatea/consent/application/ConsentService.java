@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.consent.application;
 
+import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
 import com.github.caetanoog18.conectatea.consent.api.dto.ConsentResponse;
 import com.github.caetanoog18.conectatea.consent.api.dto.CreateConsentRequest;
 import com.github.caetanoog18.conectatea.consent.api.dto.RevokeConsentRequest;
@@ -28,17 +29,20 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class ConsentService {
+    private final RegistrationAccess registration;
     private final ConsentTermRepository consentRepository;
     private final StudentGuardianRepository linkRepository;
     private final UserRepository userRepository;
     private final AuditedOperation auditedOperation;
 
     public ConsentService(
+            RegistrationAccess registration,
             ConsentTermRepository consentRepository,
             StudentGuardianRepository linkRepository,
             UserRepository userRepository,
             AuditedOperation auditedOperation
     ) {
+        this.registration = registration;
         this.consentRepository = consentRepository;
         this.linkRepository = linkRepository;
         this.userRepository = userRepository;
@@ -186,12 +190,12 @@ public class ConsentService {
     }
 
     private StudentGuardian findLink(UUID studentGuardianId) {
-        return linkRepository.findById(studentGuardianId)
+        return linkRepository.findByIdAndInstitutionId(studentGuardianId, registration.institutionId())
                 .orElseThrow(() -> new InvalidConsentException("Student guardian link not found"));
     }
 
     private ConsentTerm findConsent(UUID consentId) {
-        return consentRepository.findById(consentId)
+        return consentRepository.findByIdAndStudentGuardian_InstitutionId(consentId, registration.institutionId())
                 .orElseThrow(() -> new ConsentNotFoundException(consentId));
     }
 

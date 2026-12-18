@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.careteam;
 
+import com.github.caetanoog18.conectatea.support.SchoolMembershipTest;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -52,7 +54,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class CareTeamManagementIntegrationTest {
+@Sql("/school.sql")
+class CareTeamManagementIntegrationTest extends SchoolMembershipTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -225,7 +228,7 @@ class CareTeamManagementIntegrationTest {
                 .andExpect(jsonPath("$[0].professionalName").value("Ana Psicóloga"));
 
         mockMvc.perform(
-                get("/api/care-team-links/{linkId}", link.getId()).with(asUser(administrator)))
+                        get("/api/care-team-links/{linkId}", link.getId()).with(asUser(administrator)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(link.getId().toString()))
                 .andExpect(jsonPath("$.active").value(true));
@@ -249,7 +252,7 @@ class CareTeamManagementIntegrationTest {
         assertThat(endedLink.isActive()).isFalse();
 
         assertThat(linkRepository.existsByStudent_IdAndProfessional_IdAndActiveTrue(
-                        student.getId(), professional.getId())).isFalse();
+                student.getId(), professional.getId())).isFalse();
 
         createLink(administrator, professional.getId(), today())
                 .andExpect(status().isCreated())
@@ -277,15 +280,15 @@ class CareTeamManagementIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("Professional link is already inactive"));
 
         assertThat(linkRepository.findById(link.getId())
-                        .orElseThrow()
-                        .getEndReason())
+                .orElseThrow()
+                .getEndReason())
                 .isEqualTo("Original end reason");
     }
 
     @Test
     void incompleteRequestsShouldBeRejected() throws Exception {
         mockMvc.perform(
-                post("/api/students/{studentId}/care-team", student.getId())
+                        post("/api/students/{studentId}/care-team", student.getId())
                                 .with(asUser(administrator))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{}"))
@@ -381,10 +384,10 @@ class CareTeamManagementIntegrationTest {
 
     private static RequestPostProcessor asUser(User user) {
         return jwt().jwt(token -> token.subject(user.getEmail())).authorities(
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + user.getRole().name()
-                        )
-                );
+                new SimpleGrantedAuthority(
+                        "ROLE_" + user.getRole().name()
+                )
+        );
     }
 
     private AuditEvent auditEventFrom(MvcResult result) {
@@ -403,5 +406,13 @@ class CareTeamManagementIntegrationTest {
 
     private static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    @Test
+    void shouldRejectProfessionalWithoutActiveMembership() throws Exception {
+        disableMembership(professional.getId());
+
+        createLink(administrator, professional.getId(), today())
+                .andExpect(status().isNotFound());
     }
 }

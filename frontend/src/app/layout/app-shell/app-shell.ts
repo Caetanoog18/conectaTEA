@@ -15,6 +15,7 @@ export class AppShell {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly schoolName = this.authService.schoolName;
   readonly access = inject(AccessService);
   readonly menuOpen = signal(false);
 

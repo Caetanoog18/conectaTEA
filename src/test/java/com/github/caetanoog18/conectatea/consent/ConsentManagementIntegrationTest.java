@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.consent;
 
+import com.github.caetanoog18.conectatea.support.SchoolMembershipTest;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentStatus;
@@ -57,7 +59,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class ConsentManagementIntegrationTest {
+@Sql("/school.sql")
+class ConsentManagementIntegrationTest extends SchoolMembershipTest {
     private static final String ADMIN_EMAIL = "consent-admin@conectatea.com";
 
     @Autowired
@@ -399,4 +402,14 @@ class ConsentManagementIntegrationTest {
     }
 
     private record TestContext(User administrator, Student student, Guardian guardian, StudentGuardian link) { }
+
+    @Test
+    void inactiveMembershipShouldBlockConsentHistory() throws Exception {
+        TestContext context = persistContext(true);
+        disableMembership(context.administrator().getId());
+
+        mockMvc.perform(get("/api/student-guardian-links/{linkId}/consents", context.link().getId())
+                        .with(withRole("ADMINISTRATOR", ADMIN_EMAIL)))
+                .andExpect(status().isForbidden());
+    }
 }

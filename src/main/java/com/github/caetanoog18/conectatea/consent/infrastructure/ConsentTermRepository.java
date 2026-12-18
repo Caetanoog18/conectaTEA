@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ConsentTermRepository extends JpaRepository<ConsentTerm, UUID> {
+    Optional<ConsentTerm> findByIdAndStudentGuardian_InstitutionId(UUID id, UUID institutionId);
+
     Optional<ConsentTerm> findByStudentGuardian_IdAndStatus(UUID studentGuardianId, ConsentStatus status);
     List<ConsentTerm> findAllByStudentGuardian_IdOrderByGrantedAtDesc(UUID studentGuardianId);
     boolean existsByStudentGuardian_IdAndStatus(UUID studentGuardianId, ConsentStatus status);

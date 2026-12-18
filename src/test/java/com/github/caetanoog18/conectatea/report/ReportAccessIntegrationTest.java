@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.report;
 
+import com.github.caetanoog18.conectatea.support.AuthenticatedSchoolTest;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -44,7 +46,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
-class ReportAccessIntegrationTest {
+@Sql("/school.sql")
+class ReportAccessIntegrationTest extends AuthenticatedSchoolTest {
     @Autowired private ReportAccessService reportAccessService;
     @Autowired private UserRepository userRepository;
     @Autowired private StudentRepository studentRepository;
@@ -62,6 +65,7 @@ class ReportAccessIntegrationTest {
     void setUp() {
         administrator = persistUser(UserRole.ADMINISTRATOR);
         teacher = persistUser(UserRole.TEACHER);
+        authenticate(teacher);
 
         student = studentRepository.saveAndFlush(
                 new Student(
@@ -176,6 +180,7 @@ class ReportAccessIntegrationTest {
 
     @Test
     void administratorShouldNotBypassProfessionalAuthorization() {
+        authenticate(administrator);
         grant(guardianLink, educationalReportPurposes());
 
         assertThatThrownBy(() -> reportAccessService.requireGenerationAccess(student.getId(), administrator.getEmail()))
@@ -185,6 +190,7 @@ class ReportAccessIntegrationTest {
     @Test
     void physicianShouldUseMultiprofessionalPurpose() {
         User physician = persistUser(UserRole.PHYSICIAN);
+        authenticate(physician);
         linkProfessional(physician);
 
         grant(

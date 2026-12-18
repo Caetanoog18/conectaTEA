@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.guardian;
 
+import com.github.caetanoog18.conectatea.support.RegistrationIntegrationSupport;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.guardian.domain.Guardian;
 import com.github.caetanoog18.conectatea.guardian.domain.GuardianRelationship;
@@ -48,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
-class StudentGuardianManagementIntegrationTest {
+class StudentGuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
     @Autowired
     private MockMvc mockMvc;
 
@@ -204,10 +205,10 @@ class StudentGuardianManagementIntegrationTest {
         persistLink(student, guardian, true);
 
         mockMvc.perform(
-                        delete("/api/students/{studentId}/guardians/{guardianId}",
-                                student.getId(),
-                                guardian.getId()
-                        ).with(withRole("ADMINISTRATOR"))).andExpect(status().isNoContent());
+                delete("/api/students/{studentId}/guardians/{guardianId}",
+                        student.getId(),
+                        guardian.getId()
+                ).with(withRole("ADMINISTRATOR"))).andExpect(status().isNoContent());
         assertThat(linkRepository.count()).isZero();
     }
 
@@ -387,7 +388,8 @@ class StudentGuardianManagementIntegrationTest {
     }
 
     private static RequestPostProcessor withRole(String role) {
-        return jwt().authorities(new SimpleGrantedAuthority("ROLE_" + role));
+        return jwt().jwt(token -> token.subject(role + "@example.org"))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
     private AuditEvent auditEventFrom(MvcResult result) {

@@ -25,6 +25,9 @@ public class StudentGuardian {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "institution_id", updatable = false)
+    private UUID institutionId;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
@@ -70,6 +73,18 @@ public class StudentGuardian {
         this.student = student;
         this.guardian = guardian;
         update(relationship, legalGuardian, primaryContact);
+    }
+
+    public UUID getInstitutionId() {
+        return institutionId;
+    }
+
+    public void assignInstitution(UUID institutionId) {
+        if (this.institutionId != null || id != null) {
+            throw new IllegalStateException("Institution assignment is only allowed before creation");
+        }
+
+        this.institutionId = java.util.Objects.requireNonNull(institutionId);
     }
 
     public UUID getId() {

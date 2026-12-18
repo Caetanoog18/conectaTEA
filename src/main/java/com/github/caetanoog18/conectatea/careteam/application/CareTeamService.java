@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.careteam.application;
 
+import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.careteam.api.dto.CreateProfessionalLinkRequest;
@@ -33,6 +34,7 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class CareTeamService {
+    private final RegistrationAccess registration;
     private static final Set<UserRole> PROFESSIONAL_ROLES = Set.of(
             UserRole.PEDAGOGICAL_COORDINATOR,
             UserRole.TEACHER,
@@ -47,11 +49,13 @@ public class CareTeamService {
     private final AuditedOperation auditedOperation;
 
     public CareTeamService(
+            RegistrationAccess registration,
             StudentProfessionalLinkRepository linkRepository,
             StudentRepository studentRepository,
             UserRepository userRepository,
             AuditedOperation auditedOperation
     ) {
+        this.registration = registration;
         this.linkRepository = linkRepository;
         this.studentRepository = studentRepository;
         this.userRepository = userRepository;
@@ -126,7 +130,7 @@ public class CareTeamService {
         requireActiveManager(authenticatedEmail);
 
         StudentProfessionalLink link = linkRepository
-                .findById(linkId)
+                .findByIdAndStudent_InstitutionId(linkId, registration.institutionId())
                 .orElseThrow(() -> new CareTeamNotFoundException("Professional link not found: " + linkId));
 
         return ProfessionalLinkResponse.from(link);
@@ -139,7 +143,7 @@ public class CareTeamService {
             String authenticatedEmail
     ) {
         StudentProfessionalLink existingLink = linkRepository
-                .findById(linkId)
+                .findByIdAndStudent_InstitutionId(linkId, registration.institutionId())
                 .orElseThrow(() -> new CareTeamNotFoundException("Professional link not found: " + linkId));
 
         UUID studentId = existingLink.getStudent().getId();
@@ -160,7 +164,7 @@ public class CareTeamService {
         User manager = requireActiveManager(authenticatedEmail);
 
         StudentProfessionalLink link = linkRepository
-                .findByIdForUpdate(linkId)
+                .findByIdForUpdate(linkId, registration.institutionId())
                 .orElseThrow(() -> new CareTeamNotFoundException("Professional link not found: " + linkId));
 
         if (!link.isActive()) {
@@ -179,12 +183,12 @@ public class CareTeamService {
     }
 
     private Student findStudent(UUID studentId) {
-        return studentRepository.findById(studentId)
+        return studentRepository.findByIdAndInstitutionId(studentId, registration.institutionId())
                 .orElseThrow(() -> new CareTeamNotFoundException("Student not found: " + studentId));
     }
 
     private User findProfessional(UUID professionalId) {
-        return userRepository.findById(professionalId)
+        return userRepository.findSchoolMember(professionalId, registration.institutionId())
                 .orElseThrow(() -> new CareTeamNotFoundException("Professional user not found: " + professionalId));
     }
 
@@ -215,7 +219,7 @@ public class CareTeamService {
                 Sort.by("fullName").ascending().and(Sort.by("id").ascending()));
 
         var professionals = userRepository
-                .findByActiveTrueAndRoleIn(PROFESSIONAL_ROLES, pageable)
+                .findSchoolProfessionals(registration.institutionId(), PROFESSIONAL_ROLES, pageable)
                 .map(ProfessionalOptionResponse::from);
 
         return PagedResponse.from(professionals);

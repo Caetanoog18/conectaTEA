@@ -25,12 +25,17 @@ public interface StudentProfessionalLinkRepository extends JpaRepository<Student
     List<StudentProfessionalLink>
     findAllByProfessional_IdAndActiveTrueOrderByStudent_FullNameAsc(UUID professionalId);
 
+    Optional<StudentProfessionalLink> findByIdAndStudent_InstitutionId(UUID id, UUID institutionId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select l
             from StudentProfessionalLink l
-            where l.id = :linkId
+            where l.id = :linkId and l.student.institutionId = :institutionId
             """
     )
-    Optional<StudentProfessionalLink> findByIdForUpdate(@Param("linkId") UUID linkId);
+    Optional<StudentProfessionalLink> findByIdForUpdate(
+            @Param("linkId") UUID linkId,
+            @Param("institutionId") UUID institutionId
+    );
 }

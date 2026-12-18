@@ -23,6 +23,9 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "institution_id", updatable = false)
+    private UUID institutionId;
+
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 
@@ -105,6 +108,18 @@ public class Student {
         );
 
         this.active = true;
+    }
+
+    public UUID getInstitutionId() {
+        return institutionId;
+    }
+
+    public void assignInstitution(UUID institutionId) {
+        if (this.institutionId != null || id != null) {
+            throw new IllegalStateException("Institution assignment is only allowed before creation");
+        }
+
+        this.institutionId = java.util.Objects.requireNonNull(institutionId);
     }
 
     public UUID getId() {

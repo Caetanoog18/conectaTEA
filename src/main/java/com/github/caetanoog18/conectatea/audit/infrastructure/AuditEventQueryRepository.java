@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.audit.infrastructure;
 
+import java.util.UUID;
 import com.github.caetanoog18.conectatea.audit.domain.AuditEvent;
 import com.github.caetanoog18.conectatea.audit.domain.AuditEventFilter;
 import jakarta.persistence.EntityManager;
@@ -24,6 +25,7 @@ public class AuditEventQueryRepository {
     }
 
     public Page<AuditEvent> search(
+            UUID institutionId,
             AuditEventFilter filter,
             Pageable pageable
     ) {
@@ -34,7 +36,7 @@ public class AuditEventQueryRepository {
 
         contentQuery
                 .select(contentRoot)
-                .where(predicates(filter, contentRoot, builder))
+                .where(predicates(institutionId, filter, contentRoot, builder))
                 .orderBy(builder.desc(contentRoot.get("occurredAt")), builder.desc(contentRoot.get("id")));
 
         List<AuditEvent> content = entityManager
@@ -46,7 +48,7 @@ public class AuditEventQueryRepository {
         var countQuery = builder.createQuery(Long.class);
         var countRoot = countQuery.from(AuditEvent.class);
 
-        countQuery.select(builder.count(countRoot)).where(predicates(filter, countRoot, builder));
+        countQuery.select(builder.count(countRoot)).where(predicates(institutionId, filter, countRoot, builder));
 
         long total = entityManager.createQuery(countQuery).getSingleResult();
 
@@ -54,11 +56,13 @@ public class AuditEventQueryRepository {
     }
 
     private static Predicate[] predicates(
+            UUID institutionId,
             AuditEventFilter filter,
             Root<AuditEvent> root,
             CriteriaBuilder builder
     ) {
         List<Predicate> predicates = new ArrayList<>();
+        predicates.add(builder.equal(root.get("institutionId"), institutionId));
 
         if (filter.studentId() != null) {
             predicates.add(builder.equal(root.get("studentId"), filter.studentId()));

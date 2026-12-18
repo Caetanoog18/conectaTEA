@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.medicaldocument.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.careteam.application.StudentAccessService;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 @Service
 public class MedicalDocumentService {
+    private final CurrentInstitutionService institutions;
     private final MedicalDocumentRepository repository;
     private final StudentAccessService access;
     private final UserRepository users;
@@ -32,6 +34,7 @@ public class MedicalDocumentService {
     private final Clock clock;
 
     public MedicalDocumentService(
+            CurrentInstitutionService institutions,
             MedicalDocumentRepository repository,
             StudentAccessService access,
             UserRepository users,
@@ -39,6 +42,7 @@ public class MedicalDocumentService {
             PdfUploadValidator validator,
             Clock clock
     ) {
+        this.institutions = institutions;
         this.repository = repository;
         this.access = access;
         this.users = users;
@@ -119,7 +123,9 @@ public class MedicalDocumentService {
                             size,
                             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
 
-                    return PagedResponse.from(repository.findMetadataByStudentId(studentId, pageable));
+                    return PagedResponse.from(repository.findMetadataByStudentId(
+                            studentId, institutions.getCurrent().institutionId(), pageable
+                    ));
                 },
                 result -> null
         );
@@ -134,7 +140,9 @@ public class MedicalDocumentService {
                 () -> {
                     access.requireProfileReadAccess(studentId, email);
 
-                    return repository.findByIdAndStudent_Id(documentId, studentId)
+                    return repository.findByIdAndStudent_IdAndStudent_InstitutionId(
+                                    documentId, studentId, institutions.getCurrent().institutionId()
+                            )
                             .orElseThrow(() -> new ResponseStatusException(
                                     HttpStatus.NOT_FOUND,
                                     "Laudo não encontrado."

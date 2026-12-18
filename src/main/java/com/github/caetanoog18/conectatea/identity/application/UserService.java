@@ -1,5 +1,8 @@
 package com.github.caetanoog18.conectatea.identity.application;
 
+import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionMembershipRepository;
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
+import com.github.caetanoog18.conectatea.institution.domain.InstitutionMembership;
 import com.github.caetanoog18.conectatea.identity.api.dto.CreateUserRequest;
 import com.github.caetanoog18.conectatea.shared.api.dto.PagedResponse;
 import com.github.caetanoog18.conectatea.identity.api.dto.UpdateUserStatusRequest;
@@ -15,6 +18,7 @@ import com.github.caetanoog18.conectatea.shared.domain.Cpf;
 import com.github.caetanoog18.conectatea.shared.domain.CpfAlreadyInUseException;
 import com.github.caetanoog18.conectatea.shared.domain.RegistrationConflictException;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,15 +32,25 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class UserService {
+    private final InstitutionMembershipRepository memberships;
+    private final CurrentInstitutionService institutions;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditedOperation auditedOperation;
 
+    private final String platformEmail;
+
     public UserService(
+            @Value("${app.platform.admin-email:${app.bootstrap.admin.email:}}") String platformEmail,
+            InstitutionMembershipRepository memberships,
+            CurrentInstitutionService institutions,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuditedOperation auditedOperation
     ) {
+        this.platformEmail = platformEmail.trim();
+        this.memberships = memberships;
+        this.institutions = institutions;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.auditedOperation = auditedOperation;
@@ -55,6 +69,8 @@ public class UserService {
     }
 
     private UserResponse createUser(CreateUserRequest request) {
+        UUID institutionId = institutions.requireAdministrator();
+
         if (userRepository.existsByEmailIgnoreCase(request.email())) {
             throw new EmailAlreadyInUseException();
         }
@@ -74,23 +90,25 @@ public class UserService {
         );
 
         try {
-            return UserResponse.from(
-                    userRepository.saveAndFlush(user)
-            );
+            User saved = userRepository.saveAndFlush(user);
+            memberships.registerAccount(institutionId, saved.getId());
+            return UserResponse.from(saved);
         } catch (DataIntegrityViolationException exception) {
             throw new RegistrationConflictException();
         }
     }
 
     public PagedResponse<UserResponse> findAll(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "fullName"));
-        Page<UserResponse> users = userRepository.findAll(pageable).map(UserResponse::from);
+        PageRequest pageable = PageRequest.of(page, size, Sort.by("user.fullName", "id.userId"));
+        Page<UserResponse> users = memberships
+                .findAllById_InstitutionId(institutions.requireAdministrator(), pageable)
+                .map(UserResponse::fromMembership);
 
         return PagedResponse.from(users);
     }
 
     public UserResponse findById(UUID userId) {
-        return UserResponse.from(findUser(userId));
+        return UserResponse.fromMembership(findMembership(userId));
     }
 
     @Transactional
@@ -104,22 +122,39 @@ public class UserService {
     }
 
     private UserResponse updateUserStatus(UUID userId, UpdateUserStatusRequest request, String authenticatedEmail) {
-        User user = findUser(userId);
+        InstitutionMembership membership = findMembership(userId);
+        User user = membership.getUser();
 
         if (!request.active() && user.getEmail().equalsIgnoreCase(authenticatedEmail)) {
             throw new SelfDeactivationException();
         }
 
-        if (request.active()) {
-            user.activate();
-        } else {
-            user.deactivate();
+        if (!request.active() && user.getEmail().equalsIgnoreCase(platformEmail)) {
+            throw new RegistrationConflictException();
         }
 
-        return UserResponse.from(userRepository.saveAndFlush(user));
+        boolean singleMembership = memberships.countById_UserId(userId) == 1;
+        if (request.active()) {
+            if (!user.isActive() && !singleMembership) {
+                throw new RegistrationConflictException();
+            }
+            membership.activate();
+            if (singleMembership) {
+                user.activate();
+            }
+        } else {
+            membership.deactivate();
+            if (singleMembership) {
+                user.deactivate();
+            }
+        }
+
+        memberships.flush();
+        return UserResponse.fromMembership(membership);
     }
 
-    private User findUser(UUID userId) {
-        return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
+    private InstitutionMembership findMembership(UUID userId) {
+        return memberships.findById_InstitutionIdAndId_UserId(institutions.requireAdministrator(), userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
     }
 }

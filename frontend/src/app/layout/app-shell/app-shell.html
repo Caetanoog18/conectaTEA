@@ -25,7 +25,7 @@
     <div class="user-summary">
       <div class="user-information">
         <strong>{{ userEmail }}</strong>
-        <span>{{ roleLabel }}</span>
+        <span>{{ roleLabel }} @if (schoolName(); as name) { · {{ name }} }</span>
       </div>
 
       <button
@@ -44,6 +44,15 @@
       aria-label="Navegação principal"
       class="navigation"
     >
+      <a
+        routerLink="/schools"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+      >
+        <span aria-hidden="true">▦</span>
+        Minhas escolas
+      </a>
+
       @for (item of access.navigation; track item.path) {
         <a
           [routerLink]="item.path"

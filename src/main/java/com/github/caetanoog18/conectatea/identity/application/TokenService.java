@@ -10,6 +10,10 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.UUID;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -50,6 +54,34 @@ public class TokenService {
                 .claim("token_version", tokenVersion)
                 .build();
 
+        return encode(claims, expiration.toSeconds());
+    }
+
+    public TokenResponse selectInstitution(Jwt source, UUID institutionId) {
+        Instant now = Instant.now();
+        Instant deadline = source.getExpiresAt();
+        Object version = source.getClaims().get("token_version");
+        List<String> roles = source.getClaimAsStringList("roles");
+
+        if (deadline == null || !deadline.isAfter(now) || !(version instanceof Number)
+                || roles == null || roles.size() != 1) {
+            throw new AccessDeniedException("Invalid session");
+        }
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(issuer)
+                .issuedAt(now)
+                .expiresAt(deadline)
+                .subject(source.getSubject())
+                .claim("roles", roles)
+                .claim("token_version", version)
+                .claim("institution_id", institutionId.toString())
+                .build();
+
+        return encode(claims, Duration.between(now, deadline).toSeconds());
+    }
+
+    private TokenResponse encode(JwtClaimsSet claims, long seconds) {
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)
                 .type("JWT")
@@ -59,10 +91,6 @@ public class TokenService {
                 .encode(JwtEncoderParameters.from(header, claims))
                 .getTokenValue();
 
-        return new TokenResponse(
-                accessToken,
-                "Bearer",
-                expiration.toSeconds()
-        );
+        return new TokenResponse(accessToken, "Bearer", seconds);
     }
 }

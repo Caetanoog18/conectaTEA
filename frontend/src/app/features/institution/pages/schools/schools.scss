@@ -1,0 +1,74 @@
+.schools {
+  max-width: 920px;
+  margin: auto;
+  color: #163f39;
+  display: grid;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+article, details {
+  background: white;
+  border: 1px solid #cfe1db;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+h1, h2 {
+  margin: 0 0 6px;
+}
+
+h2 {
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: end;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+}
+
+input, button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #adcac3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  background: #126859;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[role="alert"] {
+  color: #a61f15;
+}

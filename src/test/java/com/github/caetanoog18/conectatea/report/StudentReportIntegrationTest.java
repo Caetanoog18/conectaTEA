@@ -1,5 +1,8 @@
 package com.github.caetanoog18.conectatea.report;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import com.github.caetanoog18.conectatea.support.SecondSchool;
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditOutcome;
@@ -66,7 +69,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@Sql("/school.sql")
 class StudentReportIntegrationTest {
+    @Autowired
+    private JdbcTemplate database;
+
+    @Test
+    void otherSchoolShouldNotGenerateReports() throws Exception {
+        UUID otherSchool = SecondSchool.addMember(database, teacher.getId());
+        var token = jwt().jwt(builder -> builder.subject(teacher.getEmail())
+                .claim("institution_id", otherSchool.toString()));
+
+        mockMvc.perform(reportRequest(FROM, TO).with(token)).andExpect(status().isForbidden());
+        mockMvc.perform(pdfRequest(FROM, TO).with(token)).andExpect(status().isForbidden());
+    }
+
     private static final Instant FROM = Instant.parse("2026-01-01T00:00:00Z");
     private static final Instant TO = Instant.parse("2026-02-01T00:00:00Z");
 
@@ -221,8 +238,8 @@ class StudentReportIntegrationTest {
     @Test
     void administratorShouldNotBypassAuthorization() throws Exception {
         mockMvc.perform(
-                reportRequest(FROM, TO)
-                        .with(jwt().jwt(token -> token.subject(administrator.getEmail()))))
+                        reportRequest(FROM, TO)
+                                .with(jwt().jwt(token -> token.subject(administrator.getEmail()))))
                 .andExpect(status().isForbidden());
     }
 
@@ -266,7 +283,7 @@ class StudentReportIntegrationTest {
         observationRepository.flush();
 
         var result = mockMvc.perform(
-                reportRequest(FROM, TO).with(jwt().jwt(token -> token.subject(teacher.getEmail()))))
+                        reportRequest(FROM, TO).with(jwt().jwt(token -> token.subject(teacher.getEmail()))))
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.observations").doesNotExist())
                 .andReturn();
@@ -379,7 +396,7 @@ class StudentReportIntegrationTest {
     @Test
     void invalidPdfPeriodShouldBeRejected() throws Exception {
         var result = mockMvc.perform(
-                pdfRequest(TO, FROM).with(jwt().jwt(token -> token.subject(teacher.getEmail()))))
+                        pdfRequest(TO, FROM).with(jwt().jwt(token -> token.subject(teacher.getEmail()))))
                 .andExpect(status().isBadRequest())
                 .andReturn();
 

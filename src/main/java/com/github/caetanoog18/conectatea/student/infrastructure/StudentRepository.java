@@ -15,6 +15,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
+    Page<Student> findAllByInstitutionId(UUID institutionId, Pageable pageable);
+
+    Optional<Student> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(UUID institutionId, String enrollmentNumber);
+
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(UUID institutionId, String enrollmentNumber, UUID id);
+
+    boolean existsByInstitutionIdAndCpf(UUID institutionId, String cpf);
+
+    boolean existsByInstitutionIdAndCpfAndIdNot(UUID institutionId, String cpf, UUID id);
+
     Optional<Student> findByEnrollmentNumberIgnoreCase(String enrollmentNumber);
 
     boolean existsByEnrollmentNumberIgnoreCase(String enrollmentNumber);
@@ -25,7 +37,8 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     @Query("""
             select s
             from Student s
-            where s.active = true
+            where s.institutionId = :institutionId
+              and s.active = true
               and exists (
                   select l.id
                   from StudentProfessionalLink l
@@ -53,6 +66,7 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
               )
             """)
     Page<Student> findAccessibleToProfessional(
+            @Param("institutionId") UUID institutionId,
             @Param("professionalId") UUID professionalId,
             @Param("status") ConsentStatus status,
             @Param("referenceInstant") Instant referenceInstant,

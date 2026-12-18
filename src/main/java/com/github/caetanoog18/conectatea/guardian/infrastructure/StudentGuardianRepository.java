@@ -14,6 +14,24 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface StudentGuardianRepository extends JpaRepository<StudentGuardian, UUID> {
+    Optional<StudentGuardian> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
+    Optional<StudentGuardian> findByInstitutionIdAndStudent_IdAndGuardian_Id(
+            UUID institutionId,
+            UUID studentId,
+            UUID guardianId
+    );
+
+    List<StudentGuardian> findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(
+            UUID institutionId,
+            UUID studentId
+    );
+
+    List<StudentGuardian> findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(
+            UUID institutionId,
+            UUID guardianId
+    );
+
     Optional<StudentGuardian> findByStudent_IdAndGuardian_Id(UUID studentId, UUID guardianId);
 
     boolean existsByStudent_IdAndGuardian_Id(UUID studentId, UUID guardianId);

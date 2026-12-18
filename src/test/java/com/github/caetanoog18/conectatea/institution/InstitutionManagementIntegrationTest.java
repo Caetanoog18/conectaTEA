@@ -3,7 +3,17 @@ package com.github.caetanoog18.conectatea.institution;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.institution.domain.Institution;
 import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionRepository;
+import com.github.caetanoog18.conectatea.support.TestCpf;
+import com.jayway.jsonpath.JsonPath;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -26,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
         "app.security.jwt.secret=" +
                 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "app.platform.admin-email=owner@example.org",
         "app.bootstrap.admin.email=",
         "app.bootstrap.admin.password=",
         "app.bootstrap.admin.cpf="
@@ -39,15 +50,119 @@ class InstitutionManagementIntegrationTest {
     @Autowired
     private InstitutionRepository institutionRepository;
 
+    @Autowired
+    private JdbcTemplate database;
+
+    @Autowired
+    private JwtDecoder decoder;
+
+    @BeforeEach
+    void prepareAccounts() {
+        insertAccount("owner", "ADMINISTRATOR");
+        insertAccount("teacher", "TEACHER");
+        insertAccount("local", "ADMINISTRATOR");
+    }
+
+    private void insertAccount(String name, String role) {
+        database.update("""
+                INSERT INTO users (id, full_name, email, password_hash, role, cpf)
+                VALUES (gen_random_uuid(), ?, ?, 'test-hash', ?, ?)
+                """, name, name + "@example.org", role, TestCpf.next());
+    }
+
+    private RequestPostProcessor actor(String name, String role) {
+        return jwt().jwt(token -> token.subject(name + "@example.org"))
+                .authorities(new SimpleGrantedAuthority("ROLE_" + role));
+    }
+
+    private UUID createSecondSchool() throws Exception {
+        persistInstitution();
+        String body = mockMvc.perform(post("/api/institution")
+                        .with(actor("owner", "ADMINISTRATOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createRequestBody()
+                                .replace("Escola ConectaTEA", "Beta")
+                                .replace("12.345.678/0001-90", "98.765.432/0001-10")
+                                .replace("CONTATO@CONECTATEA.COM", "beta@example.org")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return UUID.fromString(JsonPath.read(body, "$.id"));
+    }
+
+    @Test
+    void shouldLimitDirectoryAndRequireExplicitMembership() throws Exception {
+        UUID school = createSecondSchool();
+        mockMvc.perform(get("/api/me/institutions").with(actor("teacher", "TEACHER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.platformAdmin").value(false))
+                .andExpect(jsonPath("$.schools.length()").value(1));
+        mockMvc.perform(post("/api/me/institutions/{id}/select", school)
+                        .with(actor("teacher", "TEACHER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/institution").with(actor("owner", "ADMINISTRATOR")))
+                .andExpect(status().isForbidden());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(post("/api/me/institutions/{id}/members", school)
+                            .with(actor("owner", "ADMINISTRATOR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"email":"teacher@example.org"}
+                                    """))
+                    .andExpect(status().isNoContent());
+        }
+        mockMvc.perform(get("/api/me/institutions").with(actor("teacher", "TEACHER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.schools.length()").value(2));
+    }
+
+    @Test
+    void shouldRestrictPlatformActions() throws Exception {
+        UUID school = persistInstitution().getId();
+        database.update("""
+                INSERT INTO institution_memberships (institution_id, user_id, role)
+                SELECT ?, id, role FROM users WHERE email = 'local@example.org'
+                """, school);
+        mockMvc.perform(post("/api/institution")
+                        .with(actor("local", "ADMINISTRATOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createRequestBody()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/me/institutions/{id}/members", school)
+                        .with(actor("local", "ADMINISTRATOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"teacher@example.org"}
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldKeepExpirationAndCheckMembershipOnEveryAccess() throws Exception {
+        UUID school = createSecondSchool();
+        Instant deadline = Instant.now().plusSeconds(300).truncatedTo(ChronoUnit.SECONDS);
+        String body = mockMvc.perform(post("/api/me/institutions/{id}/select", school)
+                        .with(jwt().jwt(token -> token.subject("owner@example.org")
+                                .claim("roles", List.of("ADMINISTRATOR"))
+                                .claim("token_version", 0L)
+                                .expiresAt(deadline))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String token = JsonPath.read(body, "$.accessToken");
+        assertThat(decoder.decode(token).getExpiresAt()).isEqualTo(deadline);
+        mockMvc.perform(get("/api/institution").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Beta"));
+        database.update("UPDATE institution_memberships SET active = false WHERE institution_id = ?", school);
+        mockMvc.perform(get("/api/institution").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
     @Test
     void administratorShouldCreateInstitution() throws Exception {
         mockMvc.perform(
                         post("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_ADMINISTRATOR"
-                                        )
-                                ))
+                                .with(actor("owner", "ADMINISTRATOR"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(createRequestBody())
                 )
@@ -71,11 +186,7 @@ class InstitutionManagementIntegrationTest {
     void teacherShouldNotCreateInstitution() throws Exception {
         mockMvc.perform(
                         post("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_TEACHER"
-                                        )
-                                ))
+                                .with(actor("teacher", "TEACHER"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(createRequestBody())
                 )
@@ -90,11 +201,7 @@ class InstitutionManagementIntegrationTest {
 
         mockMvc.perform(
                         get("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_TEACHER"
-                                        )
-                                ))
+                                .with(actor("teacher", "TEACHER"))
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name")
@@ -125,11 +232,7 @@ class InstitutionManagementIntegrationTest {
 
         mockMvc.perform(
                         put("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_ADMINISTRATOR"
-                                        )
-                                ))
+                                .with(actor("owner", "ADMINISTRATOR"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(updateRequest)
                 )
@@ -154,35 +257,25 @@ class InstitutionManagementIntegrationTest {
     }
 
     @Test
-    void secondInstitutionShouldBeRejected() throws Exception {
+    void duplicateTaxIdShouldBeRejected() throws Exception {
         persistInstitution();
 
         mockMvc.perform(
                         post("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_ADMINISTRATOR"
-                                        )
-                                ))
+                                .with(actor("owner", "ADMINISTRATOR"))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(createRequestBody())
                 )
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title")
                         .value("Institution already exists"));
-
-        assertThat(institutionRepository.count()).isEqualTo(1);
     }
 
     @Test
     void missingInstitutionShouldReturnNotFound() throws Exception {
         mockMvc.perform(
                         get("/api/institution")
-                                .with(jwt().authorities(
-                                        new SimpleGrantedAuthority(
-                                                "ROLE_TEACHER"
-                                        )
-                                ))
+                                .with(actor("teacher", "TEACHER"))
                 )
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title")
@@ -210,7 +303,12 @@ class InstitutionManagementIntegrationTest {
                 "89000-000"
         );
 
-        return institutionRepository.saveAndFlush(institution);
+        Institution saved = institutionRepository.saveAndFlush(institution);
+        database.update("""
+                INSERT INTO institution_memberships (institution_id, user_id, role)
+                SELECT ?, id, role FROM users WHERE email IN ('owner@example.org', 'teacher@example.org')
+                """, saved.getId());
+        return saved;
     }
 
     private static String createRequestBody() {

@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.guardian.application;
 
+import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionMembershipRepository;
+import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.guardian.api.dto.GuardianRequest;
@@ -28,11 +30,21 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class GuardianService {
+    private final InstitutionMembershipRepository memberships;
+    private final RegistrationAccess access;
     private final GuardianRepository guardianRepository;
     private final UserRepository userRepository;
     private final AuditedOperation auditedOperation;
 
-    public GuardianService(GuardianRepository guardianRepository, UserRepository userRepository, AuditedOperation auditedOperation) {
+    public GuardianService(
+            InstitutionMembershipRepository memberships,
+            RegistrationAccess access,
+            GuardianRepository guardianRepository,
+            UserRepository userRepository,
+            AuditedOperation auditedOperation
+    ) {
+        this.memberships = memberships;
+        this.access = access;
         this.guardianRepository = guardianRepository;
         this.userRepository = userRepository;
         this.auditedOperation = auditedOperation;
@@ -64,6 +76,8 @@ public class GuardianService {
                 request.userId()
         );
 
+        guardian.assignInstitution(access.institutionId());
+
         return GuardianResponse.from(save(guardian));
     }
 
@@ -71,7 +85,7 @@ public class GuardianService {
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "fullName"));
 
         Page<GuardianResponse> guardians = guardianRepository
-                .findAll(pageable)
+                .findAllByInstitutionId(access.institutionId(), pageable)
                 .map(GuardianResponse::from);
 
         return PagedResponse.from(guardians);
@@ -136,13 +150,15 @@ public class GuardianService {
     }
 
     private Guardian findGuardian(UUID guardianId) {
-        return guardianRepository.findById(guardianId).orElseThrow(() -> new GuardianNotFoundException(guardianId));
+        return guardianRepository
+                .findByIdAndInstitutionId(guardianId, access.institutionId())
+                .orElseThrow(() -> new GuardianNotFoundException(guardianId));
     }
 
     private void validateCpf(String normalizedCpf, UUID currentGuardianId) {
         boolean exists = currentGuardianId == null
-                ? guardianRepository.existsByCpf(normalizedCpf)
-                : guardianRepository.existsByCpfAndIdNot(
+                ? guardianRepository.existsByInstitutionIdAndCpf(access.institutionId(), normalizedCpf)
+                : guardianRepository.existsByInstitutionIdAndCpfAndIdNot(access.institutionId(),
                 normalizedCpf,
                 currentGuardianId);
 
@@ -158,13 +174,21 @@ public class GuardianService {
 
         var user = userRepository.findById(userId).orElseThrow(InvalidGuardianUserException::new);
 
-        if (user.getRole() != UserRole.LEGAL_GUARDIAN || !normalizedCpf.equals(user.getCpf())) {
+        if (!normalizedCpf.equals(user.getCpf())) {
+            throw new InvalidGuardianUserException();
+        }
+
+        var membership = memberships
+                .findActiveByUserEmailAndInstitutionId(user.getEmail(), access.institutionId())
+                .orElseThrow(InvalidGuardianUserException::new);
+
+        if (membership.getRole() != UserRole.LEGAL_GUARDIAN) {
             throw new InvalidGuardianUserException();
         }
 
         boolean linked = currentGuardianId == null
-                ? guardianRepository.existsByUserId(userId)
-                : guardianRepository.existsByUserIdAndIdNot(userId, currentGuardianId);
+                ? guardianRepository.existsByInstitutionIdAndUserId(access.institutionId(), userId)
+                : guardianRepository.existsByInstitutionIdAndUserIdAndIdNot(access.institutionId(), userId, currentGuardianId);
 
         if (linked) {
             throw new GuardianUserAlreadyLinkedException();

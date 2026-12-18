@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.observation.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentStatus;
@@ -21,17 +22,20 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 public class ObservationAccessService {
+    private final CurrentInstitutionService institutions;
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final StudentProfessionalLinkRepository linkRepository;
     private final ConsentTermRepository consentRepository;
 
     public ObservationAccessService(
+            CurrentInstitutionService institutions,
             UserRepository userRepository,
             StudentRepository studentRepository,
             StudentProfessionalLinkRepository linkRepository,
             ConsentTermRepository consentRepository
     ) {
+        this.institutions = institutions;
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.linkRepository = linkRepository;
@@ -59,7 +63,7 @@ public class ObservationAccessService {
         ConsentPurpose purpose = purposeFor(professional.getRole());
 
         Student student = studentRepository
-                .findById(studentId)
+                .findByIdAndInstitutionId(studentId, institutions.requireMatchingAccount(professional))
                 .filter(Student::isActive)
                 .orElseThrow(ObservationAccessService::denied);
 

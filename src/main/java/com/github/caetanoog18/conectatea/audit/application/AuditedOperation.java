@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.audit.application;
 
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.audit.domain.AuditEvent;
 import com.github.caetanoog18.conectatea.audit.domain.AuditOutcome;
@@ -32,6 +33,7 @@ public class AuditedOperation {
     private static final Logger LOGGER = LoggerFactory.getLogger(AuditedOperation.class);
     private static final String REQUEST_ID_ATTRIBUTE = AuditedOperation.class.getName() + ".requestId";
 
+    private final CurrentInstitutionService institutions;
     private final AuditEventRepository auditRepository;
     private final UserRepository userRepository;
     private final EntityManager entityManager;
@@ -39,11 +41,13 @@ public class AuditedOperation {
     private final TransactionTemplate failureTransaction;
 
     public AuditedOperation(
+            CurrentInstitutionService institutions,
             AuditEventRepository auditRepository,
             UserRepository userRepository,
             EntityManager entityManager,
             PlatformTransactionManager transactionManager
     ) {
+        this.institutions = institutions;
         this.auditRepository = auditRepository;
         this.userRepository = userRepository;
         this.entityManager = entityManager;
@@ -69,6 +73,7 @@ public class AuditedOperation {
     ) {
         UUID requestId = currentRequestId();
 
+        AtomicReference<UUID> institutionId = new AtomicReference<>();
         AtomicReference<UUID> actorId = new AtomicReference<>();
         AtomicReference<UUID> resourceId = new AtomicReference<>(requestedResourceId);
 
@@ -79,6 +84,7 @@ public class AuditedOperation {
                 }
 
                 actorId.set(resolveActorId(authenticatedEmail));
+                institutionId.set(institutions.findAuditInstitution(actorId.get()).orElse(null));
 
                 T result = operation.get();
 
@@ -99,7 +105,8 @@ public class AuditedOperation {
                                 AuditOutcome.SUCCESS,
                                 studentId,
                                 resourceId.get(),
-                                requestId
+                                requestId,
+                                institutionId.get()
                         )
                 );
 
@@ -119,7 +126,8 @@ public class AuditedOperation {
                                     outcome,
                                     studentId,
                                     resourceId.get(),
-                                    requestId
+                                    requestId,
+                                    institutionId.get()
                             )
                     );
 

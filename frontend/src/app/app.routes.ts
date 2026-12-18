@@ -1,8 +1,18 @@
-import {Routes} from '@angular/router';
+import {inject} from '@angular/core';
+import {CanActivateChildFn, Router, Routes} from '@angular/router';
+import {AuthService} from './core/auth/auth';
 import {authGuard} from './core/auth/auth.guard';
 import {roleGuard} from './core/auth/role.guard';
 import {ADMIN_ROLES, MANAGEMENT_ROLES, PROFESSIONAL_ROLES} from './core/auth/roles';
 
+
+const schoolGuard: CanActivateChildFn = (route, state) => {
+  if (route.routeConfig?.path === 'schools' || inject(AuthService).getInstitutionId()) {
+    return true;
+  }
+
+  return inject(Router).createUrlTree(['/schools'], {queryParams: {returnUrl: state.url}});
+};
 
 const managementAccess = {
   roles: MANAGEMENT_ROLES
@@ -26,11 +36,17 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    canActivateChild: [authGuard, roleGuard],
+    canActivateChild: [authGuard, schoolGuard, roleGuard],
     loadComponent: () =>
       import('./layout/app-shell/app-shell')
         .then(component => component.AppShell),
     children: [
+      {
+        path: 'schools',
+        loadComponent: () =>
+          import('./features/institution/pages/schools/schools')
+            .then(component => component.Schools)
+      },
       {
         path: 'dashboard',
         loadComponent: () =>

@@ -46,6 +46,9 @@ class OpenApiContractCompletenessTest {
             "/api/users/{userId}",
             "/api/users/{userId}/status",
 
+            "/api/me/institutions",
+            "/api/me/institutions/{institutionId}/select",
+            "/api/me/institutions/{institutionId}/members",
             "/api/institution",
 
             "/api/students",
@@ -96,6 +99,9 @@ class OpenApiContractCompletenessTest {
             "getUser",
             "updateUserStatus",
 
+            "listMyInstitutions",
+            "selectInstitution",
+            "addInstitutionMember",
             "createInstitution",
             "getInstitution",
             "updateInstitution",

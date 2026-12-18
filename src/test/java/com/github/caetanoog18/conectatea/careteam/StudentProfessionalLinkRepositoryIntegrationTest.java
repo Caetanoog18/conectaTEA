@@ -1,5 +1,6 @@
 package com.github.caetanoog18.conectatea.careteam;
 
+import org.springframework.test.context.jdbc.Sql;
 import com.github.caetanoog18.conectatea.TestcontainersConfiguration;
 import com.github.caetanoog18.conectatea.careteam.domain.StudentProfessionalLink;
 import com.github.caetanoog18.conectatea.careteam.infrastructure.StudentProfessionalLinkRepository;
@@ -28,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "app.bootstrap.admin.cpf="
 })
 @Transactional
+@Sql("/school.sql")
 class StudentProfessionalLinkRepositoryIntegrationTest {
     @Autowired
     private StudentProfessionalLinkRepository linkRepository;

@@ -1,4 +1,4 @@
-import {inject, Injectable} from '@angular/core';
+import {inject, Injectable, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable, tap} from 'rxjs';
 
@@ -16,11 +16,15 @@ export class AuthService {
 
   private readonly tokenKey = 'conectatea.access-token';
 
+  private readonly schoolKey = 'conectatea.school-name';
+  readonly schoolName = signal(this.getInstitutionId() ? sessionStorage.getItem(this.schoolKey) : null);
+
   login(request: LoginRequest): Observable<TokenResponse> {
     return this.http
       .post<TokenResponse>('/api/auth/login', request)
       .pipe(
         tap((response) => {
+          this.clearSchool();
           sessionStorage.setItem(
             this.tokenKey,
             response.accessToken
@@ -29,8 +33,36 @@ export class AuthService {
       );
   }
 
+  getInstitutionId(): string | null {
+    return this.getPayload()?.institution_id ?? null;
+  }
+
+  selectInstitution(id: string, name: string): Observable<TokenResponse> {
+    const previous = this.getAccessToken();
+
+    return this.http.post<TokenResponse>('/api/me/institutions/' + id + '/select', {}).pipe(
+      tap(response => {
+        const payload = this.decodePayload(response.accessToken);
+        if (!previous || previous !== this.getAccessToken() || payload.institution_id !== id ||
+          payload.sub !== this.getCurrentUserEmail() || this.isExpired(response.accessToken)) {
+          throw new Error('Invalid school session');
+        }
+
+        sessionStorage.setItem(this.tokenKey, response.accessToken);
+        sessionStorage.setItem(this.schoolKey, name);
+        this.schoolName.set(name);
+      })
+    );
+  }
+
   logout(): void {
     sessionStorage.removeItem(this.tokenKey);
+    this.clearSchool();
+  }
+
+  private clearSchool(): void {
+    sessionStorage.removeItem(this.schoolKey);
+    this.schoolName.set(null);
   }
 
   getAccessToken(): string | null {

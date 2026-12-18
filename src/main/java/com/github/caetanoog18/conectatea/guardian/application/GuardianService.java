@@ -82,7 +82,11 @@ public class GuardianService {
     }
 
     public PagedResponse<GuardianResponse> findAll(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "fullName"));
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))
+        );
 
         Page<GuardianResponse> guardians = guardianRepository
                 .findAllByInstitutionId(access.institutionId(), pageable)

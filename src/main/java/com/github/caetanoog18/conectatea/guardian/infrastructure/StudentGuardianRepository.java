@@ -3,6 +3,7 @@ package com.github.caetanoog18.conectatea.guardian.infrastructure;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.consent.domain.ConsentStatus;
 import com.github.caetanoog18.conectatea.guardian.domain.StudentGuardian;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +15,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface StudentGuardianRepository extends JpaRepository<StudentGuardian, UUID> {
-    Optional<StudentGuardian> findByIdAndInstitutionId(UUID id, UUID institutionId);
+    Optional<StudentGuardian> findByIdAndInstitutionId(
+            UUID id,
+            UUID institutionId
+    );
 
     Optional<StudentGuardian> findByInstitutionIdAndStudent_IdAndGuardian_Id(
             UUID institutionId,
@@ -22,28 +26,44 @@ public interface StudentGuardianRepository extends JpaRepository<StudentGuardian
             UUID guardianId
     );
 
-    List<StudentGuardian> findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(
+    @EntityGraph(attributePaths = {"student", "guardian"})
+    List<StudentGuardian>
+    findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(
             UUID institutionId,
             UUID studentId
     );
 
-    List<StudentGuardian> findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(
+    @EntityGraph(attributePaths = {"student", "guardian"})
+    List<StudentGuardian>
+    findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(
             UUID institutionId,
             UUID guardianId
     );
 
-    Optional<StudentGuardian> findByStudent_IdAndGuardian_Id(UUID studentId, UUID guardianId);
+    Optional<StudentGuardian> findByStudent_IdAndGuardian_Id(
+            UUID studentId,
+            UUID guardianId
+    );
 
-    boolean existsByStudent_IdAndGuardian_Id(UUID studentId, UUID guardianId);
+    boolean existsByStudent_IdAndGuardian_Id(
+            UUID studentId,
+            UUID guardianId
+    );
 
+    @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
     findAllByStudent_IdOrderByGuardian_FullNameAsc(UUID studentId);
 
+    @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
     findAllByGuardian_IdOrderByStudent_FullNameAsc(UUID guardianId);
 
     boolean existsByStudent_IdAndPrimaryContactTrue(UUID studentId);
-    boolean existsByStudent_IdAndPrimaryContactTrueAndGuardian_IdNot(UUID studentId, UUID guardianId);
+
+    boolean existsByStudent_IdAndPrimaryContactTrueAndGuardian_IdNot(
+            UUID studentId,
+            UUID guardianId
+    );
 
     @Query("""
             select sg

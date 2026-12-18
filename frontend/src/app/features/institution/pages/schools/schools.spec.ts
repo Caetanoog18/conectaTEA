@@ -12,6 +12,7 @@ describe('Schools', () => {
   const auth = {
     getInstitutionId: vi.fn(),
     selectInstitution: vi.fn(),
+    expire: vi.fn(),
     isAuthenticated: () => true
   };
   let http: HttpTestingController;
@@ -51,7 +52,7 @@ describe('Schools', () => {
 
   it('should select a school before navigating', () => {
     setup().componentInstance.select('a');
-    expect(auth.selectInstitution).toHaveBeenCalledWith('a', 'Alpha');
+    expect(auth.selectInstitution).toHaveBeenCalledWith('a');
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/dashboard', {replaceUrl: true});
   });
 

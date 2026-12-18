@@ -1,5 +1,8 @@
 package com.github.caetanoog18.conectatea.identity.infrastructure;
 
+import com.github.caetanoog18.conectatea.identity.session.BrowserSessionFilter;
+import com.github.caetanoog18.conectatea.identity.session.BrowserSessions;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +44,7 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            BrowserSessions sessions,
             JwtAuthenticationConverter jwtAuthenticationConverter,
             CorsConfigurationSource corsConfigurationSource,
             RestAuthenticationEntryPoint authenticationEntryPoint,
@@ -48,6 +52,7 @@ public class SecurityConfiguration {
             @Value("${springdoc.api-docs.enabled:false}")
             boolean apiDocsEnabled
     ) throws Exception {
+
         String[] documentationPaths = {
                 "/v3/api-docs",
                 "/v3/api-docs/**",
@@ -58,29 +63,49 @@ public class SecurityConfiguration {
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                .addFilterBefore(
+                        new BrowserSessionFilter(sessions),
+                        AuthorizationFilter.class
+                )
+                .cors(cors -> cors
+                        .configurationSource(corsConfigurationSource))
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        ))
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(authorize -> {
-                    authorize.requestMatchers("/actuator/health", "/actuator/info")
+                    authorize.requestMatchers(
+                                    "/actuator/health",
+                                    "/actuator/info"
+                            )
                             .permitAll()
-                            .requestMatchers("/api/auth/login")
+                            .requestMatchers(
+                                    "/api/auth/login",
+                                    "/api/session/login",
+                                    "/api/session/refresh",
+                                    "/api/session/logout"
+                            )
                             .permitAll();
 
                     if (apiDocsEnabled) {
-                        authorize.requestMatchers(documentationPaths).permitAll();
+                        authorize.requestMatchers(documentationPaths)
+                                .permitAll();
                     } else {
-                        authorize.requestMatchers(documentationPaths).denyAll();
+                        authorize.requestMatchers(documentationPaths)
+                                .denyAll();
                     }
+
                     authorize.anyRequest().authenticated();
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(
+                                jwtAuthenticationConverter
+                        )))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .build();

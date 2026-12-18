@@ -68,7 +68,7 @@ export class Schools implements OnInit {
       return;
     }
 
-    this.run(this.auth.selectInstitution(id, school.name), () => {
+    this.run(this.auth.selectInstitution(id), () => {
       void this.router.navigateByUrl(this.returnUrl() ?? '/dashboard', {replaceUrl: true});
     });
   }
@@ -135,8 +135,7 @@ export class Schools implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
         if (error.status === 401 || !this.auth.isAuthenticated()) {
-          this.auth.logout();
-          void this.router.navigateByUrl('/login');
+          this.auth.expire();
           return;
         }
 

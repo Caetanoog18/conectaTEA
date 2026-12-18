@@ -12,7 +12,8 @@ describe('AppShell', () => {
     schoolName: () => 'Alpha',
     getCurrentUserEmail: vi.fn(),
     getCurrentUserRoles: vi.fn(),
-    logout: vi.fn()
+    logout: vi.fn(),
+    logoutError: () => false
   };
 
   async function setup(role = 'ADMINISTRATOR'): Promise<void> {
@@ -86,7 +87,7 @@ describe('AppShell', () => {
     expect(element.querySelector('a[href="/institution"]')).not.toBeNull();
   });
 
-  it('should clear the session and return to login on logout', async () => {
+  it('should delegate logout before leaving the page', async () => {
     await setup();
 
     component.toggleMenu();
@@ -94,6 +95,6 @@ describe('AppShell', () => {
 
     expect(auth.logout).toHaveBeenCalledTimes(1);
     expect(component.menuOpen()).toBe(false);
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/login']);
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
   });
 });

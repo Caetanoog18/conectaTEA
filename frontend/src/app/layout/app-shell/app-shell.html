@@ -22,6 +22,12 @@
       ConectaTEA
     </a>
 
+    @if (logoutError()) {
+      <span role="alert">
+        Falha ao sair. Tente novamente.
+      </span>
+    }
+
     <div class="user-summary">
       <div class="user-information">
         <strong>{{ userEmail }}</strong>

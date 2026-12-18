@@ -1,158 +1,173 @@
-import {inject, Injectable, signal} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable, tap} from 'rxjs';
-
+import {computed, inject, Injectable, signal} from '@angular/core';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {Router} from '@angular/router';
 import {
-  JwtPayload,
-  LoginRequest,
-  TokenResponse
-} from './auth.models';
+  defer,
+  finalize,
+  firstValueFrom,
+  from,
+  Observable,
+  shareReplay,
+  tap
+} from 'rxjs';
+import {LoginRequest, SessionProfile} from './auth.models';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({providedIn: 'root'})
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
-  private readonly tokenKey = 'conectatea.access-token';
+  private readonly profile = signal<SessionProfile | null>(null);
 
-  private readonly schoolKey = 'conectatea.school-name';
-  readonly schoolName = signal(this.getInstitutionId() ? sessionStorage.getItem(this.schoolKey) : null);
+  private pending?: Observable<SessionProfile>;
+  private generation = 0;
 
-  login(request: LoginRequest): Observable<TokenResponse> {
-    return this.http
-      .post<TokenResponse>('/api/auth/login', request)
-      .pipe(
-        tap((response) => {
-          this.clearSchool();
-          sessionStorage.setItem(
-            this.tokenKey,
-            response.accessToken
-          );
+  readonly schoolName = computed(
+    () => this.profile()?.schoolName ?? null
+  );
+
+  readonly context = computed(
+    () => this.profile()?.contextId ?? 'restore'
+  );
+
+  readonly logoutError = signal(false);
+
+  async restore(): Promise<void> {
+    sessionStorage.removeItem('conectatea.access-token');
+    sessionStorage.removeItem('conectatea.school-name');
+
+    try {
+      await firstValueFrom(this.refresh());
+    } catch {
+      this.profile.set(null);
+    }
+  }
+
+  login(request: LoginRequest): Observable<SessionProfile> {
+    return this.accept(
+      this.http.post<SessionProfile>(
+        '/api/session/login',
+        request
+      )
+    );
+  }
+
+  selectInstitution(id: string): Observable<SessionProfile> {
+    return this.accept(
+      this.http.post<SessionProfile>(
+        '/api/session/schools/' + encodeURIComponent(id),
+        {}
+      )
+    );
+  }
+
+  refresh(): Observable<SessionProfile> {
+    if (!this.pending) {
+      const expected = this.context();
+
+      const request = defer(
+        () => from(this.synchronize(expected))
+      );
+
+      this.pending = this.accept(request).pipe(
+        finalize(() => this.pending = undefined),
+        shareReplay({
+          bufferSize: 1,
+          refCount: false
         })
       );
+    }
+
+    return this.pending;
   }
 
-  getInstitutionId(): string | null {
-    return this.getPayload()?.institution_id ?? null;
-  }
+  private async synchronize(
+    expected: string
+  ): Promise<SessionProfile> {
+    const renew = async () => {
+      if (this.context() !== expected) {
+        throw new Error('Session changed');
+      }
 
-  selectInstitution(id: string, name: string): Observable<TokenResponse> {
-    const previous = this.getAccessToken();
-
-    return this.http.post<TokenResponse>('/api/me/institutions/' + id + '/select', {}).pipe(
-      tap(response => {
-        const payload = this.decodePayload(response.accessToken);
-        if (!previous || previous !== this.getAccessToken() || payload.institution_id !== id ||
-          payload.sub !== this.getCurrentUserEmail() || this.isExpired(response.accessToken)) {
-          throw new Error('Invalid school session');
+      try {
+        return await firstValueFrom(
+          this.http.get<SessionProfile>(
+            '/api/session/current'
+          )
+        );
+      } catch (error) {
+        if (
+          !(error instanceof HttpErrorResponse)
+          || error.status !== 401
+          || this.context() !== expected
+        ) {
+          throw error;
         }
 
-        sessionStorage.setItem(this.tokenKey, response.accessToken);
-        sessionStorage.setItem(this.schoolKey, name);
-        this.schoolName.set(name);
+        return firstValueFrom(
+          this.http.post<SessionProfile>(
+            '/api/session/refresh',
+            {}
+          )
+        );
+      }
+    };
+
+    return navigator.locks
+      ? navigator.locks.request('ct-session', renew)
+      : renew();
+  }
+
+  private accept(
+    source: Observable<SessionProfile>
+  ): Observable<SessionProfile> {
+    const version = this.generation;
+
+    return source.pipe(
+      tap(profile => {
+        if (version !== this.generation) {
+          throw new Error('Session changed');
+        }
+
+        this.profile.set(profile);
       })
     );
   }
 
+  expire(): void {
+    this.generation++;
+    this.profile.set(null);
+
+    void this.router.navigate(['/login']);
+  }
+
   logout(): void {
-    sessionStorage.removeItem(this.tokenKey);
-    this.clearSchool();
+    this.logoutError.set(false);
+
+    this.http.post<void>(
+      '/api/session/logout',
+      {}
+    ).subscribe({
+      next: () => this.expire(),
+      error: () => this.logoutError.set(true)
+    });
   }
 
-  private clearSchool(): void {
-    sessionStorage.removeItem(this.schoolKey);
-    this.schoolName.set(null);
-  }
-
-  getAccessToken(): string | null {
-    const token = sessionStorage.getItem(this.tokenKey);
-
-    if (!token) {
-      return null;
-    }
-
-    if (this.isExpired(token)) {
-      this.logout();
-      return null;
-    }
-
-    return token;
+  getInstitutionId(): string | null {
+    return this.profile()?.institutionId ?? null;
   }
 
   isAuthenticated(): boolean {
-    return this.getAccessToken() !== null;
+    return this.profile() !== null;
   }
 
   getCurrentUserEmail(): string | null {
-    return this.getPayload()?.sub ?? null;
+    return this.profile()?.email ?? null;
   }
 
   getCurrentUserRoles(): string[] {
-    return this.getPayload()?.roles ?? [];
-  }
+    const profile = this.profile();
 
-  private getPayload(): JwtPayload | null {
-    const token = sessionStorage.getItem(this.tokenKey);
-
-    if (!token) {
-      return null;
-    }
-
-    try {
-      const encodedPayload = token.split('.')[1];
-
-      if (!encodedPayload) {
-        return null;
-      }
-
-      const normalizedPayload = encodedPayload
-        .replace(/-/g, '+')
-        .replace(/_/g, '/')
-        .padEnd(
-          Math.ceil(encodedPayload.length / 4) * 4,
-          '='
-        );
-
-      return JSON.parse(
-        atob(normalizedPayload)
-      ) as JwtPayload;
-    } catch {
-      return null;
-    }
-  }
-
-  private isExpired(token: string): boolean {
-    try {
-      const payload = this.decodePayload(token);
-
-      if (!payload.exp) {
-        return true;
-      }
-
-      return Date.now() >= payload.exp * 1000;
-    } catch {
-      return true;
-    }
-  }
-
-  private decodePayload(token: string): JwtPayload {
-    const encodedPayload = token.split('.')[1];
-
-    if (!encodedPayload) {
-      throw new Error('Invalid JWT');
-    }
-
-    const normalizedPayload = encodedPayload
-      .replace(/-/g, '+')
-      .replace(/_/g, '/')
-      .padEnd(
-        Math.ceil(encodedPayload.length / 4) * 4,
-        '='
-      );
-
-    return JSON.parse(
-      atob(normalizedPayload)
-    ) as JwtPayload;
+    return profile ? [profile.role] : [];
   }
 }

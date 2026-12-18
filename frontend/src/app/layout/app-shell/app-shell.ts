@@ -1,5 +1,14 @@
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
-import {Router, RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal
+} from '@angular/core';
+import {
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
 
 import {AuthService} from '../../core/auth/auth';
 import {AccessService} from '../../core/auth/access.service';
@@ -13,8 +22,8 @@ import {AccessService} from '../../core/auth/access.service';
 })
 export class AppShell {
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
+  readonly logoutError = this.authService.logoutError;
   readonly schoolName = this.authService.schoolName;
   readonly access = inject(AccessService);
   readonly menuOpen = signal(false);
@@ -39,7 +48,5 @@ export class AppShell {
   logout(): void {
     this.closeMenu();
     this.authService.logout();
-
-    void this.router.navigate(['/login']);
   }
 }

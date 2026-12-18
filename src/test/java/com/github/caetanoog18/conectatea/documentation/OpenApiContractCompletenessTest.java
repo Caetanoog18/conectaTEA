@@ -39,6 +39,12 @@ class OpenApiContractCompletenessTest {
     );
 
     private static final Set<String> EXPECTED_PATHS = Set.of(
+            "/api/session/login",
+            "/api/session/current",
+            "/api/session/refresh",
+            "/api/session/logout",
+            "/api/session/schools/{id}",
+
             "/api/auth/login",
             "/api/auth/me",
 
@@ -91,6 +97,12 @@ class OpenApiContractCompletenessTest {
     );
 
     private static final Set<String> EXPECTED_OPERATION_IDS = Set.of(
+            "browserLogin",
+            "browserCurrent",
+            "browserRefresh",
+            "browserLogout",
+            "browserSelect",
+
             "login",
             "getCurrentUser",
 
@@ -225,7 +237,7 @@ class OpenApiContractCompletenessTest {
     }
 
     @Test
-    void loginShouldBeTheOnlyPublicBusinessOperation() throws Exception {
+    void bearerLoginShouldHaveNoSecurityRequirement() throws Exception {
         String specification = specification();
 
         List<?> globalSecurity = JsonPath.read(specification, "$.security");

@@ -45,6 +45,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -69,7 +72,7 @@ class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
                 .andExpect(jsonPath("$.active").value(true))
                 .andReturn();
 
-        Student savedStudent = studentRepository.findByEnrollmentNumberIgnoreCase("MAT-2026-001").orElseThrow();
+        Student savedStudent = studentRepository.findByInstitutionIdAndEnrollmentNumberIgnoreCase(fx.school(), "MAT-2026-001").orElseThrow();
 
         AuditEvent event = auditEventFrom(result);
 
@@ -243,7 +246,7 @@ class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
     }
 
     private Student persistStudent(String enrollmentNumber, String fullName) {
-        Student student = new Student(
+        Student student = fx.student(
                 fullName,
                 "João",
                 LocalDate.of(2015, 3, 12),

@@ -34,16 +34,16 @@ public class Student implements ProtectedEntity {
     @Column(name = "institution_id", updatable = false)
     private UUID institutionId;
 
-    @Column(name = "full_name", nullable = false, length = 120)
+    @jakarta.persistence.Transient
     private String fullName;
 
-    @Column(name = "preferred_name", length = 120)
+    @jakarta.persistence.Transient
     private String preferredName;
 
-    @Column(name = "birth_date", nullable = false)
+    @jakarta.persistence.Transient
     private LocalDate birthDate;
 
-    @Column(name = "enrollment_number", nullable = false, length = 50)
+    @jakarta.persistence.Transient
     private String enrollmentNumber;
 
     @Column(name = "school_year", nullable = false)
@@ -55,7 +55,7 @@ public class Student implements ProtectedEntity {
     @Column(name = "class_name", length = 30)
     private String className;
 
-    @Column(nullable = false, length = 11)
+    @jakarta.persistence.Transient
     private String cpf;
 
     @Column(nullable = false)
@@ -92,6 +92,10 @@ public class Student implements ProtectedEntity {
         this.gradeLevel = gradeLevel.trim();
         this.className = normalizeOptionalText(className);
         this.cpf = Cpf.normalize(cpf);
+
+        // Sinaliza ao Hibernate uma alteração
+        // nos atributos protegidos.
+        this.cpfEncrypted = new byte[0];
     }
 
     public Student(
@@ -266,6 +270,43 @@ public class Student implements ProtectedEntity {
 
         this.enrollmentNumberLookup =
                 lookup.enrollmentIndex(scope, enrollmentNumber);
+
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(institutionId);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpf = protection.recoverText(scope, id, ProtectedField.STUDENT_CPF, cpfEncrypted);
+
+        this.fullName = protection.recoverText(scope, id, ProtectedField.STUDENT_FULL_NAME, fullNameEncrypted);
+
+        this.preferredName = protection.recoverText(scope, id, ProtectedField.STUDENT_PREFERRED_NAME, preferredNameEncrypted);
+
+        this.birthDate = LocalDate.parse(protection.recoverText(scope, id, ProtectedField.STUDENT_BIRTH_DATE, birthDateEncrypted));
+
+        this.enrollmentNumber = protection.recoverText(scope, id, ProtectedField.STUDENT_ENROLLMENT, enrollmentNumberEncrypted);
+
+        if (cpfLookup == null || !java.security.MessageDigest.isEqual(
+                cpfLookup,
+                lookup.cpfIndex(scope, cpf)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
+
+        if (enrollmentNumberLookup == null || !java.security.MessageDigest.isEqual(
+                enrollmentNumberLookup,
+                lookup.enrollmentIndex(scope, enrollmentNumber)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
 
     }
 }

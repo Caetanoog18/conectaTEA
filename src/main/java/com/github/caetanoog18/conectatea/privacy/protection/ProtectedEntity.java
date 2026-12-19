@@ -7,4 +7,9 @@ public interface ProtectedEntity {
             FieldProtectionService protection,
             DataLookupService lookup
     );
+
+    void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    );
 }

@@ -1,3 +1,4 @@
+import {StatisticsExport} from '../../components/statistics-export/statistics-export';
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {AccessService} from '../../../../core/auth/access.service';
@@ -48,7 +49,7 @@ const CONTENT: Record<UserRole, DashboardContent> = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, StatisticsExport],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

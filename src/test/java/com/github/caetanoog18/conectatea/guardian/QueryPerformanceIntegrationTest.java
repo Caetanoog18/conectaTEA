@@ -34,6 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql("/school.sql")
 class QueryPerformanceIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private JdbcTemplate database;
 
@@ -77,7 +80,7 @@ class QueryPerformanceIntegrationTest {
         resetStatistics();
 
         var responses = links
-                .findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(
+                .findAllByInstitutionIdAndStudent_IdOrderByGuardian_IdAsc(
                         institutionId,
                         studentId
                 )
@@ -110,7 +113,7 @@ class QueryPerformanceIntegrationTest {
         resetStatistics();
 
         var responses = links
-                .findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(
+                .findAllByInstitutionIdAndGuardian_IdOrderByStudent_IdAsc(
                         institutionId,
                         guardianId
                 )
@@ -185,29 +188,7 @@ class QueryPerformanceIntegrationTest {
     private UUID insertStudent(String enrollmentNumber) {
         UUID studentId = UUID.randomUUID();
 
-        database.update("""
-                INSERT INTO students (
-                    id,
-                    institution_id,
-                    full_name,
-                    birth_date,
-                    enrollment_number,
-                    school_year,
-                    grade_level,
-                    cpf,
-                    active
-                )
-                VALUES (
-                    ?, ?, ?, DATE '2015-01-01',
-                    ?, 2026, '5º ano', ?, TRUE
-                )
-                """,
-                studentId,
-                institutionId,
-                "Student " + enrollmentNumber,
-                enrollmentNumber,
-                TestCpf.next()
-        );
+        studentId = fx.insertStudent(institutionId, enrollmentNumber);
 
         return studentId;
     }
@@ -215,23 +196,7 @@ class QueryPerformanceIntegrationTest {
     private UUID insertGuardian(int index) {
         UUID guardianId = UUID.randomUUID();
 
-        database.update("""
-                INSERT INTO guardians (
-                    id,
-                    institution_id,
-                    full_name,
-                    cpf,
-                    phone,
-                    active
-                )
-                VALUES (?, ?, ?, ?, ?, TRUE)
-                """,
-                guardianId,
-                institutionId,
-                "Guardian " + index,
-                TestCpf.next(),
-                "47999999999"
-        );
+        guardianId = fx.insertGuardian(institutionId, index);
 
         return guardianId;
     }

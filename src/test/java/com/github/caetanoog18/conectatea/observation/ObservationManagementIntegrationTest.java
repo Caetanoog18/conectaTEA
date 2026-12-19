@@ -57,6 +57,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class ObservationManagementIntegrationTest extends SchoolMembershipTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
     @Autowired private StudentRepository studentRepository;
@@ -88,7 +91,7 @@ class ObservationManagementIntegrationTest extends SchoolMembershipTest {
         student = persistStudent("OBS-API-001");
 
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel de Teste",
                         TestCpf.next(),
                         "observation-guardian@example.com",
@@ -368,7 +371,7 @@ class ObservationManagementIntegrationTest extends SchoolMembershipTest {
 
     private Student persistStudent(String enrollmentNumber) {
         return studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante de Teste",
                         null,
                         LocalDate.of(2015, 5, 10),
@@ -410,4 +413,437 @@ class ObservationManagementIntegrationTest extends SchoolMembershipTest {
         listAsTeacher().andExpect(status().isForbidden());
         createAs(teacher).andExpect(status().isForbidden());
     }
+
+
+    private User linkedProfessional(
+            String email,
+            UserRole role
+    ) {
+
+        User user = persistUser(email, role);
+
+        professionalLinkRepository.saveAndFlush(
+                new StudentProfessionalLink(
+                        student,
+                        user,
+                        today().minusDays(1),
+                        administrator.getId()
+                )
+        );
+
+        return user;
+    }
+
+    private void grantCompleteConsent() {
+
+        grantConsent(Set.of(
+                ConsentPurpose.EDUCATIONAL_SUPPORT,
+                ConsentPurpose.MULTIPROFESSIONAL_MONITORING,
+                ConsentPurpose.INFORMATION_SHARING_WITH_CARE_TEAM,
+                ConsentPurpose.REPORT_GENERATION
+        ));
+    }
+
+    private Observation medicalObservation(
+            User physician,
+            Set<UserRole> roles
+    ) {
+
+        return observationRepository.saveAndFlush(
+                new Observation(
+                        student,
+                        physician,
+                        ConsentPurpose.MULTIPROFESSIONAL_MONITORING,
+                        "Registro medico",
+                        "Conteudo medico restrito",
+                        Instant.parse("2026-01-10T14:00:00Z"),
+                        roles
+                )
+        );
+    }
+
+    private ResultActions readAs(
+            User user,
+            UUID observationId
+    ) throws Exception {
+
+        flushAndClear();
+
+        return mockMvc.perform(
+                get(baseUrl() + "/" + observationId)
+                        .with(jwt().jwt(token ->
+                                token.subject(user.getEmail())))
+        );
+    }
+
+    @Test
+    void physicianShouldReadTeacherObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician1@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = persistObservation(
+                student,
+                teacher,
+                ConsentPurpose.EDUCATIONAL_SUPPORT
+        );
+
+        readAs(
+                physician,
+                observation.getId()
+        ).andExpect(status().isOk());
+    }
+
+    @Test
+    void physicianShouldReadPsychologistObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician2@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        User psychologist = linkedProfessional(
+                "psychologist2@example.org",
+                UserRole.PSYCHOLOGIST
+        );
+
+        Observation observation = persistObservation(
+                student,
+                psychologist,
+                ConsentPurpose.MULTIPROFESSIONAL_MONITORING
+        );
+
+        readAs(
+                physician,
+                observation.getId()
+        ).andExpect(status().isOk());
+    }
+
+    @Test
+    void selectedPsychologistShouldReadMedicalObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician3@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        User psychologist = linkedProfessional(
+                "psychologist3@example.org",
+                UserRole.PSYCHOLOGIST
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of(UserRole.PSYCHOLOGIST)
+        );
+
+        readAs(
+                psychologist,
+                observation.getId()
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content")
+                        .value("Conteudo medico restrito"));
+    }
+
+    @Test
+    void teacherShouldNotReadPsychologistOnlyObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician4@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of(UserRole.PSYCHOLOGIST)
+        );
+
+        readAs(
+                teacher,
+                observation.getId()
+        ).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void selectedTeacherShouldReadMedicalObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician5@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of(UserRole.TEACHER)
+        );
+
+        readAs(
+                teacher,
+                observation.getId()
+        ).andExpect(status().isOk());
+    }
+
+    @Test
+    void authorShouldReadPrivateMedicalObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician6@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of()
+        );
+
+        readAs(
+                physician,
+                observation.getId()
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.visibleTo").isEmpty());
+    }
+
+    @Test
+    void anotherPhysicianShouldNotReadPrivateObservation()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User first = linkedProfessional(
+                "physician7@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        User second = linkedProfessional(
+                "physician8@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = medicalObservation(
+                first,
+                Set.of()
+        );
+
+        readAs(
+                second,
+                observation.getId()
+        ).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void privateObservationShouldNotAppearInPagination()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician9@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        medicalObservation(physician, Set.of());
+
+        medicalObservation(
+                physician,
+                Set.of(UserRole.TEACHER)
+        );
+
+        listAsTeacher()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1));
+    }
+
+    @Test
+    void teacherShouldNotDefineAudience()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        flushAndClear();
+
+        mockMvc.perform(
+                post(baseUrl())
+                        .with(jwt().jwt(token ->
+                                token.subject(teacher.getEmail())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Teste",
+                                  "content": "Conteudo de teste",
+                                  "occurredAt": "2026-01-10T14:00:00Z",
+                                  "visibleTo": ["PSYCHOLOGIST"]
+                                }
+                                """)
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void physicianShouldNotShareWithAdministrator()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician10@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        flushAndClear();
+
+        mockMvc.perform(
+                post(baseUrl())
+                        .with(jwt().jwt(token ->
+                                token.subject(physician.getEmail())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Teste",
+                                  "content": "Conteudo de teste",
+                                  "occurredAt": "2026-01-10T14:00:00Z",
+                                  "visibleTo": ["ADMINISTRATOR"]
+                                }
+                                """)
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void selectedUnlinkedProfessionalShouldRemainDenied()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician11@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        User psychologist = persistUser(
+                "unlinked@example.org",
+                UserRole.PSYCHOLOGIST
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of(UserRole.PSYCHOLOGIST)
+        );
+
+        readAs(
+                psychologist,
+                observation.getId()
+        ).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void missingClinicalConsentShouldBlockSharedMedicalNote()
+            throws Exception {
+
+        grantConsent();
+
+        User physician = linkedProfessional(
+                "physician12@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        Observation observation = medicalObservation(
+                physician,
+                Set.of(UserRole.TEACHER)
+        );
+
+        readAs(
+                teacher,
+                observation.getId()
+        ).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void privateMedicalObservationShouldNotAppearInTimeline()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician13@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        medicalObservation(
+                physician,
+                Set.of(UserRole.PSYCHOLOGIST)
+        );
+
+        flushAndClear();
+
+        mockMvc.perform(
+                get(
+                        "/api/me/students/"
+                                + student.getId()
+                                + "/timeline"
+                ).with(jwt().jwt(token ->
+                        token.subject(teacher.getEmail())))
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void privateMedicalObservationShouldNotAppearInReport()
+            throws Exception {
+
+        grantCompleteConsent();
+
+        User physician = linkedProfessional(
+                "physician14@example.org",
+                UserRole.PHYSICIAN
+        );
+
+        medicalObservation(
+                physician,
+                Set.of(UserRole.PSYCHOLOGIST)
+        );
+
+        flushAndClear();
+
+        mockMvc.perform(
+                post(
+                        "/api/me/students/"
+                                + student.getId()
+                                + "/reports"
+                )
+                        .with(jwt().jwt(token ->
+                                token.subject(teacher.getEmail())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "from": "2026-01-01T00:00:00Z",
+                                  "to": "2026-02-01T00:00:00Z"
+                                }
+                                """)
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalObservations").value(0));
+    }
+
 }

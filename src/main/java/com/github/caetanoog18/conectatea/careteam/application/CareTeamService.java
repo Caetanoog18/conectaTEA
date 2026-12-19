@@ -120,7 +120,7 @@ public class CareTeamService {
         findStudent(studentId);
 
         return linkRepository
-                .findAllByStudent_IdOrderByProfessional_FullNameAsc(studentId)
+                .findAllByStudent_IdOrderByProfessional_IdAsc(studentId)
                 .stream()
                 .map(ProfessionalLinkResponse::from)
                 .toList();
@@ -216,7 +216,7 @@ public class CareTeamService {
         PageRequest pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by("fullName").ascending().and(Sort.by("id").ascending()));
+                Sort.by("id").ascending());
 
         var professionals = userRepository
                 .findSchoolProfessionals(registration.institutionId(), PROFESSIONAL_ROLES, pageable)

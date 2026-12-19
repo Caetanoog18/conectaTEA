@@ -269,7 +269,7 @@ class StudentPortraitRepositoryIntegrationTest {
                         INSERT INTO student_portraits (
                             institution_id,
                             student_id,
-                            photo
+                            photo_encrypted
                         )
                         VALUES (?, ?, ?)
                         """,

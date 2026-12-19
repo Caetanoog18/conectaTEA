@@ -1,4 +1,6 @@
 package com.github.caetanoog18.conectatea.report.application;
+import com.github.caetanoog18.conectatea.timeline.infrastructure.ObservationTimelineSpecification;
+import org.springframework.data.domain.Sort;
 
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
@@ -122,17 +124,29 @@ public class StudentReportService {
             );
         }
 
-        var observations = observationRepository.findForReport(
-                institutionId,
-                studentId,
-                access.purpose(),
-                request.from(),
-                request.to(),
+
+        var visible =
+                ObservationTimelineSpecification.authorizedPeriod(
+                        studentId,
+                        institutionId,
+                        access.requester(),
+                        access.cross(),
+                        access.purpose(),
+                        request.from(),
+                        request.to()
+                );
+
+        var observations = observationRepository.findAll(
+                visible,
                 PageRequest.of(
                         0,
-                        MAX_OBSERVATIONS + 1
+                        MAX_OBSERVATIONS + 1,
+                        Sort.by(
+                                Sort.Order.asc("occurredAt"),
+                                Sort.Order.asc("id")
+                        )
                 )
-        );
+        ).getContent();
 
         if (observations.size() > MAX_OBSERVATIONS) {
             throw new ResponseStatusException(

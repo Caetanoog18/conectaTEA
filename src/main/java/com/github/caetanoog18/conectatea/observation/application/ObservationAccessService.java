@@ -95,7 +95,30 @@ public class ObservationAccessService {
             throw denied();
         }
 
-        return new AccessGrant(student, professional, purpose);
+        
+        boolean cross = switch (professional.getRole()) {
+
+            case PHYSICIAN, TEACHER, AEE_TEACHER ->
+
+                    consentRepository.countValidConsentsForPurposes(
+                            studentId,
+                            ConsentStatus.ACTIVE,
+                            now,
+                            today,
+                            other(purpose),
+                            ConsentPurpose.INFORMATION_SHARING_WITH_CARE_TEAM
+                    ) > 0;
+
+            default -> false;
+        };
+
+        return new AccessGrant(
+                student,
+                professional,
+                purpose,
+                cross
+        );
+
     }
 
     private static ConsentPurpose purposeFor(UserRole role) {
@@ -110,6 +133,21 @@ public class ObservationAccessService {
         return new AccessDeniedException("Access to observations is not authorized");
     }
 
-    public record AccessGrant(Student student, User professional, ConsentPurpose purpose) {
+
+    public static ConsentPurpose other(
+            ConsentPurpose purpose
+    ) {
+
+        return purpose == ConsentPurpose.EDUCATIONAL_SUPPORT
+                ? ConsentPurpose.MULTIPROFESSIONAL_MONITORING
+                : ConsentPurpose.EDUCATIONAL_SUPPORT;
+    }
+
+    public record AccessGrant(
+            Student student,
+            User professional,
+            ConsentPurpose purpose,
+            boolean cross
+    ) {
     }
 }

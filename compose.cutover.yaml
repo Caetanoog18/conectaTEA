@@ -1,0 +1,23 @@
+services:
+
+  backend:
+
+    environment:
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/conectatea_cutover
+
+      APP_PRIVACY_ENABLED: "true"
+
+      APP_PRIVACY_ACTIVEKEYVERSION: "2"
+
+      APP_PRIVACY_ALLOWCUTOVER: "${ALLOW_CUTOVER:-false}"
+
+      APP_PRIVACY_MIGRATION_ENABLED: "false"
+
+      APP_PRIVACY_LOOKUPMIGRATION_ENABLED: "false"
+
+      APP_PRIVACY_VERIFICATION_ENABLED: "false"
+
+      APP_PRIVACY_STATISTICSENABLED: "true"
+
+      APP_PRIVACY_RETENTION_ENABLED: "true"

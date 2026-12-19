@@ -56,6 +56,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class CareTeamManagementIntegrationTest extends SchoolMembershipTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -93,7 +96,7 @@ class CareTeamManagementIntegrationTest extends SchoolMembershipTest {
         );
 
         student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João Pedro da Silva",
                         "João",
                         LocalDate.of(2015, 5, 10),

@@ -90,7 +90,7 @@ public class StudentGuardianService {
         findStudent(studentId);
 
         return linkRepository
-                .findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(access.institutionId(), studentId)
+                .findAllByInstitutionIdAndStudent_IdOrderByGuardian_IdAsc(access.institutionId(), studentId)
                 .stream()
                 .map(StudentGuardianResponse::from)
                 .toList();
@@ -100,7 +100,7 @@ public class StudentGuardianService {
         findGuardian(guardianId);
 
         return linkRepository
-                .findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(access.institutionId(), guardianId)
+                .findAllByInstitutionIdAndGuardian_IdOrderByStudent_IdAsc(access.institutionId(), guardianId)
                 .stream()
                 .map(StudentGuardianResponse::from)
                 .toList();

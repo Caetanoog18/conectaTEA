@@ -31,10 +31,10 @@ public class User implements ProtectedEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "full_name", nullable = false, length = 120)
+    @jakarta.persistence.Transient
     private String fullName;
 
-    @Column(nullable = false, length = 254)
+    @jakarta.persistence.Transient
     private String email;
 
     @Column(name = "token_version", nullable = false)
@@ -58,7 +58,7 @@ public class User implements ProtectedEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @Column(nullable = false, length = 11)
+    @jakarta.persistence.Transient
     private String cpf;
 
     protected User() {
@@ -70,6 +70,10 @@ public class User implements ProtectedEntity {
         this.passwordHash = passwordHash;
         this.role = role;
         this.cpf = Cpf.normalize(cpf);
+
+        // Sinaliza ao Hibernate uma alteração
+        // nos atributos protegidos.
+        this.cpfEncrypted = new byte[0];
         this.active = true;
         this.tokenVersion = 0L;
     }
@@ -191,6 +195,39 @@ public class User implements ProtectedEntity {
 
         this.emailLookup =
                 lookup.emailIndex(email);
+
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(FieldProtectionService.GLOBAL_SCOPE);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpf = protection.recoverText(scope, id, ProtectedField.USER_CPF, cpfEncrypted);
+
+        this.fullName = protection.recoverText(scope, id, ProtectedField.USER_FULL_NAME, fullNameEncrypted);
+
+        this.email = protection.recoverText(scope, id, ProtectedField.USER_EMAIL, emailEncrypted);
+
+        if (cpfLookup == null || !java.security.MessageDigest.isEqual(
+                cpfLookup,
+                lookup.cpfIndex(scope, cpf)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
+
+        if (emailLookup == null || !java.security.MessageDigest.isEqual(
+                emailLookup,
+                lookup.emailIndex(email)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
 
     }
 }

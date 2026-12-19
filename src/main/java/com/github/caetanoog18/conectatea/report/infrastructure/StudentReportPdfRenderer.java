@@ -250,7 +250,12 @@ public class StudentReportPdfRenderer {
                 document,
                 displayValue(report.student().school())
                         + "   •   "
-                        + purposeLabel(report.purpose()),
+                        + (report.observations().stream()
+                                .anyMatch(item ->
+                                        item.purpose() != report.purpose()
+                                )
+                                ? "Acompanhamento integrado"
+                                : purposeLabel(report.purpose())),
                 body
         );
     }

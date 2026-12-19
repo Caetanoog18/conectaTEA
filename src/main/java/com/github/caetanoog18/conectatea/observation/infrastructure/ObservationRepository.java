@@ -26,24 +26,4 @@ public interface ObservationRepository extends JpaRepository<Observation, UUID>,
             UUID studentId,
             ConsentPurpose purpose
     );
-
-    @Query("""
-            select o
-            from Observation o
-            join fetch o.author
-            where o.student.id = :studentId
-              and o.student.institutionId = :institutionId
-              and o.purpose = :purpose
-              and o.occurredAt >= :from
-              and o.occurredAt < :to
-            order by o.occurredAt asc, o.id asc
-            """)
-    List<Observation> findForReport(
-            @Param("institutionId") UUID institutionId,
-            @Param("studentId") UUID studentId,
-            @Param("purpose") ConsentPurpose purpose,
-            @Param("from") Instant from,
-            @Param("to") Instant to,
-            Pageable pageable
-    );
 }

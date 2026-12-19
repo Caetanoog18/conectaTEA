@@ -40,6 +40,7 @@ class OpenApiContractCompletenessTest {
     );
 
     private static final Set<String> EXPECTED_PATHS = Set.of(
+            "/api/statistics/age-groups.csv",
             "/api/session/login",
             "/api/session/current",
             "/api/session/refresh",
@@ -102,6 +103,7 @@ class OpenApiContractCompletenessTest {
     );
 
     private static final Set<String> EXPECTED_OPERATION_IDS = Set.of(
+            "exportAgeGroupStatistics",
             "browserLogin",
             "browserCurrent",
             "browserRefresh",

@@ -55,6 +55,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class StudentAccessIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -143,7 +146,7 @@ class StudentAccessIntegrationTest {
         student = persistStudent("MAT-ACCESS-001");
 
         guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel de Teste",
                         "52998224725",
                         "access-guardian@conectatea.com",
@@ -269,7 +272,7 @@ class StudentAccessIntegrationTest {
         grantConsent();
 
         Guardian anotherGuardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Another Legal Guardian",
                         TestCpf.next(),
                         "another-contact@example.com",
@@ -636,7 +639,7 @@ class StudentAccessIntegrationTest {
 
     private Student persistStudent(String enrollmentNumber) {
         return studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João Pedro da Silva",
                         "João",
                         LocalDate.of(2015, 5, 10),

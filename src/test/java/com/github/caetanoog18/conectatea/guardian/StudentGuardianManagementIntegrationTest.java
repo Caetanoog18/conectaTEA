@@ -50,6 +50,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class StudentGuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -326,7 +329,7 @@ class StudentGuardianManagementIntegrationTest extends RegistrationIntegrationSu
     }
 
     private Student persistStudent() {
-        Student student = new Student(
+        Student student = fx.student(
                 "João da Silva",
                 "João",
                 LocalDate.of(2015, 3, 12),
@@ -340,7 +343,7 @@ class StudentGuardianManagementIntegrationTest extends RegistrationIntegrationSu
     }
 
     private Guardian persistGuardian(String fullName, String cpf) {
-        Guardian guardian = new Guardian(
+        Guardian guardian = fx.guardian(
                 fullName,
                 cpf,
                 fullName.toLowerCase().replace(" ", ".") + "@example.com",

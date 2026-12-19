@@ -60,6 +60,9 @@ public class TimelineService {
 
                     var specification = ObservationTimelineSpecification.authorizedPeriod(
                             studentId,
+                            access.student().getInstitutionId(),
+                            access.professional(),
+                            access.cross(),
                             access.purpose(),
                             from,
                             to

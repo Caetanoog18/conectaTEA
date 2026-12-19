@@ -61,6 +61,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class ConsentManagementIntegrationTest extends SchoolMembershipTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     private static final String ADMIN_EMAIL = "consent-admin@conectatea.com";
 
     @Autowired
@@ -321,7 +324,7 @@ class ConsentManagementIntegrationTest extends SchoolMembershipTest {
         );
 
         Student student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João Pedro da Silva",
                         "João",
                         LocalDate.of(2015, 5, 10),
@@ -334,7 +337,7 @@ class ConsentManagementIntegrationTest extends SchoolMembershipTest {
         );
 
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Maria da Silva",
                         TestCpf.next(),
                         "maria-consent@conectatea.com",

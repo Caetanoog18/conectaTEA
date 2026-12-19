@@ -47,6 +47,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class GuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -75,7 +78,7 @@ class GuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
 
         assertThat(guardianRepository.count()).isEqualTo(1);
 
-        Guardian savedGuardian = guardianRepository.findByCpf("52998224725").orElseThrow();
+        Guardian savedGuardian = guardianRepository.findByInstitutionIdAndCpf(fx.school(), "52998224725").orElseThrow();
         AuditEvent event = auditEventFrom(result);
 
         assertThat(event.getAction()).isEqualTo(AuditAction.GUARDIAN_CREATE);
@@ -222,7 +225,7 @@ class GuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.userId").value(user.getId().toString()));
 
-        Guardian savedGuardian = guardianRepository.findByCpf("52998224725").orElseThrow();
+        Guardian savedGuardian = guardianRepository.findByInstitutionIdAndCpf(fx.school(), "52998224725").orElseThrow();
         assertThat(savedGuardian.getUserId()).isEqualTo(user.getId());
     }
 
@@ -275,7 +278,7 @@ class GuardianManagementIntegrationTest extends RegistrationIntegrationSupport {
     }
 
     private Guardian persistGuardian(UUID userId) {
-        Guardian guardian = new Guardian(
+        Guardian guardian = fx.guardian(
                 "Maria da Silva",
                 "529.982.247-25",
                 "MARIA@EXAMPLE.COM",

@@ -39,6 +39,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql("/school.sql")
 class ConsentTermRepositoryIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private ConsentTermRepository consentTermRepository;
 
@@ -67,7 +70,7 @@ class ConsentTermRepositoryIntegrationTest {
         );
 
         Student student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João Pedro da Silva",
                         null,
                         LocalDate.of(2015, 5, 10),
@@ -80,7 +83,7 @@ class ConsentTermRepositoryIntegrationTest {
         );
 
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Maria da Silva",
                         TestCpf.next(),
                         "maria-consent@conectatea.com",

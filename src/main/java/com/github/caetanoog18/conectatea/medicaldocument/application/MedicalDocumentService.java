@@ -1,4 +1,6 @@
 package com.github.caetanoog18.conectatea.medicaldocument.application;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
 
 import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
@@ -33,6 +35,8 @@ public class MedicalDocumentService {
     private final PdfUploadValidator validator;
     private final Clock clock;
 
+    private final FieldProtectionService protection;
+
     public MedicalDocumentService(
             CurrentInstitutionService institutions,
             MedicalDocumentRepository repository,
@@ -40,7 +44,8 @@ public class MedicalDocumentService {
             UserRepository users,
             AuditedOperation audit,
             PdfUploadValidator validator,
-            Clock clock
+            Clock clock,
+            FieldProtectionService protection
     ) {
         this.institutions = institutions;
         this.repository = repository;
@@ -49,6 +54,7 @@ public class MedicalDocumentService {
         this.audit = audit;
         this.validator = validator;
         this.clock = clock;
+        this.protection = protection;
     }
 
     public MedicalDocumentResponse upload(
@@ -123,9 +129,46 @@ public class MedicalDocumentService {
                             size,
                             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
 
-                    return PagedResponse.from(repository.findMetadataByStudentId(
-                            studentId, institutions.getCurrent().institutionId(), pageable
-                    ));
+
+                    UUID school =
+                            institutions.getCurrent().institutionId();
+
+                    var documents =
+                            repository.findMetadataByStudentId(
+                                    studentId,
+                                    school,
+                                    pageable
+                            );
+
+                    return PagedResponse.from(
+                            documents.map(header ->
+                                    new MedicalDocumentResponse(
+                                            header.id(),
+                                            header.studentId(),
+
+                                            protection.recoverText(
+                                                    school,
+                                                    header.id(),
+                                                    ProtectedField.MEDICAL_DOCUMENT_TITLE,
+                                                    header.title()
+                                            ),
+
+                                            header.issuedOn(),
+                                            header.author(),
+
+                                            protection.recoverText(
+                                                    FieldProtectionService.GLOBAL_SCOPE,
+                                                    header.author(),
+                                                    ProtectedField.USER_FULL_NAME,
+                                                    header.name()
+                                            ),
+
+                                            header.size(),
+                                            header.created()
+                                    )
+                            )
+                    );
+
                 },
                 result -> null
         );

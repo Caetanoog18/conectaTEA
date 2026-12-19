@@ -25,6 +25,12 @@ public class StatisticsExportController {
         this.service = service;
     }
 
+    @io.swagger.v3.oas.annotations.Operation(
+            operationId = "exportAgeGroupStatistics",
+            summary = "Exportar distribuição etária",
+            description = "Exporta estatísticas agregadas da instituição.",
+            tags = {"Estatísticas"}
+    )
     @GetMapping(
             value = "/age-groups.csv",
             produces = "text/csv"

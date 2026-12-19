@@ -88,7 +88,7 @@ export class BrazilianDateDirective
     this.calendar = flatpickr(input, {
       locale: Portuguese,
       enableTime: this.dateTime,
-      position: 'auto',
+      position: instance => this.positionCalendar(instance),
       animate: false,
       time_24hr: true,
       minuteIncrement: 1,
@@ -102,13 +102,24 @@ export class BrazilianDateDirective
 
       onReady: (_, __, instance) => {
         this.addTodayButton(instance);
+        this.configureYearSelection(instance);
+        this.configureCalendarPosition(instance);
         if (this.dateTime) {
           this.configureTimeSelection(instance);
         }
       },
 
-      onOpen: () => {
+      onOpen: (_, __, instance) => {
         this.cancelScheduledClose();
+        this.scheduleCalendarPosition(instance);
+      },
+
+      onMonthChange: (_, __, instance) => {
+        this.scheduleCalendarPosition(instance);
+      },
+
+      onYearChange: (_, __, instance) => {
+        this.scheduleCalendarPosition(instance);
       },
 
       onChange: (dates, _, instance) => {
@@ -119,6 +130,7 @@ export class BrazilianDateDirective
         this.updateValue(dates[0]);
 
         if (
+          !this.changingCalendarYear &&
           !this.dateTime &&
           dates.length > 0 &&
           instance.isOpen
@@ -172,6 +184,12 @@ export class BrazilianDateDirective
   ngOnDestroy(): void {
     this.cancelScheduledClose();
     this.listeners.abort();
+
+    if (this.positionFrame !== undefined) {
+      cancelAnimationFrame(this.positionFrame);
+    }
+
+    this.calendarObserver?.disconnect();
     this.calendar?.destroy();
     this.calendar = undefined;
   }
@@ -482,4 +500,356 @@ export class BrazilianDateDirective
 
     instance.calendarContainer.appendChild(button);
   }
+
+
+  private changingCalendarYear = false;
+
+  private positionFrame?: number;
+
+  private calendarObserver?: ResizeObserver;
+
+  private configureCalendarPosition(
+    instance: Instance
+  ): void {
+
+    const options = {
+      signal: this.listeners.signal,
+      passive: true
+    };
+
+    const reposition = (): void => {
+      if (instance.isOpen) {
+        this.scheduleCalendarPosition(instance);
+      }
+    };
+
+    window.addEventListener(
+      'resize',
+      reposition,
+      options
+    );
+
+    window.addEventListener(
+      'scroll',
+      reposition,
+      {
+        ...options,
+        capture: true
+      }
+    );
+
+    window.visualViewport?.addEventListener(
+      'resize',
+      reposition,
+      options
+    );
+
+    window.visualViewport?.addEventListener(
+      'scroll',
+      reposition,
+      options
+    );
+
+    if (typeof ResizeObserver !== 'undefined') {
+
+      this.calendarObserver = new ResizeObserver(
+        reposition
+      );
+
+      this.calendarObserver.observe(
+        this.element.nativeElement
+      );
+
+      this.calendarObserver.observe(
+        instance.calendarContainer
+      );
+    }
+  }
+
+  private scheduleCalendarPosition(
+    instance: Instance
+  ): void {
+
+    if (this.positionFrame !== undefined) {
+      cancelAnimationFrame(this.positionFrame);
+    }
+
+    this.positionFrame = requestAnimationFrame(() => {
+
+      this.positionFrame = undefined;
+
+      if (instance.isOpen) {
+        this.positionCalendar(instance);
+      }
+    });
+  }
+
+  private positionCalendar(
+    instance: Instance
+  ): void {
+
+    const input = this.element.nativeElement;
+
+    const calendar = instance.calendarContainer;
+
+    if (!calendar || !input.isConnected) {
+      return;
+    }
+
+    const rect = input.getBoundingClientRect();
+
+    const viewport = window.visualViewport;
+
+    const viewportWidth =
+      viewport?.width ?? window.innerWidth;
+
+    const viewportHeight =
+      viewport?.height ?? window.innerHeight;
+
+    const viewportTop =
+      viewport?.offsetTop ?? 0;
+
+    const viewportLeft =
+      viewport?.offsetLeft ?? 0;
+
+    const margin = 12;
+
+    const gap = 8;
+
+    const bottom =
+      viewportTop + viewportHeight;
+
+    const right =
+      viewportLeft + viewportWidth;
+
+    if (
+      rect.bottom < viewportTop ||
+      rect.top > bottom
+    ) {
+      instance.close();
+      return;
+    }
+
+    calendar.style.position = 'fixed';
+
+    calendar.style.right = 'auto';
+
+    calendar.style.bottom = 'auto';
+
+    calendar.style.transform = 'none';
+
+    calendar.style.maxWidth =
+      `${Math.max(0, viewportWidth - margin * 2)}px`;
+
+    calendar.style.maxHeight = 'none';
+
+    const naturalHeight =
+      calendar.getBoundingClientRect().height;
+
+    const calendarWidth =
+      calendar.getBoundingClientRect().width;
+
+    const spaceBelow = Math.max(
+      0,
+      bottom - rect.bottom - gap - margin
+    );
+
+    const spaceAbove = Math.max(
+      0,
+      rect.top - viewportTop - gap - margin
+    );
+
+    const openBelow =
+      spaceBelow >= naturalHeight ||
+      spaceBelow >= spaceAbove;
+
+    const availableHeight = openBelow
+      ? spaceBelow
+      : spaceAbove;
+
+    calendar.style.maxHeight =
+      `${Math.floor(availableHeight)}px`;
+
+    calendar.style.overflowY = 'auto';
+
+    const actualHeight =
+      calendar.getBoundingClientRect().height;
+
+    const top = openBelow
+      ? rect.bottom + gap
+      : rect.top - actualHeight - gap;
+
+    const left = Math.max(
+      viewportLeft + margin,
+      Math.min(
+        rect.left,
+        right - calendarWidth - margin
+      )
+    );
+
+    calendar.style.top = `${Math.round(top)}px`;
+
+    calendar.style.left = `${Math.round(left)}px`;
+
+    calendar.classList.toggle(
+      'ct-open-above',
+      !openBelow
+    );
+
+    calendar.classList.toggle(
+      'ct-open-below',
+      openBelow
+    );
+  }
+
+  private configureYearSelection(
+    instance: Instance
+  ): void {
+
+    const yearInput = instance.currentYearElement;
+
+    if (!yearInput) {
+      return;
+    }
+
+    const options = {
+      signal: this.listeners.signal
+    };
+
+    const applyYear = (): void => {
+
+      const text = yearInput.value.trim();
+
+      if (!/^\d{4}$/.test(text)) {
+        return;
+      }
+
+      const year = Number(text);
+
+      const minimum =
+        instance.config.minDate?.getFullYear() ?? 1000;
+
+      const maximum =
+        instance.config.maxDate?.getFullYear() ?? 9999;
+
+      if (year < minimum || year > maximum) {
+        yearInput.value = String(instance.currentYear);
+        return;
+      }
+
+      this.cancelScheduledClose();
+
+      const selected = instance.selectedDates[0];
+
+      const month = instance.currentMonth;
+
+      const day = selected
+        ? Math.min(
+            selected.getDate(),
+            new Date(year, month + 1, 0).getDate()
+          )
+        : 1;
+
+      const candidate = new Date(
+        year,
+        month,
+        day,
+        selected?.getHours() ?? 0,
+        selected?.getMinutes() ?? 0
+      );
+
+      if (
+        instance.config.minDate &&
+        candidate < instance.config.minDate
+      ) {
+        candidate.setTime(
+          instance.config.minDate.getTime()
+        );
+      }
+
+      if (
+        instance.config.maxDate &&
+        candidate > instance.config.maxDate
+      ) {
+        candidate.setTime(
+          instance.config.maxDate.getTime()
+        );
+      }
+
+      this.changingCalendarYear = true;
+
+      try {
+
+        instance.jumpToDate(candidate, false);
+
+        if (
+          selected &&
+          instance.isEnabled(candidate, false)
+        ) {
+
+          this.draft = undefined;
+
+          instance.setDate(candidate, true);
+        }
+
+        instance.redraw();
+
+      } finally {
+
+        this.changingCalendarYear = false;
+      }
+
+      this.scheduleCalendarPosition(instance);
+    };
+
+    yearInput.addEventListener(
+      'input',
+      () => {
+
+        this.cancelScheduledClose();
+
+        if (/^\d{4}$/.test(yearInput.value)) {
+          applyYear();
+        }
+      },
+      options
+    );
+
+    yearInput.addEventListener(
+      'change',
+      applyYear,
+      options
+    );
+
+    yearInput.addEventListener(
+      'keydown',
+      event => {
+
+        if (event.key === 'Enter') {
+
+          event.preventDefault();
+
+          event.stopImmediatePropagation();
+
+          applyYear();
+        }
+      },
+      {
+        ...options,
+        capture: true
+      }
+    );
+
+    yearInput.addEventListener(
+      'blur',
+      () => {
+
+        if (!/^\d{4}$/.test(yearInput.value)) {
+          yearInput.value = String(instance.currentYear);
+        }
+      },
+      options
+    );
+  }
+
 }

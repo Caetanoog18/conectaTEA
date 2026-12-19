@@ -32,6 +32,13 @@ public class MedicalDocument implements ProtectedEntity {
     )
     private Student student;
 
+    @Column(
+            name = "institution_id",
+            nullable = false,
+            updatable = false
+    )
+    private UUID protectionScope;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
             name = "uploaded_by_user_id",
@@ -40,7 +47,7 @@ public class MedicalDocument implements ProtectedEntity {
     )
     private User uploadedBy;
 
-    @Column(nullable = false, length = 120, updatable = false)
+    @jakarta.persistence.Transient
     private String title;
 
     @Column(name = "issued_on", nullable = false, updatable = false)
@@ -49,7 +56,7 @@ public class MedicalDocument implements ProtectedEntity {
     @Column(name = "size_bytes", nullable = false, updatable = false)
     private long sizeBytes;
 
-    @Column(nullable = false, columnDefinition = "bytea", updatable = false)
+    @jakarta.persistence.Transient
     private byte[] content;
 
     @CreationTimestamp
@@ -67,6 +74,7 @@ public class MedicalDocument implements ProtectedEntity {
             byte[] content
     ) {
         this.student = student;
+        this.protectionScope = student.getInstitutionId();
         this.uploadedBy = uploadedBy;
         this.title = title;
         this.issuedOn = issuedOn;
@@ -119,7 +127,7 @@ public class MedicalDocument implements ProtectedEntity {
     ) {
 
         java.util.UUID scope =
-                java.util.Objects.requireNonNull(student.getInstitutionId());
+                java.util.Objects.requireNonNull(protectionScope);
 
         java.util.Objects.requireNonNull(id);
 
@@ -137,5 +145,28 @@ public class MedicalDocument implements ProtectedEntity {
                 content
         );
 
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(protectionScope);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.title = protection.recoverText(scope, id, ProtectedField.MEDICAL_DOCUMENT_TITLE, titleEncrypted);
+
+        this.content = protection.recoverBytes(scope, id, ProtectedField.MEDICAL_DOCUMENT_CONTENT, contentEncrypted);
+
+
+        if (content == null || content.length != sizeBytes) {
+            throw new IllegalStateException(
+                    "Invalid recovered document size"
+            );
+        }
     }
 }

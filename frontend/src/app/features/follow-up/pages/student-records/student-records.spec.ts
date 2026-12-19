@@ -1,3 +1,4 @@
+import {AccessService} from '../../../../core/auth/access.service';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {HttpErrorResponse} from '@angular/common/http';
 import {
@@ -17,6 +18,10 @@ import type {Observation, StudentReport} from '../../data-access/student-records
 
 describe('StudentRecords', () => {
   let component: StudentRecords;
+
+  const observationAccess = {
+    primaryRole: 'TEACHER'
+  };
   let fixture: ComponentFixture<StudentRecords>;
 
   const student: Student = {
@@ -104,6 +109,8 @@ describe('StudentRecords', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
 
+    observationAccess.primaryRole = 'TEACHER';
+
     followUp.findById.mockReturnValue(of(student));
 
     service.findAll.mockReturnValue(of({
@@ -125,6 +132,11 @@ describe('StudentRecords', () => {
       imports: [StudentRecords],
       providers: [
         provideRouter([]),
+
+        {
+          provide: AccessService,
+          useValue: observationAccess
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -322,4 +334,108 @@ describe('StudentRecords', () => {
 
     expect(component.generating()).toBe(false);
   });
+
+  it('should hide audience controls from teachers', () => {
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '.observation-visibility'
+      )
+    ).toBeNull();
+  });
+
+  it('should allow physician to select psychologist', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    component.toggleAudience('PSYCHOLOGIST', true);
+
+    expect(component.selectedAudience()).toEqual([
+      'PSYCHOLOGIST'
+    ]);
+  });
+
+  it('should prevent teachers from changing audience', () => {
+
+    component.toggleAudience('PSYCHOLOGIST', true);
+
+    expect(component.selectedAudience()).toEqual([]);
+  });
+
+  it('should allow multiple audiences', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    component.toggleAudience('TEACHER', true);
+
+    component.toggleAudience('PSYCHOLOGIST', true);
+
+    expect(component.selectedAudience()).toEqual([
+      'TEACHER',
+      'PSYCHOLOGIST'
+    ]);
+  });
+
+  it('should allow physician to clear audience', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    component.selectAllAudience();
+
+    expect(component.selectedAudience()).toHaveLength(5);
+
+    component.clearAudience();
+
+    expect(component.selectedAudience()).toEqual([]);
+  });
+
+  it('should submit selected audience', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    fillObservation();
+
+    component.toggleAudience('PSYCHOLOGIST', true);
+
+    component.createObservation();
+
+    expect(service.create).toHaveBeenCalledWith(
+      student.id,
+      expect.objectContaining({
+        visibleTo: ['PSYCHOLOGIST']
+      })
+    );
+  });
+
+  it('should clear audience after successful creation', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    fillObservation();
+
+    component.toggleAudience('TEACHER', true);
+
+    component.createObservation();
+
+    expect(component.selectedAudience()).toEqual([]);
+  });
+
+  it('should create private medical observation by default', () => {
+
+    observationAccess.primaryRole = 'PHYSICIAN';
+
+    fillObservation();
+
+    component.createObservation();
+
+    expect(service.create).toHaveBeenCalledWith(
+      student.id,
+      expect.objectContaining({
+        visibleTo: []
+      })
+    );
+  });
+
 });

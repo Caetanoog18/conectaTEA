@@ -35,16 +35,16 @@ public class Guardian implements ProtectedEntity {
     @Column(name = "user_id")
     private UUID userId;
 
-    @Column(name = "full_name", nullable = false, length = 120)
+    @jakarta.persistence.Transient
     private String fullName;
 
-    @Column(nullable = false, length = 11)
+    @jakarta.persistence.Transient
     private String cpf;
 
-    @Column(length = 254)
+    @jakarta.persistence.Transient
     private String email;
 
-    @Column(nullable = false, length = 20)
+    @jakarta.persistence.Transient
     private String phone;
 
     @Column(nullable = false)
@@ -70,6 +70,10 @@ public class Guardian implements ProtectedEntity {
     ) {
         this.fullName = fullName.trim();
         this.cpf = Cpf.normalize(cpf);
+
+        // Sinaliza ao Hibernate uma alteração
+        // nos atributos protegidos.
+        this.cpfEncrypted = new byte[0];
         this.email = normalizeEmail(email);
         this.phone = normalizeDigits(phone);
         this.userId = userId;
@@ -214,6 +218,34 @@ public class Guardian implements ProtectedEntity {
 
         this.cpfLookup =
                 lookup.cpfIndex(scope, cpf);
+
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(institutionId);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpf = protection.recoverText(scope, id, ProtectedField.GUARDIAN_CPF, cpfEncrypted);
+
+        this.fullName = protection.recoverText(scope, id, ProtectedField.GUARDIAN_FULL_NAME, fullNameEncrypted);
+
+        this.email = protection.recoverText(scope, id, ProtectedField.GUARDIAN_EMAIL, emailEncrypted);
+
+        this.phone = protection.recoverText(scope, id, ProtectedField.GUARDIAN_PHONE, phoneEncrypted);
+
+        if (cpfLookup == null || !java.security.MessageDigest.isEqual(
+                cpfLookup,
+                lookup.cpfIndex(scope, cpf)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
 
     }
 }

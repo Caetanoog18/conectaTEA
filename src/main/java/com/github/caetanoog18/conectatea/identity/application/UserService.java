@@ -46,7 +46,7 @@ public class UserService {
         PageRequest pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by("user.fullName", "id.userId")
+                Sort.by("id.userId")
         );
 
         Page<UserResponse> users = memberships

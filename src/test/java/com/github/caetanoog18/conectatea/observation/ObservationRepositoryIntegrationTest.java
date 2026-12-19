@@ -37,6 +37,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional
 @Sql("/school.sql")
 class ObservationRepositoryIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private ObservationRepository observationRepository;
 
@@ -195,7 +198,7 @@ class ObservationRepositoryIntegrationTest {
 
     private Student createStudent(String enrollmentNumber) {
         return studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante Teste",
                         null,
                         LocalDate.of(2015, 5, 10),

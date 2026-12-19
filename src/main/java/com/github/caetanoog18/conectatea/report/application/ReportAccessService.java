@@ -52,9 +52,23 @@ public class ReportAccessService {
         return new ReportAccess(
                 observationAccess.student(),
                 observationAccess.professional(),
-                observationAccess.purpose());
+                observationAccess.purpose(),
+
+                observationAccess.cross()
+                        && consentRepository.countValidConsentsForReport(
+                                studentId,
+                                ConsentStatus.ACTIVE,
+                                now,
+                                today,
+                                ObservationAccessService.other(
+                                        observationAccess.purpose()
+                                ),
+                                ConsentPurpose.INFORMATION_SHARING_WITH_CARE_TEAM,
+                                ConsentPurpose.REPORT_GENERATION
+                        ) > 0
+        );
     }
 
-    public record ReportAccess(Student student, User requester, ConsentPurpose purpose) {
+    public record ReportAccess(Student student, User requester, ConsentPurpose purpose, boolean cross) {
     }
 }

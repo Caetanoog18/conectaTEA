@@ -91,7 +91,7 @@ public class StudentService {
         PageRequest pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))
+                Sort.by(Sort.Order.asc("id"))
         );
 
         List<StudentResponse> content = studentRepository

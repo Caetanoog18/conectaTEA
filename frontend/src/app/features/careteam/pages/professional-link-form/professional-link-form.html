@@ -134,9 +134,13 @@
 
         <input
           id="startedOn"
-          type="date"
+          type="text"
+          appBrazilianDate
           formControlName="startedOn"
-          [max]="todayUtc"
+          placeholder="dd/mm/aaaa"
+          maxlength="10"
+          autocomplete="off"
+          [maximumDate]="todayUtc"
           [readOnly]="saving()"
           required
           aria-describedby="startedOn-help"

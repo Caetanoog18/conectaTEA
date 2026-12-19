@@ -1,7 +1,9 @@
 package com.github.caetanoog18.conectatea.student.api;
 
 import com.github.caetanoog18.conectatea.student.application.exception.EnrollmentNumberAlreadyInUseException;
+import com.github.caetanoog18.conectatea.student.application.exception.InvalidStudentPortraitException;
 import com.github.caetanoog18.conectatea.student.application.exception.StudentNotFoundException;
+import com.github.caetanoog18.conectatea.student.application.exception.StudentPortraitTooLargeException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -11,9 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class StudentExceptionHandler {
     @ExceptionHandler(EnrollmentNumberAlreadyInUseException.class)
-    public ResponseEntity<ProblemDetail> handleDuplicateEnrollment(
-            EnrollmentNumberAlreadyInUseException exception
-    ) {
+    public ResponseEntity<ProblemDetail> handleDuplicateEnrollment(EnrollmentNumberAlreadyInUseException exception) {
         return buildProblem(
                 HttpStatus.CONFLICT,
                 "Enrollment number already in use",
@@ -22,9 +22,7 @@ public class StudentExceptionHandler {
     }
 
     @ExceptionHandler(StudentNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleNotFound(
-            StudentNotFoundException exception
-    ) {
+    public ResponseEntity<ProblemDetail> handleNotFound(StudentNotFoundException exception) {
         return buildProblem(
                 HttpStatus.NOT_FOUND,
                 "Student not found",
@@ -32,13 +30,26 @@ public class StudentExceptionHandler {
         );
     }
 
-    private ResponseEntity<ProblemDetail> buildProblem(
-            HttpStatus status,
-            String title,
-            String detail
-    ) {
-        ProblemDetail problem =
-                ProblemDetail.forStatusAndDetail(status, detail);
+    @ExceptionHandler(InvalidStudentPortraitException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidPortrait(InvalidStudentPortraitException exception) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid student portrait",
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(StudentPortraitTooLargeException.class)
+    public ResponseEntity<ProblemDetail> handlePortraitTooLarge(StudentPortraitTooLargeException exception) {
+        return buildProblem(
+                HttpStatus.valueOf(413),
+                "Student portrait too large",
+                exception.getMessage()
+        );
+    }
+
+    private ResponseEntity<ProblemDetail> buildProblem(HttpStatus status, String title, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 
         problem.setTitle(title);
 

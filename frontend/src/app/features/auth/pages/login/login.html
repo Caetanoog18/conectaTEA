@@ -1,54 +1,107 @@
 <main class="login-page">
-  <section class="login-card">
-    <header>
-      <h1>ConectaTEA</h1>
-      <p>Acesse sua conta</p>
-    </header>
+  <section class="login-presentation">
+    <div class="presentation-content">
+      <div class="presentation-brand">
+        <img
+          src="/branding/ribbon.png"
+          alt=""
+          width="52"
+          height="64"
+        >
+        <span>ConectaTEA</span>
+      </div>
 
-    <form
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-    >
-      <label for="email">E-mail</label>
+      <h2>
+        Cada estudante tem uma história.
+      </h2>
 
-      <input
-        id="email"
-        type="email"
-        formControlName="email"
-        autocomplete="username"
-      />
+      <p>
+        Acompanhe o desenvolvimento dos estudantes em parceria
+        com famílias, educadores e profissionais de saúde.
+      </p>
+    </div>
+  </section>
 
-      @if (form.controls.email.touched &&
-      form.controls.email.invalid) {
-        <small>Informe um e-mail válido</small>
-      }
+  <section
+    class="login-area"
+    aria-labelledby="login-title"
+  >
+    <div class="login-card">
+      <header>
+        <div class="mobile-brand">
+          <img
+            src="/branding/ribbon.png"
+            alt=""
+            width="36"
+            height="44"
+          >
+          ConectaTEA
+        </div>
 
-      <label for="password">Senha</label>
+        <h1 id="login-title">Acesse sua conta</h1>
 
-      <input
-        id="password"
-        type="password"
-        formControlName="password"
-        autocomplete="current-password"
-      />
+        <p>Informe seu e-mail e sua senha para continuar.</p>
+      </header>
 
-      @if (form.controls.password.touched &&
-      form.controls.password.invalid) {
-        <small>Informe sua senha</small>
-      }
-
-      @if (errorMessage()) {
-        <p class="error-message" role="alert">
-          {{ errorMessage() }}
-        </p>
-      }
-
-      <button
-        type="submit"
-        [disabled]="form.invalid || loading()"
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
       >
-        {{ loading() ? 'Entrando...' : 'Entrar' }}
-      </button>
-    </form>
+        <div class="field">
+          <label for="email">E-mail</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="seu@email.com"
+          >
+
+          @if (
+            form.controls.email.touched &&
+            form.controls.email.invalid
+            ) {
+            <small>Informe um e-mail válido</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Senha</label>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+          >
+
+          @if (
+            form.controls.password.touched &&
+            form.controls.password.invalid
+            ) {
+            <small>Informe sua senha</small>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p
+            class="error-message ct-alert ct-alert-error"
+            role="alert"
+          >
+            {{ errorMessage() }}
+          </p>
+        }
+
+        <button
+          class="ct-button"
+          type="submit"
+          [disabled]="form.invalid || loading()"
+        >
+          {{ loading() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+    </div>
   </section>
 </main>

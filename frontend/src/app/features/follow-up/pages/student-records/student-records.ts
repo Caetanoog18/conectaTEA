@@ -1,7 +1,19 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal
+} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
-import {NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {finalize, forkJoin, Subscription} from 'rxjs';
@@ -10,7 +22,9 @@ import {FollowUpService} from '../../data-access/follow-up.service';
 import {StudentRecordsService} from '../../data-access/student-records.service';
 import {ReportDownloadService} from '../../data-access/report-download.service';
 import {
+  combinePeriodValue,
   parseLocalDateTime,
+  parsePeriodBoundary,
   pastDateTimeValidator,
   reportPeriodValidator
 } from '../../data-access/record-date.validators';
@@ -21,10 +35,16 @@ import type {
   ObservationPurpose,
   StudentReport
 } from '../../data-access/student-records.models';
+import {BrazilianDateDirective} from '../../../../shared/directives/brazilian-date.directive';
 
 @Component({
   selector: 'app-student-records',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    RouterLink,
+    BrazilianDateDirective
+  ],
   templateUrl: './student-records.html',
   styleUrls: [
     '../../../../shared/styles/management.scss',
@@ -93,7 +113,15 @@ export class StudentRecords implements OnInit {
 
   readonly reportForm = this.formBuilder.group({
     from: ['', Validators.required],
-    to: ['', Validators.required]
+    fromTime: [
+      '',
+      Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
+    ],
+    to: ['', Validators.required],
+    toTime: [
+      '',
+      Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
+    ]
   }, {
     validators: reportPeriodValidator
   });
@@ -109,6 +137,7 @@ export class StudentRecords implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.report.set(null);
+        this.reportError.set(null);
       });
 
     this.route.paramMap
@@ -167,7 +196,10 @@ export class StudentRecords implements OnInit {
     }
 
     const values = this.observationForm.getRawValue();
-    const occurredAt = parseLocalDateTime(values.occurredAt);
+
+    const occurredAt = parseLocalDateTime(
+      values.occurredAt
+    );
 
     if (!occurredAt) {
       return;
@@ -183,10 +215,13 @@ export class StudentRecords implements OnInit {
         content: values.content.trim(),
         occurredAt: occurredAt.toISOString()
       })
-        .pipe(finalize(() => this.saving.set(false)))
+        .pipe(
+          finalize(() => this.saving.set(false))
+        )
         .subscribe({
           next: () => {
             this.observationForm.reset();
+
             this.successMessage.set(
               'Observação registrada com sucesso.'
             );
@@ -194,13 +229,19 @@ export class StudentRecords implements OnInit {
             this.fetchPage(0);
           },
           error: (error: HttpErrorResponse) => {
-            if (error.status === 401 || error.status === 403) {
+            if (
+              error.status === 401 ||
+              error.status === 403
+            ) {
               this.clearData();
               this.pageError.set(this.resolveError(error));
+
               return;
             }
 
-            this.createError.set(this.resolveError(error));
+            this.createError.set(
+              this.resolveError(error)
+            );
           }
         })
     );
@@ -221,10 +262,28 @@ export class StudentRecords implements OnInit {
     }
 
     const values = this.reportForm.getRawValue();
-    const from = parseLocalDateTime(values.from);
-    const to = parseLocalDateTime(values.to);
+
+    const from = parsePeriodBoundary(
+      combinePeriodValue(
+        values.from,
+        values.fromTime
+      ),
+      'start'
+    );
+
+    const to = parsePeriodBoundary(
+      combinePeriodValue(
+        values.to,
+        values.toTime
+      ),
+      'end'
+    );
 
     if (!from || !to) {
+      this.reportError.set(
+        'Confira as datas e os horários informados.'
+      );
+
       return;
     }
 
@@ -240,7 +299,9 @@ export class StudentRecords implements OnInit {
     if (pdf) {
       this.requests.add(
         this.service.generatePdf(id, request)
-          .pipe(finalize(() => this.generating.set(false)))
+          .pipe(
+            finalize(() => this.generating.set(false))
+          )
           .subscribe({
             next: blob => {
               if (
@@ -251,6 +312,7 @@ export class StudentRecords implements OnInit {
                 this.reportError.set(
                   'O servidor não retornou um arquivo PDF válido.'
                 );
+
                 return;
               }
 
@@ -267,16 +329,21 @@ export class StudentRecords implements OnInit {
 
     this.requests.add(
       this.service.generate(id, request)
-        .pipe(finalize(() => this.generating.set(false)))
+        .pipe(
+          finalize(() => this.generating.set(false))
+        )
         .subscribe({
           next: report => {
             if (
               report.student.id !== id ||
-              report.observations.some(item => item.studentId !== id)
+              report.observations.some(
+                item => item.studentId !== id
+              )
             ) {
               this.reportError.set(
                 'O relatório recebido não corresponde ao estudante solicitado.'
               );
+
               return;
             }
 
@@ -295,7 +362,10 @@ export class StudentRecords implements OnInit {
       : 'Acompanhamento multiprofissional';
   }
 
-  private fetchPage(page: number, preserveReportError = false): void {
+  private fetchPage(
+    page: number,
+    preserveReportError = false
+  ): void {
     const id = this.studentId();
 
     if (!id) {
@@ -314,37 +384,60 @@ export class StudentRecords implements OnInit {
     this.requests.add(
       forkJoin({
         student: this.followUpService.findById(id),
-        observations: this.service.findAll(id, page, this.pageSize)
+        observations: this.service.findAll(
+          id,
+          page,
+          this.pageSize
+        )
       })
-        .pipe(finalize(() => this.loading.set(false)))
+        .pipe(
+          finalize(() => this.loading.set(false))
+        )
         .subscribe({
           next: result => {
             if (
               result.student.id !== id ||
-              result.observations.content.some(item =>
-                item.studentId !== id
+              result.observations.content.some(
+                item => item.studentId !== id
               )
             ) {
               this.pageError.set(
                 'Os registros recebidos não correspondem ao estudante solicitado.'
               );
+
               return;
             }
 
             this.student.set(result.student);
-            this.observations.set(result.observations.content);
-            this.currentPage.set(result.observations.page);
-            this.totalPages.set(result.observations.totalPages);
-            this.totalElements.set(result.observations.totalElements);
+
+            this.observations.set(
+              result.observations.content
+            );
+
+            this.currentPage.set(
+              result.observations.page
+            );
+
+            this.totalPages.set(
+              result.observations.totalPages
+            );
+
+            this.totalElements.set(
+              result.observations.totalElements
+            );
           },
           error: (error: HttpErrorResponse) => {
-            this.pageError.set(this.resolveError(error));
+            this.pageError.set(
+              this.resolveError(error)
+            );
           }
         })
     );
   }
 
-  private handleReportError(error: HttpErrorResponse): void {
+  private handleReportError(
+    error: HttpErrorResponse
+  ): void {
     this.report.set(null);
 
     if (error.status === 403) {
@@ -353,23 +446,31 @@ export class StudentRecords implements OnInit {
       );
 
       this.fetchPage(this.currentPage(), true);
+
       return;
     }
 
     if (error.status === 401) {
       this.clearData();
-      this.pageError.set(this.resolveError(error));
+
+      this.pageError.set(
+        this.resolveError(error)
+      );
+
       return;
     }
 
     if (error.status === 422) {
       this.reportError.set(
-        'Reduza o período: o limite é de 500 observações. Na exportação em PDF, o erro também pode indicar caracteres não suportados.'
+        'Reduza o período. O limite é de 500 observações. Na exportação em PDF, o erro também pode indicar caracteres não suportados.'
       );
+
       return;
     }
 
-    this.reportError.set(this.resolveError(error));
+    this.reportError.set(
+      this.resolveError(error)
+    );
   }
 
   private clearData(): void {
@@ -381,12 +482,17 @@ export class StudentRecords implements OnInit {
     this.totalElements.set(0);
   }
 
-  private resolveError(error: HttpErrorResponse): string {
+  private resolveError(
+    error: HttpErrorResponse
+  ): string {
     if (error.status === 401) {
       return 'Sua sessão expirou. Entre novamente.';
     }
 
-    if (error.status === 403 || error.status === 404) {
+    if (
+      error.status === 403 ||
+      error.status === 404
+    ) {
       return 'O acompanhamento não está disponível para sua conta. Verifique o vínculo e os consentimentos com a coordenação.';
     }
 

@@ -1,8 +1,17 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal
+} from '@angular/core';
+
 import {DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+
 import {
   catchError,
   combineLatest,
@@ -14,17 +23,33 @@ import {
   switchMap
 } from 'rxjs';
 
+import {StudentPortrait} from '../../../../shared/student-portrait';
+
 import {FollowUpService} from '../../data-access/follow-up.service';
-import type {LegalGuardianContact} from '../../data-access/follow-up.models';
-import type {Student} from '../../../students/data-access/student.models';
-import {GUARDIAN_RELATIONSHIP_LABELS} from '../../../students/data-access/student-guardian.models';
+
+import type {
+  LegalGuardianContact
+} from '../../data-access/follow-up.models';
+
+import type {
+  Student
+} from '../../../students/data-access/student.models';
+
+import {
+  GUARDIAN_RELATIONSHIP_LABELS
+} from '../../../students/data-access/student-guardian.models';
+
 import type {
   GuardianRelationship
 } from '../../../students/data-access/student-guardian.models';
 
 @Component({
   selector: 'app-follow-up-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [
+    StudentPortrait,
+    DatePipe,
+    RouterLink
+  ],
   templateUrl: './follow-up-detail.html',
   styleUrls: [
     '../../../../shared/styles/management.scss',
@@ -33,14 +58,23 @@ import type {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FollowUpDetail implements OnInit {
+
   private readonly service = inject(FollowUpService);
+
   private readonly route = inject(ActivatedRoute);
+
   private readonly destroyRef = inject(DestroyRef);
+
   private readonly reload = new Subject<void>();
 
   readonly student = signal<Student | null>(null);
+
+  readonly studentAge = signal<string | null>(null);
+
   readonly guardians = signal<LegalGuardianContact[]>([]);
+
   readonly loading = signal(false);
+
   readonly errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -51,6 +85,7 @@ export class FollowUpDetail implements OnInit {
       .pipe(
         switchMap(([params]) => {
           this.student.set(null);
+          this.studentAge.set(null);
           this.guardians.set([]);
           this.errorMessage.set(null);
 
@@ -58,7 +93,11 @@ export class FollowUpDetail implements OnInit {
 
           if (!studentId) {
             this.loading.set(false);
-            this.errorMessage.set('Estudante não informado.');
+
+            this.errorMessage.set(
+              'Estudante não informado.'
+            );
+
             return of(null);
           }
 
@@ -73,13 +112,17 @@ export class FollowUpDetail implements OnInit {
                 this.errorMessage.set(
                   'Os dados recebidos não correspondem ao estudante solicitado.'
                 );
+
                 return of(null);
               }
 
               return of(result);
             }),
             catchError((error: HttpErrorResponse) => {
-              this.errorMessage.set(this.resolveError(error));
+              this.errorMessage.set(
+                this.resolveError(error)
+              );
+
               return of(null);
             }),
             finalize(() => this.loading.set(false))
@@ -103,11 +146,20 @@ export class FollowUpDetail implements OnInit {
     }
   }
 
-  relationshipLabel(relationship: GuardianRelationship): string {
-    return GUARDIAN_RELATIONSHIP_LABELS[relationship] ?? relationship;
+  updateStudentAge(age: string | null): void {
+    this.studentAge.set(age);
   }
 
-  private resolveError(error: HttpErrorResponse): string {
+  relationshipLabel(
+    relationship: GuardianRelationship
+  ): string {
+    return GUARDIAN_RELATIONSHIP_LABELS[relationship]
+      ?? relationship;
+  }
+
+  private resolveError(
+    error: HttpErrorResponse
+  ): string {
     if (error.status === 401) {
       return 'Sua sessão expirou. Entre novamente.';
     }

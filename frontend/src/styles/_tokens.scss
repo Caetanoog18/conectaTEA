@@ -1,0 +1,90 @@
+:root {
+  --color-primary: #2456d8;
+  --color-primary-hover: #1944b5;
+  --color-primary-light: #eaf1ff;
+  --color-primary-dark: #17366d;
+
+  --color-secondary: #7454c8;
+  --color-secondary-light: #f2edff;
+
+  --color-yellow: #f8c84a;
+  --color-yellow-light: #fff7dc;
+
+  --color-coral: #e65362;
+  --color-coral-light: #fff0f2;
+
+  --color-success: #13745c;
+  --color-success-light: #e3f7ef;
+
+  --color-danger: #b42336;
+  --color-danger-hover: #941b2b;
+  --color-danger-light: #ffebee;
+
+  --color-background: #f5f7fc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f7f9fe;
+
+  --color-heading: #172b49;
+  --color-text: #263750;
+  --color-text-secondary: #52647e;
+  --color-text-muted: #526078;
+
+  --color-border: #dce4f0;
+  --color-border-hover: #adbfdf;
+  --color-border-strong: #cbd5e1;
+
+  --color-focus: #2456d8;
+  --color-focus-ring: rgb(36 86 216 / 14%);
+
+  --font-family: 'Inter', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 6px rgb(23 43 73 / 4%);
+  --shadow-md: 0 8px 28px rgb(23 43 73 / 7%);
+  --shadow-lg: 0 20px 60px rgb(23 43 73 / 12%);
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease;
+
+  --sidebar-width: 264px;
+  --header-height: 76px;
+  --content-width: 1440px;
+
+  --ct-primary: var(--color-primary);
+  --ct-primary-hover: var(--color-primary-hover);
+  --ct-primary-light: var(--color-primary-light);
+  --ct-primary-dark: var(--color-primary-dark);
+
+  --ct-secondary: var(--color-secondary);
+  --ct-secondary-light: var(--color-secondary-light);
+
+  --ct-heading: var(--color-heading);
+  --ct-text: var(--color-text);
+  --ct-muted: var(--color-text-muted);
+
+  --ct-background: var(--color-background);
+  --ct-surface: var(--color-surface);
+  --ct-surface-hover: var(--color-surface-hover);
+
+  --ct-border: var(--color-border);
+  --ct-border-hover: var(--color-border-hover);
+
+  --ct-success: var(--color-success);
+  --ct-success-light: var(--color-success-light);
+
+  --ct-danger: var(--color-danger);
+  --ct-danger-hover: var(--color-danger-hover);
+  --ct-danger-light: var(--color-danger-light);
+
+  --ct-focus: var(--color-focus);
+  --ct-focus-ring: var(--color-focus-ring);
+
+  --ct-primary-soft: var(--color-primary-light);
+  --ct-danger-soft: var(--color-danger-light);
+  --ct-success-soft: var(--color-success-light);
+}

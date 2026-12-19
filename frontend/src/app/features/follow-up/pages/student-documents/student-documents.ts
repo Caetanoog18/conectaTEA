@@ -30,6 +30,7 @@ import {
 } from '../../data-access/document-date.validator';
 import type {Student} from '../../../students/data-access/student.models';
 import type {MedicalDocument} from '../../data-access/medical-document.models';
+import {BrazilianDateDirective} from '../../../../shared/directives/brazilian-date.directive';
 
 @Component({
   selector: 'app-student-documents',
@@ -37,7 +38,8 @@ import type {MedicalDocument} from '../../data-access/medical-document.models';
     DatePipe,
     DecimalPipe,
     ReactiveFormsModule,
-    RouterLink
+    RouterLink,
+    BrazilianDateDirective
   ],
   templateUrl: './student-documents.html',
   styleUrl: './student-documents.scss',

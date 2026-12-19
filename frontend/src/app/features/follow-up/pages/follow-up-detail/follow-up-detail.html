@@ -2,6 +2,7 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Acompanhamento</p>
+
       <h1>Perfil de acompanhamento</h1>
     </div>
 
@@ -15,7 +16,10 @@
         Atualizar
       </button>
 
-      <a routerLink="/my-students" class="secondary-button">
+      <a
+        routerLink="/my-students"
+        class="secondary-button"
+      >
         Voltar aos estudantes
       </a>
     </div>
@@ -38,6 +42,7 @@
       </button>
     </div>
   } @else if (student(); as currentStudent) {
+
     <div class="header-actions records-access">
       <a
         class="primary-button"
@@ -73,25 +78,52 @@
       </a>
     </div>
 
-    <section class="card" aria-labelledby="student-name">
-      <h2 id="student-name">
-        {{ currentStudent.fullName }}
-      </h2>
-
-      @if (currentStudent.preferredName) {
-        <p>
-          Nome preferido: {{ currentStudent.preferredName }}
-        </p>
-      }
-
-      <dl class="student-data">
-        <div>
-          <dt>Matrícula</dt>
-          <dd>{{ currentStudent.enrollmentNumber }}</dd>
+    <section
+      class="card student-profile"
+      aria-labelledby="student-name"
+    >
+      <div class="portrait-header">
+        <div class="student-photo">
+          @defer (on viewport) {
+            <app-student-portrait
+              [studentId]="currentStudent.id"
+              [name]="currentStudent.fullName"
+              [showAge]="false"
+              (ageChange)="updateStudentAge($event)"
+            />
+          } @placeholder {
+            <div
+              class="portrait-placeholder"
+              aria-hidden="true"
+            ></div>
+          }
         </div>
 
-        <div>
+        <div class="student-identification">
+          <h2 id="student-name">
+            {{ currentStudent.fullName }}
+          </h2>
+
+          @if (currentStudent.preferredName) {
+            <p class="preferred-name">
+              Nome preferido: {{ currentStudent.preferredName }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <dl class="student-data">
+        <div class="student-field">
+          <dt>Matrícula</dt>
+
+          <dd>
+            {{ currentStudent.enrollmentNumber }}
+          </dd>
+        </div>
+
+        <div class="student-field">
           <dt>Nascimento</dt>
+
           <dd>
             {{
               currentStudent.birthDate
@@ -100,24 +132,44 @@
           </dd>
         </div>
 
-        <div>
+        <div class="student-field">
+          <dt>Idade</dt>
+
+          <dd>
+            {{ studentAge() || '—' }}
+          </dd>
+        </div>
+
+        <div class="student-field">
           <dt>Ano letivo</dt>
-          <dd>{{ currentStudent.schoolYear }}</dd>
+
+          <dd>
+            {{ currentStudent.schoolYear }}
+          </dd>
         </div>
 
-        <div>
+        <div class="student-field">
           <dt>Ano/Série</dt>
-          <dd>{{ currentStudent.gradeLevel }}</dd>
+
+          <dd>
+            {{ currentStudent.gradeLevel }}
+          </dd>
         </div>
 
-        <div>
+        <div class="student-field">
           <dt>Turma</dt>
-          <dd>{{ currentStudent.className }}</dd>
+
+          <dd>
+            {{ currentStudent.className }}
+          </dd>
         </div>
       </dl>
     </section>
 
-    <section class="card" aria-labelledby="guardians-title">
+    <section
+      class="card"
+      aria-labelledby="guardians-title"
+    >
       <h2 id="guardians-title">
         Contatos dos responsáveis legais
       </h2>
@@ -129,26 +181,37 @@
         </p>
       } @else {
         <div class="contact-grid">
-          @for (guardian of guardians(); track guardian.guardianId) {
+          @for (
+            guardian of guardians();
+            track guardian.guardianId
+            ) {
             <article class="contact-card">
-              <h3>{{ guardian.fullName }}</h3>
+              <h3>
+                {{ guardian.fullName }}
+              </h3>
 
               <p>
                 {{ relationshipLabel(guardian.relationship) }}
               </p>
 
               @if (guardian.primaryContact) {
-                <span class="status">Contato principal</span>
+                <span class="status">
+                  Contato principal
+                </span>
               }
 
               <dl>
                 <div>
                   <dt>Telefone</dt>
-                  <dd>{{ guardian.phone }}</dd>
+
+                  <dd>
+                    {{ guardian.phone }}
+                  </dd>
                 </div>
 
                 <div>
                   <dt>E-mail</dt>
+
                   <dd>
                     {{ guardian.email || 'Não informado' }}
                   </dd>

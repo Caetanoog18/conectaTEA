@@ -5,7 +5,9 @@
         {{ isAudit ? 'Administração' : 'Acompanhamento' }}
       </p>
 
-      <h1>{{ isAudit ? 'Auditoria' : 'Linha do tempo' }}</h1>
+      <h1>
+        {{ isAudit ? 'Auditoria' : 'Linha do tempo' }}
+      </h1>
 
       <p>
         {{
@@ -17,157 +19,347 @@
     </div>
 
     @if (!isAudit && studentId()) {
-      <a [routerLink]="['/my-students', studentId()]">
+      <a class="secondary-button timeline-back" [routerLink]="['/my-students', studentId()]">
         Voltar ao acompanhamento
       </a>
     }
   </header>
 
-  <form class="card" [formGroup]="form" (ngSubmit)="applyFilters()">
+  <form
+    class="card"
+    [formGroup]="form"
+    (ngSubmit)="applyFilters()"
+    [attr.aria-busy]="loading()"
+  >
     <h2>Filtros</h2>
-    <p>
-      Use o horário local no formato dd/mm/aaaa hh:mm.
-      O início é incluído e o fim é excluído.
+
+    <p
+      class="ct-period-help"
+      id="history-period-help"
+    >
+      As datas e os horários são opcionais.
+      Sem horário, a pesquisa inclui o dia inteiro.
+      Quando informado, o horário final é exclusivo.
     </p>
 
     <div class="fields">
-      <label>
-        Início do período
-        <input
-          type="text"
-          formControlName="from"
-          placeholder="dd/mm/aaaa hh:mm"
-          maxlength="16"
-        >
-      </label>
+      <div class="ct-period-field">
+        <div class="ct-period-controls">
+          <div class="ct-period-date">
+            <label
+              class="ct-period-label"
+              for="historyFrom"
+            >
+              Início do período
+            </label>
 
-      <label>
-        Fim do período
-        <input
-          type="text"
-          formControlName="to"
-          placeholder="dd/mm/aaaa hh:mm"
-          maxlength="16"
-        >
-      </label>
+            <input
+              id="historyFrom"
+              type="text"
+              appBrazilianDate
+              dateStorage="brazilian"
+              formControlName="from"
+              placeholder="dd/mm/aaaa"
+              maxlength="10"
+              autocomplete="off"
+              aria-describedby="history-period-help"
+            >
+          </div>
+
+          <div class="ct-period-time">
+            <label
+              class="ct-period-time-label"
+              for="historyFromTime"
+            >
+              Hora opcional
+            </label>
+
+            <input
+              id="historyFromTime"
+              type="text"
+              formControlName="fromTime"
+              placeholder="hh:mm"
+              maxlength="5"
+              autocomplete="off"
+              aria-label="Horário inicial opcional"
+              aria-describedby="history-period-help"
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="ct-period-field">
+        <div class="ct-period-controls">
+          <div class="ct-period-date">
+            <label
+              class="ct-period-label"
+              for="historyTo"
+            >
+              Fim do período
+            </label>
+
+            <input
+              id="historyTo"
+              type="text"
+              appBrazilianDate
+              dateStorage="brazilian"
+              formControlName="to"
+              placeholder="dd/mm/aaaa"
+              maxlength="10"
+              autocomplete="off"
+              aria-describedby="history-period-help"
+            >
+          </div>
+
+          <div class="ct-period-time">
+            <label
+              class="ct-period-time-label"
+              for="historyToTime"
+            >
+              Hora opcional
+            </label>
+
+            <input
+              id="historyToTime"
+              type="text"
+              formControlName="toTime"
+              placeholder="hh:mm"
+              maxlength="5"
+              autocomplete="off"
+              aria-label="Horário final opcional"
+              aria-describedby="history-period-help"
+            >
+          </div>
+        </div>
+      </div>
 
       @if (isAudit) {
         <label>
           Ação
+
           <select formControlName="action">
             <option value="">Todas as ações</option>
+
             @for (option of actions; track option[0]) {
-              <option [value]="option[0]">{{ option[1] }}</option>
+              <option [value]="option[0]">
+                {{ option[1] }}
+              </option>
             }
           </select>
         </label>
 
         <label>
           Resultado
+
           <select formControlName="outcome">
             <option value="">Todos os resultados</option>
+
             @for (option of outcomes; track option[0]) {
-              <option [value]="option[0]">{{ option[1] }}</option>
+              <option [value]="option[0]">
+                {{ option[1] }}
+              </option>
             }
           </select>
         </label>
 
         <label>
           ID do estudante
-          <input type="text" formControlName="studentId" placeholder="UUID">
+
+          <input
+            type="text"
+            formControlName="studentId"
+            placeholder="UUID"
+            autocomplete="off"
+          >
         </label>
 
         <label>
           ID do usuário que realizou a ação
-          <input type="text" formControlName="actorUserId" placeholder="UUID">
+
+          <input
+            type="text"
+            formControlName="actorUserId"
+            placeholder="UUID"
+            autocomplete="off"
+          >
         </label>
 
         <label>
           ID da requisição
-          <input type="text" formControlName="requestId" placeholder="UUID">
+
+          <input
+            type="text"
+            formControlName="requestId"
+            placeholder="UUID"
+            autocomplete="off"
+          >
         </label>
       }
     </div>
 
     @if (filterError()) {
-      <p class="error" role="alert">{{ filterError() }}</p>
+      <p
+        class="error"
+        role="alert"
+      >
+        {{ filterError() }}
+      </p>
     }
 
     <div class="actions">
-      <button type="submit">Aplicar filtros</button>
-      <button type="button" (click)="resetFilters()">Limpar filtros</button>
+      <button
+        type="submit"
+        [disabled]="loading()"
+      >
+        Aplicar filtros
+      </button>
+
+      <button
+        type="button"
+        [disabled]="loading()"
+        (click)="resetFilters()"
+      >
+        Limpar filtros
+      </button>
     </div>
   </form>
 
   @if (loading()) {
-    <p class="card" role="status">Carregando eventos...</p>
+    <p
+      class="card"
+      role="status"
+    >
+      Carregando eventos...
+    </p>
   } @else if (error()) {
     <div class="card">
-      <p class="error" role="alert">{{ error() }}</p>
-      <button type="button" (click)="retry()">Tentar novamente</button>
+      <p
+        class="error"
+        role="alert"
+      >
+        {{ error() }}
+      </p>
+
+      <button
+        type="button"
+        (click)="retry()"
+      >
+        Tentar novamente
+      </button>
     </div>
   } @else {
     <p role="status">
       {{ totalElements() }}
-      {{ totalElements() === 1 ? 'evento encontrado' : 'eventos encontrados' }}
+      {{
+        totalElements() === 1
+          ? 'evento encontrado'
+          : 'eventos encontrados'
+      }}
     </p>
 
     @if (isAudit) {
       @for (event of audit(); track event.id) {
         <article class="card">
-          <h2>{{ actionLabels[event.action] || event.action }}</h2>
+          <h2>
+            {{ actionLabels[event.action] || event.action }}
+          </h2>
 
           <dl>
             <dt>Data e horário</dt>
-            <dd>{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+
+            <dd>
+              {{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}
+            </dd>
 
             <dt>Resultado</dt>
-            <dd>{{ outcomeLabels[event.outcome] || event.outcome }}</dd>
+
+            <dd>
+              {{ outcomeLabels[event.outcome] || event.outcome }}
+            </dd>
 
             <dt>ID do usuário</dt>
-            <dd>{{ event.actorUserId || 'Não identificado' }}</dd>
+
+            <dd>
+              {{ event.actorUserId || 'Não identificado' }}
+            </dd>
 
             <dt>ID do estudante</dt>
-            <dd>{{ event.studentId || 'Não se aplica' }}</dd>
+
+            <dd>
+              {{ event.studentId || 'Não se aplica' }}
+            </dd>
 
             <dt>ID do recurso</dt>
-            <dd>{{ event.resourceId || 'Não se aplica' }}</dd>
+
+            <dd>
+              {{ event.resourceId || 'Não se aplica' }}
+            </dd>
 
             <dt>ID da requisição</dt>
-            <dd>{{ event.requestId }}</dd>
+
+            <dd>
+              {{ event.requestId }}
+            </dd>
           </dl>
         </article>
       } @empty {
-        <p class="card">Nenhum evento de auditoria nesta página.</p>
+        <p class="card">
+          Nenhum evento de auditoria nesta página.
+        </p>
       }
     } @else {
       @for (event of timeline(); track event.id) {
         <article class="card">
-          <p class="eyebrow">Observação</p>
-          <h2>{{ event.title }}</h2>
-          <p class="observation">{{ event.content }}</p>
+          <p class="eyebrow">
+            Observação
+          </p>
+
+          <h2>
+            {{ event.title }}
+          </h2>
+
+          <p class="observation">
+            {{ event.content }}
+          </p>
 
           <dl>
             <dt>Ocorrência</dt>
-            <dd>{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+
+            <dd>
+              {{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}
+            </dd>
 
             <dt>Registrada em</dt>
-            <dd>{{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+
+            <dd>
+              {{ event.recordedAt | date:'dd/MM/yyyy HH:mm' }}
+            </dd>
 
             <dt>Profissional</dt>
-            <dd>{{ event.authorName }}</dd>
+
+            <dd>
+              {{ event.authorName }}
+            </dd>
 
             <dt>Finalidade</dt>
-            <dd>{{ purposeLabels[event.purpose] || event.purpose }}</dd>
+
+            <dd>
+              {{ purposeLabels[event.purpose] || event.purpose }}
+            </dd>
           </dl>
         </article>
       } @empty {
-        <p class="card">Nenhuma observação disponível nesta página.</p>
+        <p class="card">
+          Nenhuma observação disponível nesta página.
+        </p>
       }
     }
 
     @if (totalPages() > 1 || page() > 0) {
-      <nav class="actions" aria-label="Paginação dos eventos">
+      <nav
+        class="actions"
+        aria-label="Paginação dos eventos"
+      >
         <button
           type="button"
           [disabled]="page() === 0"
@@ -176,7 +368,9 @@
           Anterior
         </button>
 
-        <span>Página {{ page() + 1 }}</span>
+        <span>
+          Página {{ page() + 1 }}
+        </span>
 
         <button
           type="button"

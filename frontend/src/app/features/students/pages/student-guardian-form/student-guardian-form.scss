@@ -1,7 +1,7 @@
 .link-page {
   max-width: 960px;
   margin: 0 auto;
-  color: #294b45;
+  color: var(--ct-text);
 }
 
 .page-header {
@@ -14,7 +14,7 @@
 
 h1,
 h2 {
-  color: #173f39;
+  color: var(--ct-heading);
 }
 
 h1 {
@@ -29,7 +29,7 @@ h2 {
 
 .eyebrow {
   margin: 0;
-  color: #176b5d;
+  color: var(--ct-primary);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -39,7 +39,7 @@ h2 {
 .message {
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -61,13 +61,13 @@ h2 {
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 0;
-    border-bottom: 1px solid #dbe5e2;
+    border-bottom: 1px solid var(--ct-border);
   }
 
   small {
     display: block;
     margin-top: 0.25rem;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }
 
@@ -94,7 +94,7 @@ fieldset {
     width: 100%;
     min-height: 2.75rem;
     padding: 0.5rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     background: #fff;
     font: inherit;
@@ -109,7 +109,7 @@ fieldset {
 }
 
 .hint {
-  color: #637773;
+  color: var(--ct-muted);
   font-size: 0.875rem;
 }
 
@@ -130,7 +130,7 @@ fieldset {
   justify-content: center;
   min-height: 2.5rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #176b5d;
+  border: 1px solid var(--ct-primary);
   border-radius: 0.5rem;
   font: inherit;
   text-decoration: none;
@@ -138,13 +138,13 @@ fieldset {
 }
 
 .primary-button {
-  background: #176b5d;
+  background: var(--ct-primary);
   color: #fff;
 }
 
 .secondary-button {
   background: #fff;
-  color: #176b5d;
+  color: var(--ct-primary);
 }
 
 button:disabled {
@@ -157,7 +157,7 @@ a,
 select,
 input {
   &:focus-visible {
-    outline: 2px solid #176b5d;
+    outline: 2px solid var(--ct-primary);
     outline-offset: 3px;
   }
 }

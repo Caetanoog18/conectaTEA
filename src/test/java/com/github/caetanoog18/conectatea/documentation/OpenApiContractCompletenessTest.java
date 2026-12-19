@@ -30,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("docs")
 @AutoConfigureMockMvc
 class OpenApiContractCompletenessTest {
+
     private static final Set<String> HTTP_METHODS = Set.of(
             "get",
             "post",
@@ -80,6 +81,7 @@ class OpenApiContractCompletenessTest {
             "/api/care-team-links/{linkId}/end",
 
             "/api/me/students/{studentId}",
+            "/api/me/students/{studentId}/portrait",
             "/api/me/students/{studentId}/observations",
             "/api/me/students/{studentId}/observations/{observationId}",
             "/api/me/students/{studentId}/timeline",
@@ -155,6 +157,10 @@ class OpenApiContractCompletenessTest {
 
             "getAccessibleStudentProfile",
 
+            "getStudentPortrait",
+            "saveStudentPortrait",
+            "deleteStudentPortrait",
+
             "createObservation",
             "listAuthorizedObservations",
             "getAuthorizedObservation",
@@ -164,7 +170,6 @@ class OpenApiContractCompletenessTest {
 
             "generateStudentReport",
             "exportStudentReportPdf",
-
 
             "listAccessibleStudents",
             "listAccessibleLegalGuardianContacts",
@@ -181,16 +186,23 @@ class OpenApiContractCompletenessTest {
     void shouldExposeExactlyTheExpectedApiPaths() throws Exception {
         String specification = specification();
 
-        Map<String, Object> paths = JsonPath.read(specification, "$.paths");
+        Map<String, Object> paths = JsonPath.read(
+                specification,
+                "$.paths"
+        );
 
-        assertThat(paths.keySet()).containsExactlyInAnyOrderElementsOf(EXPECTED_PATHS);
+        assertThat(paths.keySet())
+                .containsExactlyInAnyOrderElementsOf(EXPECTED_PATHS);
     }
 
     @Test
     void everyOperationShouldHaveUniqueIdTagAndResponses() throws Exception {
         String specification = specification();
 
-        Map<String, Map<String, Object>> paths = JsonPath.read(specification, "$.paths");
+        Map<String, Map<String, Object>> paths = JsonPath.read(
+                specification,
+                "$.paths"
+        );
 
         Set<String> operationIds = new HashSet<>();
 
@@ -238,15 +250,76 @@ class OpenApiContractCompletenessTest {
                 })
         );
 
-        assertThat(operationIds).containsExactlyInAnyOrderElementsOf(EXPECTED_OPERATION_IDS);
+        assertThat(operationIds)
+                .containsExactlyInAnyOrderElementsOf(EXPECTED_OPERATION_IDS);
+    }
+
+    @Test
+    void studentPortraitShouldExposeExpectedOperations() throws Exception {
+        String specification = specification();
+
+        String portraitPath =
+                "$.paths['/api/me/students/{studentId}/portrait']";
+
+        Map<String, Object> portrait = JsonPath.read(
+                specification,
+                portraitPath
+        );
+
+        assertThat(portrait.keySet())
+                .filteredOn(HTTP_METHODS::contains)
+                .containsExactlyInAnyOrder(
+                        "get",
+                        "put",
+                        "delete"
+                );
+
+        String getOperationId = JsonPath.read(
+                specification,
+                portraitPath + ".get.operationId"
+        );
+
+        String putOperationId = JsonPath.read(
+                specification,
+                portraitPath + ".put.operationId"
+        );
+
+        String deleteOperationId = JsonPath.read(
+                specification,
+                portraitPath + ".delete.operationId"
+        );
+
+        assertThat(getOperationId)
+                .isEqualTo("getStudentPortrait");
+
+        assertThat(putOperationId)
+                .isEqualTo("saveStudentPortrait");
+
+        assertThat(deleteOperationId)
+                .isEqualTo("deleteStudentPortrait");
+
+        Map<String, Object> requestContent = JsonPath.read(
+                specification,
+                portraitPath + ".put.requestBody.content"
+        );
+
+        assertThat(requestContent)
+                .containsKey("multipart/form-data");
     }
 
     @Test
     void bearerLoginShouldHaveNoSecurityRequirement() throws Exception {
         String specification = specification();
 
-        List<?> globalSecurity = JsonPath.read(specification, "$.security");
-        List<?> loginSecurity = JsonPath.read(specification, "$.paths['/api/auth/login'].post.security");
+        List<?> globalSecurity = JsonPath.read(
+                specification,
+                "$.security"
+        );
+
+        List<?> loginSecurity = JsonPath.read(
+                specification,
+                "$.paths['/api/auth/login'].post.security"
+        );
 
         assertThat(globalSecurity).isNotEmpty();
         assertThat(loginSecurity).isEmpty();

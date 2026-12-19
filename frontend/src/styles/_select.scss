@@ -1,0 +1,109 @@
+select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--ct-border);
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: var(--ct-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: #94a3b8;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #2456d8;
+    box-shadow: 0 0 0 4px rgb(36 86 216 / 12%);
+  }
+
+  &:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+}
+
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months),
+  select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months)::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]):not([size]):not(.flatpickr-monthDropdown-months) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 12px;
+
+    &::picker-icon {
+      color: #64748b;
+      transition: transform 180ms ease;
+    }
+
+    &:open::picker-icon {
+      transform: rotate(180deg);
+    }
+
+    &::picker(select) {
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid #dbe3ef;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow:
+        0 12px 32px rgb(15 23 42 / 12%),
+        0 4px 8px rgb(15 23 42 / 4%);
+      max-height: min(320px, 45dvh);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: #334155;
+      background-color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      cursor: pointer;
+
+      &:hover {
+        background-color: #f1f5ff;
+        color: #2456d8;
+      }
+
+      &:checked {
+        background-color: #eaf0ff;
+        color: #214bbd;
+        font-weight: 600;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #2456d8;
+        outline-offset: -2px;
+      }
+
+      &:disabled {
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

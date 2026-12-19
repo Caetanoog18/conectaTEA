@@ -1,6 +1,6 @@
-import type {AccessibleStudent} from './follow-up.models';
-
-export type ObservationPurpose = | 'EDUCATIONAL_SUPPORT' | 'MULTIPROFESSIONAL_MONITORING';
+export type ObservationPurpose =
+  | 'EDUCATIONAL_SUPPORT'
+  | 'MULTIPROFESSIONAL_MONITORING';
 
 export interface Observation {
   id: string;
@@ -25,14 +25,28 @@ export interface GenerateReportRequest {
   to: string;
 }
 
+export interface ReportStudentSummary {
+  id: string;
+  fullName: string;
+  preferredName?: string | null;
+  enrollmentNumber: string;
+  schoolYear: number;
+  gradeLevel: string;
+  className?: string | null;
+  age?: string;
+  school?: string;
+}
+
+export interface ReportRequesterSummary {
+  id: string;
+  fullName: string;
+}
+
 export interface StudentReport {
   reportId: string;
   generatedAt: string;
-  student: AccessibleStudent;
-  generatedBy: {
-    id: string;
-    fullName: string;
-  };
+  student: ReportStudentSummary;
+  generatedBy: ReportRequesterSummary;
   purpose: ObservationPurpose;
   from: string;
   to: string;

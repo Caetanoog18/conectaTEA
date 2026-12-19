@@ -1,0 +1,80 @@
+.ct-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.ct-icon-school {
+  mask-image: url('../../node_modules/lucide-static/icons/school.svg');
+}
+
+.ct-icon-dashboard {
+  mask-image: url('../../node_modules/lucide-static/icons/layout-dashboard.svg');
+}
+
+.ct-icon-students {
+  mask-image: url('../../node_modules/lucide-static/icons/graduation-cap.svg');
+}
+
+.ct-icon-guardians {
+  mask-image: url('../../node_modules/lucide-static/icons/users-round.svg');
+}
+
+.ct-icon-users {
+  mask-image: url('../../node_modules/lucide-static/icons/user-round-cog.svg');
+}
+
+.ct-icon-audit {
+  mask-image: url('../../node_modules/lucide-static/icons/clipboard-list.svg');
+}
+
+.ct-icon-institution {
+  mask-image: url('../../node_modules/lucide-static/icons/building-2.svg');
+}
+
+.ct-icon-logout {
+  mask-image: url('../../node_modules/lucide-static/icons/log-out.svg');
+}
+
+.ct-icon-menu {
+  mask-image: url('../../node_modules/lucide-static/icons/menu.svg');
+}
+
+.ct-icon-close {
+  mask-image: url('../../node_modules/lucide-static/icons/x.svg');
+}
+
+.ct-icon-refresh {
+  mask-image: url('../../node_modules/lucide-static/icons/refresh-cw.svg');
+}
+
+.ct-icon-calendar {
+  mask-image: url('../../node_modules/lucide-static/icons/calendar-days.svg');
+}
+
+.ct-icon-document {
+  mask-image: url('../../node_modules/lucide-static/icons/file-text.svg');
+}
+
+.ct-icon-add {
+  mask-image: url('../../node_modules/lucide-static/icons/plus.svg');
+}
+
+.ct-icon-download {
+  mask-image: url('../../node_modules/lucide-static/icons/download.svg');
+}
+
+.ct-icon-edit {
+  mask-image: url('../../node_modules/lucide-static/icons/pencil.svg');
+}
+
+.ct-icon-delete {
+  mask-image: url('../../node_modules/lucide-static/icons/trash-2.svg');
+}

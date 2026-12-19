@@ -1,7 +1,7 @@
 .student-detail-page {
   max-width: 1200px;
   margin: 0 auto;
-  color: #294b45;
+  color: var(--ct-text);
 }
 
 .page-header,
@@ -15,7 +15,7 @@
 
 h1,
 h2 {
-  color: #173f39;
+  color: var(--ct-heading);
 }
 
 h1 {
@@ -29,12 +29,12 @@ h2 {
 }
 
 p {
-  color: #637773;
+  color: var(--ct-muted);
 }
 
 .eyebrow {
   margin: 0;
-  color: #176b5d;
+  color: var(--ct-primary);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -45,7 +45,7 @@ p {
 .message {
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -58,7 +58,7 @@ p {
 
   dt {
     margin-bottom: 0.35rem;
-    color: #637773;
+    color: var(--ct-muted);
     font-size: 0.875rem;
   }
 
@@ -72,14 +72,14 @@ p {
 .status {
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  background: #dcefeb;
-  color: #176b5d;
+  background: var(--color-success-light);
+  color: var(--color-success);
   font-size: 0.875rem;
   font-weight: 600;
 
   &.inactive {
     background: #f1f2f2;
-    color: #687572;
+    color: var(--ct-muted);
   }
 }
 
@@ -89,16 +89,16 @@ p {
   justify-content: center;
   min-height: 2.5rem;
   padding: 0.25rem 1rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   text-decoration: none;
 }
 
 a {
-  color: #176b5d;
+  color: var(--ct-primary);
 
   &:focus-visible {
-    outline: 2px solid #176b5d;
+    outline: 2px solid var(--ct-primary);
     outline-offset: 3px;
   }
 }
@@ -116,12 +116,12 @@ table {
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid #dbe5e2;
+  border-bottom: 1px solid var(--ct-border);
   text-align: left;
 }
 
 th {
-  background: #f5f8f7;
+  background: #f8fafc;
   font-size: 0.875rem;
 }
 
@@ -152,3 +152,28 @@ th {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+.portrait-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.portrait-header app-student-portrait { order: -1; }
+.portrait-header h2 { margin: 0; color: var(--color-text); }
+.portrait-header p { margin: 6px 0 0; color: var(--color-text-secondary); }
+.card:has(.portrait-header) .student-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 32px;
+}
+.card:has(.portrait-header) .student-data > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--color-border);
+  padding: 14px 0;
+}
+.card:has(.portrait-header) .student-data dd { margin:0; overflow-wrap:anywhere; }

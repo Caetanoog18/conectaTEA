@@ -1,0 +1,106 @@
+html {
+  scroll-padding-top: 96px;
+}
+
+body :focus-visible {
+  outline: 3px solid #2456d8;
+  outline-offset: 3px;
+}
+
+body button,
+body a,
+body summary,
+body input,
+body textarea,
+body select {
+  scroll-margin-block: 100px;
+}
+
+body button:disabled {
+  cursor: not-allowed;
+}
+
+body button:not(:disabled),
+body a[href],
+body summary {
+  cursor: pointer;
+}
+
+body input[type='checkbox'],
+body input[type='radio'] {
+  accent-color: #2456d8;
+}
+
+body input[type='checkbox'],
+body input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+body [role='alert'] {
+  overflow-wrap: anywhere;
+}
+
+body [aria-busy='true'] {
+  cursor: progress;
+}
+
+body .table-container:focus-visible {
+  outline: 3px solid #2456d8;
+  outline-offset: 3px;
+}
+
+body ::selection {
+  background: #dbe7ff;
+  color: #172554;
+}
+
+@media (pointer: coarse) {
+  body .primary-button,
+  body .secondary-button,
+  body .edit-link,
+  body .status-button,
+  body .pagination button {
+    min-height: 44px;
+  }
+
+  body .form-field input:not([type='file']):not([type='checkbox']):not([type='radio']),
+  body .form-field textarea,
+  body .form-field select {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body button,
+  body input,
+  body select,
+  body textarea {
+    border: 1px solid ButtonText;
+  }
+
+  body a {
+    color: LinkText;
+  }
+
+  body :focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .ct-icon {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+}

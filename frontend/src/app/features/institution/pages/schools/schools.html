@@ -1,57 +1,159 @@
 <section class="schools">
   <header>
     <h1>Minhas escolas</h1>
-    <button type="button" (click)="load()" [disabled]="busy()">Atualizar</button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="load()"
+      [disabled]="busy()"
+    >
+      Atualizar
+    </button>
   </header>
 
   @if (busy()) {
     <p role="status">Aguarde…</p>
   }
+
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   }
+
   @if (message()) {
     <p role="status">{{ message() }}</p>
   }
 
   @if (directory(); as data) {
     @for (school of data.schools; track school.id) {
-      <article>
+      <article [class.active-school]="school.id === activeId">
         <header>
-          <div>
-            <h2>{{ school.name }}</h2>
-            <span>{{ school.city }} · {{ school.state }}</span>
+          <div class="school-information">
+            <div class="school-title">
+              <h2>{{ school.name }}</h2>
+
+              @if (school.id === activeId) {
+                <span class="active-badge">
+                  Escola atual
+                </span>
+              }
+            </div>
+
+            <span class="school-location">
+              {{ school.city }} · {{ school.state }}
+            </span>
           </div>
-          <button type="button" [disabled]="busy()" (click)="select(school.id)">
-            {{ school.id === activeId ? 'Continuar nesta escola' : 'Entrar' }}
+
+          <button
+            type="button"
+            [disabled]="busy()"
+            (click)="select(school.id)"
+          >
+            {{ school.id === activeId
+            ? 'Continuar nesta escola'
+            : 'Entrar' }}
           </button>
         </header>
 
         @if (data.platformAdmin && school.id === activeId) {
-          <form (ngSubmit)="link(school.id)">
-            <label>E-mail da conta existente
-              <input type="email" [formControl]="email" autocomplete="off">
+          <form
+            class="link-form"
+            (ngSubmit)="link(school.id)"
+          >
+            <label>
+              E-mail da conta existente
+
+              <input
+                type="email"
+                [formControl]="email"
+                placeholder="usuario@exemplo.com"
+                autocomplete="off"
+              >
             </label>
-            <button type="submit" [disabled]="busy() || email.invalid">Vincular à escola</button>
+
+            <button
+              type="submit"
+              [disabled]="busy() || email.invalid"
+            >
+              Vincular à escola
+            </button>
           </form>
         }
       </article>
     } @empty {
-      <p>{{ data.platformAdmin ? 'Cadastre a primeira escola.' : 'Solicite um vínculo ativo à administração.' }}</p>
+      <p>
+        {{ data.platformAdmin
+        ? 'Cadastre a primeira escola.'
+        : 'Solicite um vínculo ativo à administração.' }}
+      </p>
     }
 
     @if (data.platformAdmin) {
       <details [open]="data.schools.length === 0">
         <summary>Cadastrar escola</summary>
-        <form [formGroup]="form" (ngSubmit)="create()">
-          <label>Nome da escola<input formControlName="name" maxlength="160"></label>
-          <label>E-mail institucional<input type="email" formControlName="email" maxlength="254"></label>
-          <label>Cidade<input formControlName="city" maxlength="100"></label>
-          <label>UF<input formControlName="state" maxlength="2" placeholder="SC"></label>
-          <label>CNPJ opcional
-            <input formControlName="taxId" inputmode="numeric" maxlength="14" placeholder="14 dígitos">
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="create()"
+        >
+          <label>
+            Nome da escola
+
+            <input
+              formControlName="name"
+              maxlength="160"
+              placeholder="Nome da instituição"
+            >
           </label>
-          <button type="submit" [disabled]="busy() || form.invalid">Cadastrar e entrar</button>
+
+          <label>
+            E-mail institucional
+
+            <input
+              type="email"
+              formControlName="email"
+              maxlength="254"
+              placeholder="contato@escola.com"
+            >
+          </label>
+
+          <label>
+            Cidade
+
+            <input
+              formControlName="city"
+              maxlength="100"
+              placeholder="Blumenau"
+            >
+          </label>
+
+          <label>
+            UF
+
+            <input
+              formControlName="state"
+              maxlength="2"
+              placeholder="SC"
+            >
+          </label>
+
+          <label>
+            CNPJ opcional
+
+            <input
+              formControlName="taxId"
+              inputmode="numeric"
+              maxlength="14"
+              placeholder="14 dígitos"
+            >
+          </label>
+
+          <button
+            type="submit"
+            [disabled]="busy() || form.invalid"
+          >
+            Cadastrar e entrar
+          </button>
         </form>
       </details>
     }

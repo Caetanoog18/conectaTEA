@@ -8,6 +8,7 @@ import {ConsentService} from '../../data-access/consent.service';
 import {ConsentPurpose, CONSENT_PURPOSE_LABELS, CreateConsentRequest} from '../../data-access/consent.models';
 import {StudentGuardianService} from '../../../students/data-access/student-guardian.service';
 import {StudentGuardian} from '../../../students/data-access/student-guardian.models';
+import {BrazilianDateDirective} from '../../../../shared/directives/brazilian-date.directive';
 
 function parseGrantedAt(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
@@ -73,7 +74,7 @@ function validityValidator(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-consent-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, BrazilianDateDirective],
   templateUrl: './consent-form.html',
   styleUrl: './consent-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

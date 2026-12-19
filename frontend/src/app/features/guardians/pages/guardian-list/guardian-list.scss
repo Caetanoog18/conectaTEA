@@ -13,18 +13,18 @@
 
   h1 {
     margin: 0.35rem 0 0.75rem;
-    color: #173f39;
+    color: var(--ct-heading);
     font-size: 2rem;
   }
 
   p {
     margin: 0;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }
 
 .eyebrow {
-  color: #176b5d !important;
+  color: var(--ct-primary) !important;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -32,16 +32,16 @@
 }
 
 .total {
-  color: #637773;
+  color: var(--ct-muted);
   white-space: nowrap;
 }
 
 .message {
   padding: 2rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #ffffff;
-  color: #637773;
+  color: var(--ct-muted);
   text-align: center;
 
   p {
@@ -69,7 +69,7 @@
 
 .table-container {
   overflow-x: auto;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #ffffff;
 }
@@ -81,20 +81,20 @@ table {
 }
 
 thead {
-  background: #f5f8f7;
+  background: #f8fafc;
 }
 
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid #dbe5e2;
-  color: #385650;
+  border-bottom: 1px solid var(--ct-border);
+  color: var(--ct-text);
   text-align: left;
   vertical-align: middle;
 }
 
 th {
-  color: #294b45;
+  color: var(--ct-text);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -103,7 +103,7 @@ th {
 
 tbody tr {
   &:hover {
-    background: #f9fbfa;
+    background: #f8fafc;
   }
 
   &:last-child td {
@@ -118,12 +118,12 @@ td {
   }
 
   strong {
-    color: #294b45;
+    color: var(--ct-text);
   }
 
   small {
     margin-top: 0.25rem;
-    color: #758985;
+    color: var(--ct-muted);
   }
 }
 
@@ -140,18 +140,18 @@ td {
 }
 
 .status {
-  background: #dcefeb;
-  color: #176b5d;
+  background: var(--color-success-light);
+  color: var(--color-success);
 
   &.inactive {
     background: #f1f2f2;
-    color: #687572;
+    color: var(--ct-muted);
   }
 }
 
 .access-status {
   background: #f1f2f2;
-  color: #687572;
+  color: var(--ct-muted);
 
   &.linked {
     background: #e7edf8;
@@ -169,10 +169,10 @@ td {
   button {
     min-height: 2.5rem;
     padding: 0 1rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     background: #ffffff;
-    color: #294b45;
+    color: var(--ct-text);
     font: inherit;
     cursor: pointer;
 
@@ -206,10 +206,10 @@ td {
 .secondary-button {
   min-height: 2.5rem;
   padding: 0.5rem 0.85rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   background: #fff;
-  color: #294b45;
+  color: var(--ct-text);
   font: inherit;
   cursor: pointer;
 }
@@ -217,10 +217,10 @@ td {
 .status-confirmation {
   margin-bottom: 1.5rem;
   padding: 1.25rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.75rem;
-  background: #f4f8f6;
-  color: #294b45;
+  background: #f8fafc;
+  color: var(--ct-text);
 
   h2 {
     margin: 0 0 0.75rem;
@@ -248,9 +248,9 @@ button:disabled {
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
-  border: 1px solid #176b5d;
+  border: 1px solid var(--ct-primary);
   border-radius: 0.5rem;
-  background: #176b5d;
+  background: var(--ct-primary);
   color: #ffffff;
   font: inherit;
   font-weight: 600;
@@ -264,7 +264,7 @@ button:disabled {
 }
 
 .edit-link {
-  color: #176b5d;
+  color: var(--ct-primary);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
@@ -275,7 +275,7 @@ button:disabled {
 .status-button,
 .edit-link {
   &:focus-visible {
-    outline: 2px solid #176b5d;
+    outline: 2px solid var(--ct-primary);
     outline-offset: 3px;
   }
 }

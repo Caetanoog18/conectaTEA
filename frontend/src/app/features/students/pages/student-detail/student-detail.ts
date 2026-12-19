@@ -1,3 +1,4 @@
+import {StudentPortrait} from '../../../../shared/student-portrait';
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
@@ -12,7 +13,7 @@ import {StudentCareTeam} from '../../../careteam/components/student-care-team/st
 
 @Component({
   selector: 'app-student-detail',
-  imports: [DatePipe, RouterLink, StudentCareTeam],
+  imports: [StudentPortrait, DatePipe, RouterLink, StudentCareTeam],
   templateUrl: './student-detail.html',
   styleUrl: './student-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

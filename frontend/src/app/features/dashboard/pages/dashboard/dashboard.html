@@ -1,8 +1,12 @@
 <section class="dashboard">
-  <header>
-    <p class="eyebrow">{{ access.roleLabel }}</p>
-    <h1>{{ content.title }}</h1>
-    <p>{{ content.description }}</p>
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">{{ access.roleLabel }}</p>
+
+      <h1>{{ content.title }}</h1>
+
+      <p class="description">{{ content.description }}</p>
+    </div>
   </header>
 
   @if (showProfessionalNotice) {
@@ -29,6 +33,7 @@
       @for (item of shortcuts; track item.path) {
         <article>
           <h3>{{ item.label }}</h3>
+
           <p>{{ item.description }}</p>
 
           <a [routerLink]="item.path">

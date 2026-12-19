@@ -2,28 +2,52 @@
   class="app-shell"
   [class.menu-open]="menuOpen()"
 >
-  <header class="topbar">
-    <button
-      type="button"
-      class="menu-button"
-      aria-label="Abrir ou fechar menu"
-      aria-controls="main-navigation"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="toggleMenu()"
-    >
-      ☰
-    </button>
+  <a
+    class="skip-link"
+    href="#main-content"
+  >
+    Ir para o conteúdo
+  </a>
 
-    <a
-      class="brand"
-      routerLink="/dashboard"
-      (click)="closeMenu()"
-    >
-      ConectaTEA
-    </a>
+  <header class="topbar">
+    <div class="header-start">
+      <button
+        type="button"
+        class="menu-button"
+        [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+        aria-controls="main-navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <span
+          class="ct-icon"
+          [class.ct-icon-menu]="!menuOpen()"
+          [class.ct-icon-close]="menuOpen()"
+          aria-hidden="true"
+        ></span>
+      </button>
+
+      <a
+        class="brand"
+        routerLink="/dashboard"
+        (click)="closeMenu()"
+      >
+        <img
+          src="/branding/ribbon.png"
+          width="38"
+          height="46"
+          alt=""
+        >
+
+        <span>Conecta<strong>TEA</strong></span>
+      </a>
+    </div>
 
     @if (logoutError()) {
-      <span role="alert">
+      <span
+        role="alert"
+        class="logout-error"
+      >
         Falha ao sair. Tente novamente.
       </span>
     }
@@ -31,7 +55,14 @@
     <div class="user-summary">
       <div class="user-information">
         <strong>{{ userEmail }}</strong>
-        <span>{{ roleLabel }} @if (schoolName(); as name) { · {{ name }} }</span>
+
+        <span>
+          {{ roleLabel }}
+
+          @if (schoolName(); as name) {
+            · {{ name }}
+          }
+        </span>
       </div>
 
       <button
@@ -39,7 +70,12 @@
         class="logout-button"
         (click)="logout()"
       >
-        Sair
+        <span
+          class="ct-icon ct-icon-logout"
+          aria-hidden="true"
+        ></span>
+
+        <span>Sair</span>
       </button>
     </div>
   </header>
@@ -53,23 +89,34 @@
       <a
         routerLink="/schools"
         routerLinkActive="active"
+        ariaCurrentWhenActive="page"
         (click)="closeMenu()"
       >
-        <span aria-hidden="true">▦</span>
-        Minhas escolas
+        <span
+          class="ct-icon ct-icon-school"
+          aria-hidden="true"
+        ></span>
+
+        <span>Minhas escolas</span>
       </a>
 
       @for (item of access.navigation; track item.path) {
         <a
           [routerLink]="item.path"
           routerLinkActive="active"
+          ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{
             exact: item.path === '/dashboard'
           }"
           (click)="closeMenu()"
         >
-          <span aria-hidden="true">{{ item.symbol }}</span>
-          {{ item.label }}
+          <span
+            class="ct-icon"
+            [class]="navigationIcon(item.path)"
+            aria-hidden="true"
+          ></span>
+
+          <span>{{ item.label }}</span>
         </a>
       }
     </nav>
@@ -84,7 +131,11 @@
     ></button>
   }
 
-  <main class="content">
+  <main
+    id="main-content"
+    class="content"
+    tabindex="-1"
+  >
     <router-outlet />
   </main>
 </div>

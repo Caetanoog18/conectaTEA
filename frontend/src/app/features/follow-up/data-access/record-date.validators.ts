@@ -1,6 +1,16 @@
-import type {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms';
+import type {
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn
+} from '@angular/forms';
 
-export function parseLocalDateTime(value: unknown): Date | null {
+export type PeriodBoundary = 'start' | 'end';
+
+const MAX_REPORT_DURATION = 366 * 24 * 60 * 60 * 1000;
+
+export function parseLocalDateTime(
+  value: unknown
+): Date | null {
   if (typeof value !== 'string') {
     return null;
   }
@@ -55,6 +65,51 @@ export function parseLocalDateTime(value: unknown): Date | null {
   return date;
 }
 
+export function parsePeriodBoundary(
+  value: unknown,
+  boundary: PeriodBoundary
+): Date | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const text = value.trim();
+
+  if (!text) {
+    return null;
+  }
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(text)) {
+    const date = parseLocalDateTime(`${text} 00:00`);
+
+    if (!date) {
+      return null;
+    }
+
+    if (boundary === 'end') {
+      date.setDate(date.getDate() + 1);
+    }
+
+    return date;
+  }
+
+  return parseLocalDateTime(text);
+}
+
+export function combinePeriodValue(
+  dateValue: string,
+  timeValue: string
+): string {
+  const date = dateValue.trim();
+  const time = timeValue.trim();
+
+  if (!time) {
+    return date;
+  }
+
+  return `${date} ${time}`.trim();
+}
+
 export const pastDateTimeValidator: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
@@ -76,15 +131,25 @@ export const pastDateTimeValidator: ValidatorFn = (
 export const reportPeriodValidator: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
-  const fromValue = control.get('from')?.value;
-  const toValue = control.get('to')?.value;
+  const fromValue = control.get('from')?.value ?? '';
+  const toValue = control.get('to')?.value ?? '';
+
+  const fromTime = control.get('fromTime')?.value ?? '';
+  const toTime = control.get('toTime')?.value ?? '';
 
   if (!fromValue || !toValue) {
     return null;
   }
 
-  const from = parseLocalDateTime(fromValue);
-  const to = parseLocalDateTime(toValue);
+  const from = parsePeriodBoundary(
+    combinePeriodValue(fromValue, fromTime),
+    'start'
+  );
+
+  const to = parsePeriodBoundary(
+    combinePeriodValue(toValue, toTime),
+    'end'
+  );
 
   if (!from || !to) {
     return {invalidPeriod: true};
@@ -96,7 +161,7 @@ export const reportPeriodValidator: ValidatorFn = (
     return {invalidPeriod: true};
   }
 
-  return duration > 366 * 24 * 60 * 60 * 1000
+  return duration > MAX_REPORT_DURATION
     ? {periodTooLong: true}
     : null;
 };

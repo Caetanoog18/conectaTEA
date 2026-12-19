@@ -12,6 +12,7 @@ import {
 
 import {AuthService} from '../../core/auth/auth';
 import {AccessService} from '../../core/auth/access.service';
+import { getNavigationIcon } from './navigation-icons';
 
 @Component({
   selector: 'app-app-shell',
@@ -27,6 +28,7 @@ export class AppShell {
   readonly schoolName = this.authService.schoolName;
   readonly access = inject(AccessService);
   readonly menuOpen = signal(false);
+  readonly navigationIcon = getNavigationIcon;
 
   get userEmail(): string {
     return this.authService.getCurrentUserEmail() ??

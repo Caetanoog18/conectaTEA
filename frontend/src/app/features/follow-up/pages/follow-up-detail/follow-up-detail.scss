@@ -1,46 +1,139 @@
 .header-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.records-access {
+  margin-bottom: 1.25rem;
 }
 
 .card h2 {
   margin-top: 0;
 }
 
-.student-data,
-.contact-grid {
+/* Identificação do estudante */
+
+.student-profile {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.portrait-header {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 1rem;
 }
 
-.student-data {
-  margin: 1.5rem 0 0;
+.student-photo {
+  display: block;
+  min-width: 72px;
+  max-width: 140px;
 }
 
-dt {
-  margin-bottom: 0.35rem;
-  color: #637773;
-  font-size: 0.875rem;
+.portrait-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
 }
 
-dd {
+.student-identification {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 72px;
+  gap: 0.3rem;
+}
+
+.student-identification h2 {
   margin: 0;
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
+.student-identification .preferred-name {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Dados do estudante */
+
+.student-profile .student-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 2rem;
+  row-gap: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.student-profile .student-data > .student-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 0.375rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.student-profile .student-data dt {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.student-profile .student-data dd {
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Contatos dos responsáveis legais */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 220px), 1fr)
+  );
+  gap: 1.25rem;
+}
+
 .contact-card {
+  min-width: 0;
   padding: 1.25rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border, var(--color-border));
   border-radius: 0.5rem;
 
   h3 {
     margin: 0 0 0.5rem;
+    overflow-wrap: anywhere;
   }
 
   p {
-    color: #637773;
+    color: var(--ct-muted, var(--color-text-secondary));
   }
 
   dl {
@@ -48,15 +141,70 @@ dd {
     gap: 1rem;
     margin-bottom: 0;
   }
-}
 
-@media (max-width: 420px) {
-  .student-data,
-  .contact-grid {
-    grid-template-columns: 1fr;
+  dt {
+    margin-bottom: 0.35rem;
+    color: var(--ct-muted, var(--color-text-secondary));
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 }
 
-.records-access {
-  margin-bottom: 1.25rem;
+/* Tablets e áreas de conteúdo reduzidas */
+
+@container (max-width: 850px) {
+  .student-profile .student-data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+/* Celulares */
+
+@container (max-width: 540px) {
+  .portrait-header {
+    column-gap: 0.875rem;
+  }
+
+  .student-identification h2 {
+    font-size: 1.125rem;
+  }
+
+  .student-identification .preferred-name {
+    font-size: 0.875rem;
+  }
+
+  .student-profile .student-data {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1.25rem;
+  }
+
+  .student-profile .student-data > .student-field {
+    padding: 0.875rem 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-card {
+    padding: 1rem;
+  }
+
+  .records-access {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .records-access a {
+    justify-content: center;
+    text-align: center;
+  }
 }

@@ -1,1 +1,22 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@fontsource/inter/400.css' as inter-regular;
+@use '@fontsource/inter/500.css' as inter-medium;
+@use '@fontsource/inter/600.css' as inter-semibold;
+@use '@fontsource/inter/700.css' as inter-bold;
+
+@use 'flatpickr/dist/flatpickr.css';
+
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/components';
+@use 'styles/forms';
+@use 'styles/tables';
+@use 'styles/animations';
+@use 'styles/calendar';
+@use 'styles/pages';
+@use 'styles/file-upload';
+@use 'styles/consistency';
+@use 'styles/select';
+@use 'styles/period';
+@use 'styles/icons';
+@use 'styles/responsive';
+@use 'styles/accessibility';

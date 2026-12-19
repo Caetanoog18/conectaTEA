@@ -22,7 +22,8 @@
     <section class="card" aria-labelledby="student-name">
       <div class="card-header">
         <div>
-          <h2 id="student-name">
+          <div class="portrait-header">
+          <div><h2 id="student-name">
             {{ currentStudent.fullName }}
           </h2>
 
@@ -30,7 +31,13 @@
             <p>
               Nome preferido: {{ currentStudent.preferredName }}
             </p>
+          }</div>
+          @defer (on viewport) {
+            <app-student-portrait [studentId]="currentStudent.id" [name]="currentStudent.fullName" />
+          } @placeholder {
+            <div style="min-height:72px"></div>
           }
+        </div>
         </div>
 
         <span

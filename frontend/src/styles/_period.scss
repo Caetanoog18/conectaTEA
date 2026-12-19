@@ -1,0 +1,94 @@
+.ct-period-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ct-period-label {
+  color: var(--ct-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ct-period-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 10px;
+  align-items: end;
+}
+
+.ct-period-date,
+.ct-period-time {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ct-period-time-label {
+  color: var(--ct-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ct-period-controls input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: var(--ct-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ct-period-controls input:focus {
+  outline: none;
+  border-color: #2456d8;
+  box-shadow: 0 0 0 4px rgb(36 86 216 / 12%);
+}
+
+.ct-period-controls input::placeholder {
+  color: #64748b;
+}
+
+.ct-period-controls input:disabled {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.ct-period-controls input.ng-invalid.ng-touched {
+  border-color: #b42318;
+}
+
+.ct-period-help {
+  margin: 0;
+  color: var(--ct-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .ct-period-controls {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 8px;
+  }
+
+  .ct-period-controls input {
+    padding-inline: 10px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .ct-period-controls {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,6 +2,7 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Acompanhamento</p>
+
       <h1>Laudos médicos</h1>
 
       @if (student(); as currentStudent) {
@@ -81,8 +82,21 @@
 
                 <input
                   id="documentTitle"
+                  type="text"
                   formControlName="title"
                   maxlength="120"
+                  placeholder="Informe o título do laudo"
+                  autocomplete="off"
+                  [attr.aria-invalid]="
+                    form.controls.title.touched &&
+                    form.controls.title.invalid
+                  "
+                  [attr.aria-describedby]="
+                    form.controls.title.touched &&
+                    form.controls.title.invalid
+                      ? 'document-title-error'
+                      : null
+                  "
                   required
                 >
 
@@ -90,7 +104,7 @@
                   form.controls.title.touched &&
                   form.controls.title.invalid
                   ) {
-                  <small>
+                  <small id="document-title-error">
                     Informe um título de até 120 caracteres.
                   </small>
                 }
@@ -102,11 +116,22 @@
                 <input
                   id="issuedOn"
                   type="text"
+                  appBrazilianDate
+                  dateStorage="brazilian"
                   formControlName="issuedOn"
                   placeholder="dd/mm/aaaa"
                   maxlength="10"
                   autocomplete="off"
-                  aria-describedby="issued-on-help"
+                  [attr.aria-invalid]="
+                    form.controls.issuedOn.touched &&
+                    form.controls.issuedOn.invalid
+                  "
+                  [attr.aria-describedby]="
+                    form.controls.issuedOn.touched &&
+                    form.controls.issuedOn.invalid
+                      ? 'issued-on-help issued-on-error'
+                      : 'issued-on-help'
+                  "
                   required
                 >
 
@@ -118,7 +143,7 @@
                   form.controls.issuedOn.touched &&
                   form.controls.issuedOn.invalid
                   ) {
-                  <small>
+                  <small id="issued-on-error">
                     Informe uma data válida no formato dd/mm/aaaa,
                     sem data futura.
                   </small>
@@ -126,21 +151,72 @@
               </div>
 
               <div class="form-field full-width">
-                <label for="documentFile">Arquivo PDF</label>
+                <span class="file-upload-title">
+                  Arquivo PDF
+                </span>
 
-                <input
-                  #fileInput
-                  id="documentFile"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  (change)="selectFile($event)"
+                <div
+                  class="file-upload"
+                  [class.file-upload-selected]="file() !== null"
                 >
+                  <input
+                    #fileInput
+                    id="documentFile"
+                    class="file-upload-input"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    aria-describedby="document-file-name document-file-help"
+                    (change)="selectFile($event)"
+                  >
 
-                @if (file(); as selectedFile) {
-                  <span class="help-text">
-                    {{ selectedFile.name }}
-                  </span>
-                }
+                  <label
+                    for="documentFile"
+                    class="file-upload-button"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 16V3"></path>
+                      <path d="m7 8 5-5 5 5"></path>
+                      <path
+                        d="M5 14H3v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2"
+                      ></path>
+                    </svg>
+
+                    {{ file() ? 'Alterar PDF' : 'Selecionar PDF' }}
+                  </label>
+
+                  <div class="file-upload-information">
+                    <span
+                      id="document-file-name"
+                      class="file-upload-name"
+                      aria-live="polite"
+                    >
+                      {{ file()?.name ?? 'Nenhum arquivo selecionado' }}
+                    </span>
+
+                    @if (file(); as selectedFile) {
+                      <span class="file-upload-size">
+                        {{ selectedFile.size / 1024 | number:'1.0-0' }} KiB
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <span
+                  id="document-file-help"
+                  class="file-upload-help"
+                >
+                  Formato PDF · Tamanho máximo de 10 MiB
+                </span>
               </div>
             </div>
           </fieldset>
@@ -164,7 +240,12 @@
       @if (documents().length === 0) {
         <p>Nenhum laudo disponível nesta página.</p>
       } @else {
-        <div class="table-container">
+        <div
+          class="table-container"
+          role="region"
+          aria-labelledby="documents-title"
+          tabindex="0"
+        >
           <table>
             <thead>
             <tr>
@@ -229,10 +310,11 @@
             Anterior
           </button>
 
-          <span>
+          <span aria-live="polite">
             Página {{ currentPage() + 1 }}
             de {{ totalPages() }}
-            · {{ totalElements() }} laudos
+            · {{ totalElements() }}
+            {{ totalElements() === 1 ? 'laudo' : 'laudos' }}
           </span>
 
           <button

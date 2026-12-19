@@ -1,10 +1,10 @@
 .care-team {
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #fff;
-  color: #294b45;
+  color: var(--ct-text);
 }
 
 .section-header {
@@ -12,13 +12,13 @@
 
   h2 {
     margin: 0 0 0.75rem;
-    color: #173f39;
+    color: var(--ct-heading);
     font-size: 1.25rem;
   }
 
   p {
     margin: 0 0 1rem;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }
 
@@ -35,13 +35,13 @@ table {
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid #dbe5e2;
+  border-bottom: 1px solid var(--ct-border);
   text-align: left;
   vertical-align: top;
 }
 
 th {
-  background: #f5f8f7;
+  background: #f8fafc;
   font-size: 0.875rem;
 }
 
@@ -53,14 +53,14 @@ tbody tr:last-child td {
   display: inline-flex;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: #dcefeb;
-  color: #176b5d;
+  background: var(--color-success-light);
+  color: var(--color-success);
   font-size: 0.75rem;
   font-weight: 700;
 
   &.ended {
     background: #f1f2f2;
-    color: #687572;
+    color: var(--ct-muted);
   }
 }
 
@@ -78,10 +78,10 @@ tbody tr:last-child td {
 .secondary-button {
   min-height: 2.5rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   background: #fff;
-  color: #294b45;
+  color: var(--ct-text);
   font: inherit;
   cursor: pointer;
   display: inline-flex;
@@ -91,7 +91,7 @@ tbody tr:last-child td {
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid #176b5d;
+    outline: 2px solid var(--ct-primary);
     outline-offset: 3px;
   }
 }
@@ -99,13 +99,13 @@ tbody tr:last-child td {
 .end-confirmation {
   margin-bottom: 1.5rem;
   padding: 1.25rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
-  background: #f8faf9;
+  background: #f8fafc;
 
   h3 {
     margin: 0 0 1rem;
-    color: #173f39;
+    color: var(--ct-heading);
   }
 
   fieldset {
@@ -125,13 +125,13 @@ tbody tr:last-child td {
     box-sizing: border-box;
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid #b9cbc6;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     font: inherit;
     resize: vertical;
 
     &:focus-visible {
-      outline: 2px solid #176b5d;
+      outline: 2px solid var(--ct-primary);
       outline-offset: 2px;
     }
   }
@@ -139,7 +139,7 @@ tbody tr:last-child td {
   small {
     display: block;
     margin-top: 0.5rem;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }
 
@@ -170,7 +170,7 @@ tbody tr:last-child td {
 .feedback {
   margin-bottom: 1rem;
   padding: 1rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.5rem;
 
   &.success {

@@ -1,0 +1,191 @@
+.management-page,
+.student-page,
+.guardian-page,
+.user-page,
+.follow-up-page,
+.history-page {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
+.table-container {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.table-container::-webkit-scrollbar {
+  height: 7px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: #cbd5e1;
+}
+
+.form-grid,
+.form-field,
+.header-actions,
+.form-actions,
+.row-actions {
+  min-width: 0;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+@media (max-width: 1024px) {
+  body .page-header {
+    gap: 20px;
+  }
+
+  body .table-container th,
+  body .table-container td {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  body .page-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  body .page-header h1 {
+    font-size: 1.625rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  body .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 10px;
+  }
+
+  body .header-actions > a,
+  body .header-actions > button {
+    flex: 1 1 160px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  body .management-page .card,
+  body .student-page .card,
+  body .guardian-page .card,
+  body .history-page .card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  body .management-page .form-grid,
+  body .student-page .form-grid,
+  body .guardian-page .form-grid,
+  body .user-page .form-grid,
+  body .history-page .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  body .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  body .pagination {
+    justify-content: center;
+  }
+
+  body .table-container table {
+    min-width: 680px;
+  }
+
+  body .table-container td,
+  body .table-container th {
+    padding: 12px 14px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  body .page-header p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  body .header-actions {
+    flex-direction: column;
+  }
+
+  body .header-actions > button,
+  body .header-actions > a {
+    box-sizing: border-box;
+    flex: initial;
+    width: 100%;
+  }
+
+  body .form-actions {
+    flex-direction: column;
+  }
+
+  body .form-actions > button,
+  body .form-actions > a {
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  body .pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  body .pagination > span {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+
+  body .pagination button {
+    width: 100%;
+  }
+
+  body .management-page .card,
+  body .student-page .card,
+  body .guardian-page .card,
+  body .history-page .card {
+    padding: 16px;
+  }
+}

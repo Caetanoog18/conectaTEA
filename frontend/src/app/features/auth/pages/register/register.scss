@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #244b44;
+  color: var(--ct-heading);
   font-family: Arial, sans-serif;
 }
 
@@ -9,7 +9,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #f3f7f6;
+  background: #f8fafc;
   box-sizing: border-box;
 }
 
@@ -18,7 +18,7 @@
   max-width: 480px;
   padding: 36px;
   background: #ffffff;
-  border: 1px solid #dae7e3;
+  border: 1px solid var(--ct-border);
   border-radius: 16px;
   box-sizing: border-box;
   box-shadow: 0 8px 30px rgb(20 70 60 / 6%);
@@ -34,7 +34,7 @@
 h1 {
   margin: 0 0 12px;
   font-size: 28px;
-  color: #173f38;
+  color: var(--ct-heading);
 }
 
 h2 {
@@ -43,7 +43,7 @@ h2 {
 
 .description {
   margin-bottom: 24px;
-  color: #526e68;
+  color: var(--ct-muted);
   line-height: 1.5;
 }
 
@@ -71,9 +71,9 @@ input {
   min-height: 46px;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #bdd2cc;
+  border: 1px solid var(--ct-border);
   border-radius: 8px;
-  color: #244b44;
+  color: var(--ct-heading);
   font: inherit;
 }
 
@@ -84,7 +84,7 @@ input:focus-visible {
 
 span {
   font-size: 13px;
-  color: #526e68;
+  color: var(--ct-muted);
 }
 
 small {

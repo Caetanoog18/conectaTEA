@@ -94,8 +94,10 @@ describe('StudentRecords', () => {
 
   function fillPeriod(): void {
     component.reportForm.setValue({
-      from: '01/01/2020 00:00',
-      to: '01/02/2020 00:00'
+      from: '01/01/2020',
+      fromTime: '00:00',
+      to: '01/02/2020',
+      toTime: '00:00'
     });
   }
 
@@ -205,8 +207,10 @@ describe('StudentRecords', () => {
 
   it('should reject reversed report dates', () => {
     component.reportForm.setValue({
-      from: '01/02/2020 00:00',
-      to: '01/01/2020 00:00'
+      from: '01/02/2020',
+      fromTime: '00:00',
+      to: '01/01/2020',
+      toTime: '00:00'
     });
 
     component.generateReport();
@@ -217,8 +221,10 @@ describe('StudentRecords', () => {
 
   it('should reject a report period longer than 366 days', () => {
     component.reportForm.setValue({
-      from: '01/01/2020 00:00',
-      to: '01/01/2022 00:00'
+      from: '01/01/2020',
+      fromTime: '00:00',
+      to: '01/01/2022',
+      toTime: '00:00'
     });
 
     component.generateReport();
@@ -245,7 +251,7 @@ describe('StudentRecords', () => {
 
     expect(component.report()).toEqual(report);
 
-    component.reportForm.controls.to.setValue('01/03/2020 00:00');
+    component.reportForm.controls.to.setValue('01/03/2020');
 
     expect(component.report()).toBeNull();
   });

@@ -20,6 +20,7 @@ import {Student} from '../../../students/data-access/student.models';
 import {StudentService} from '../../../students/data-access/student.service';
 import {CareTeamService} from '../../data-access/care-team.service';
 import {PROFESSIONAL_ROLE_LABELS, ProfessionalOption} from '../../data-access/care-team.models';
+import { BrazilianDateDirective } from '../../../../shared/directives/brazilian-date.directive';
 
 const validStartDate: ValidatorFn = control => {
   const value: unknown = control.value;
@@ -45,7 +46,7 @@ const validStartDate: ValidatorFn = control => {
 
 @Component({
   selector: 'app-professional-link-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, BrazilianDateDirective],
   templateUrl: './professional-link-form.html',
   styleUrl: './professional-link-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

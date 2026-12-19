@@ -1,7 +1,7 @@
 .consent-form-page {
   max-width: 960px;
   margin: 0 auto;
-  color: #294b45;
+  color: var(--ct-text);
 }
 
 .page-header {
@@ -13,17 +13,17 @@
 
   h1 {
     margin: 0.35rem 0 0.75rem;
-    color: #173f39;
+    color: var(--ct-heading);
     font-size: 2rem;
   }
 
   p {
     margin: 0;
-    color: #637773;
+    color: var(--ct-muted);
   }
 
   .eyebrow {
-    color: #176b5d;
+    color: var(--ct-primary);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -35,7 +35,7 @@
 .consent-form,
 .message {
   padding: 1.5rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -55,7 +55,7 @@
 
 .notice {
   margin: 0 0 1.25rem;
-  color: #637773;
+  color: var(--ct-muted);
   line-height: 1.6;
 }
 
@@ -98,7 +98,7 @@ legend {
     width: 1.1rem;
     height: 1.1rem;
     margin: 0.2rem 0 0;
-    accent-color: #176b5d;
+    accent-color: var(--ct-primary);
   }
 }
 
@@ -124,7 +124,7 @@ legend {
     min-height: 2.75rem;
     box-sizing: border-box;
     padding: 0.5rem 0.75rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     font: inherit;
   }
@@ -135,7 +135,7 @@ legend {
 }
 
 .help-text {
-  color: #637773;
+  color: var(--ct-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -143,7 +143,7 @@ legend {
 .confirmation {
   margin-top: 1.75rem;
   padding-top: 1.25rem;
-  border-top: 1px solid #dbe5e2;
+  border-top: 1px solid var(--ct-border);
 }
 
 .error-text {
@@ -166,10 +166,10 @@ legend {
   min-height: 2.75rem;
   box-sizing: border-box;
   padding: 0.5rem 1rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   background: #fff;
-  color: #294b45;
+  color: var(--ct-text);
   font: inherit;
   text-decoration: none;
   text-align: center;
@@ -177,15 +177,15 @@ legend {
 }
 
 .primary-button {
-  border-color: #176b5d;
-  background: #176b5d;
+  border-color: var(--ct-primary);
+  background: var(--ct-primary);
   color: #fff;
 }
 
 input:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #176b5d;
+  outline: 2px solid var(--ct-primary);
   outline-offset: 3px;
 }
 

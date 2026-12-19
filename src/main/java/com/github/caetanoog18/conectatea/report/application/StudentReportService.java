@@ -1,8 +1,10 @@
 package com.github.caetanoog18.conectatea.report.application;
 
-import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
+import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
+import com.github.caetanoog18.conectatea.institution.domain.Institution;
+import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionRepository;
 import com.github.caetanoog18.conectatea.observation.api.dto.ObservationResponse;
 import com.github.caetanoog18.conectatea.observation.infrastructure.ObservationRepository;
 import com.github.caetanoog18.conectatea.report.api.dto.GenerateStudentReportRequest;
@@ -10,6 +12,7 @@ import com.github.caetanoog18.conectatea.report.api.dto.StudentReportResponse;
 import com.github.caetanoog18.conectatea.report.infrastructure.StudentReportPdfRenderer;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -19,10 +22,14 @@ import java.util.UUID;
 
 @Service
 public class StudentReportService {
+
     private static final int MAX_OBSERVATIONS = 500;
-    private static final Duration MAX_PERIOD = Duration.ofDays(366);
+
+    private static final Duration MAX_PERIOD =
+            Duration.ofDays(366);
 
     private final CurrentInstitutionService institutions;
+    private final InstitutionRepository institutionRepository;
     private final ReportAccessService reportAccessService;
     private final ObservationRepository observationRepository;
     private final AuditedOperation auditedOperation;
@@ -30,12 +37,14 @@ public class StudentReportService {
 
     public StudentReportService(
             CurrentInstitutionService institutions,
+            InstitutionRepository institutionRepository,
             ReportAccessService reportAccessService,
             ObservationRepository observationRepository,
             AuditedOperation auditedOperation,
             StudentReportPdfRenderer pdfRenderer
     ) {
         this.institutions = institutions;
+        this.institutionRepository = institutionRepository;
         this.reportAccessService = reportAccessService;
         this.observationRepository = observationRepository;
         this.auditedOperation = auditedOperation;
@@ -45,28 +54,45 @@ public class StudentReportService {
     public StudentReportResponse generate(
             UUID studentId,
             GenerateStudentReportRequest request,
-            String authenticatedEmail) {
+            String authenticatedEmail
+    ) {
         return auditedOperation.execute(
                 AuditAction.REPORT_GENERATE,
                 studentId,
                 null,
                 authenticatedEmail,
-                () -> buildReport(studentId, request, authenticatedEmail),
+                () -> buildReport(
+                        studentId,
+                        request,
+                        authenticatedEmail
+                ),
                 StudentReportResponse::reportId
         );
     }
 
-    public GeneratedReportPdf generatePdf(UUID studentId, GenerateStudentReportRequest request, String authenticatedEmail) {
+    public GeneratedReportPdf generatePdf(
+            UUID studentId,
+            GenerateStudentReportRequest request,
+            String authenticatedEmail
+    ) {
         return auditedOperation.execute(
                 AuditAction.REPORT_PDF_EXPORT,
                 studentId,
                 null,
                 authenticatedEmail,
                 () -> {
-                    var report = buildReport(studentId, request, authenticatedEmail);
+                    StudentReportResponse report = buildReport(
+                            studentId,
+                            request,
+                            authenticatedEmail
+                    );
+
                     byte[] content = pdfRenderer.render(report);
 
-                    return new GeneratedReportPdf(report.reportId(), content);
+                    return new GeneratedReportPdf(
+                            report.reportId(),
+                            content
+                    );
                 },
                 GeneratedReportPdf::reportId
         );
@@ -77,33 +103,70 @@ public class StudentReportService {
             GenerateStudentReportRequest request,
             String authenticatedEmail
     ) {
-        var access = reportAccessService.requireGenerationAccess(studentId, authenticatedEmail);
+        var access = reportAccessService.requireGenerationAccess(
+                studentId,
+                authenticatedEmail
+        );
 
         validatePeriod(request);
 
+        UUID institutionId = institutions
+                .getCurrent()
+                .institutionId();
+
+        if (!institutionId.equals(
+                access.student().getInstitutionId()
+        )) {
+            throw new AccessDeniedException(
+                    "Student institution access denied"
+            );
+        }
+
         var observations = observationRepository.findForReport(
-                institutions.getCurrent().institutionId(),
+                institutionId,
                 studentId,
                 access.purpose(),
                 request.from(),
                 request.to(),
-                PageRequest.of(0, MAX_OBSERVATIONS + 1)
+                PageRequest.of(
+                        0,
+                        MAX_OBSERVATIONS + 1
+                )
         );
 
         if (observations.size() > MAX_OBSERVATIONS) {
-            throw new ResponseStatusException(HttpStatus.valueOf(422),
-                    "Report exceeds 500 observations; select a shorter period");
+            throw new ResponseStatusException(
+                    HttpStatus.valueOf(422),
+                    "Report exceeds 500 observations; select a shorter period"
+            );
         }
 
         var items = observations.stream()
                 .map(ObservationResponse::from)
                 .toList();
 
+        String schoolName = institutionRepository
+                .findById(institutionId)
+                .map(Institution::getName)
+                .orElseThrow(() ->
+                        new AccessDeniedException(
+                                "Institution access denied"
+                        )
+                );
+
+        Instant issuedAt = Instant.now();
+
         return new StudentReportResponse(
                 UUID.randomUUID(),
-                Instant.now(),
-                StudentReportResponse.StudentSummary.from(access.student()),
-                StudentReportResponse.RequesterSummary.from(access.requester()),
+                issuedAt,
+                StudentReportResponse.StudentSummary.from(
+                        access.student(),
+                        issuedAt,
+                        schoolName
+                ),
+                StudentReportResponse.RequesterSummary.from(
+                        access.requester()
+                ),
                 access.purpose(),
                 request.from(),
                 request.to(),
@@ -115,15 +178,25 @@ public class StudentReportService {
     private static void validatePeriod(
             GenerateStudentReportRequest request
     ) {
-        if (request == null || request.from() == null || request.to() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start and end dates are required");
+        if (request == null
+                || request.from() == null
+                || request.to() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Start and end dates are required"
+            );
         }
 
         if (!request.from().isBefore(request.to())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start date must be before end date");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Start date must be before end date"
+            );
         }
 
-        if (Duration.between(request.from(), request.to()).compareTo(MAX_PERIOD) > 0) {
+        Duration period = Duration.between(request.from(), request.to());
+
+        if (period.compareTo(MAX_PERIOD) > 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Report period cannot exceed 366 days");
         }
     }

@@ -12,16 +12,16 @@
 
   h1 {
     margin: 0.35rem 0 0.75rem;
-    color: #173f39;
+    color: var(--ct-heading);
   }
 
   p {
     margin: 0;
-    color: #637773;
+    color: var(--ct-muted);
   }
 
   .eyebrow {
-    color: #176b5d;
+    color: var(--ct-primary);
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -32,7 +32,7 @@
 .guardian-form {
   padding: 1.75rem;
   background: #fff;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
 
   fieldset {
@@ -52,7 +52,7 @@
   gap: 0.5rem;
 
   label {
-    color: #294b45;
+    color: var(--ct-text);
     font-weight: 600;
   }
 
@@ -61,12 +61,12 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0 0.85rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     font: inherit;
 
     &:focus {
-      border-color: #176b5d;
+      border-color: var(--ct-primary);
       outline: 2px solid rgb(23 107 93 / 15%);
     }
 
@@ -87,7 +87,7 @@
 
 .hint {
   margin: 0;
-  color: #637773;
+  color: var(--ct-muted);
   font-size: 0.875rem;
 }
 
@@ -103,7 +103,7 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0 1.1rem;
-  border: 1px solid #176b5d;
+  border: 1px solid var(--ct-primary);
   border-radius: 0.5rem;
   font: inherit;
   text-decoration: none;
@@ -111,7 +111,7 @@
 }
 
 .primary-button {
-  background: #176b5d;
+  background: var(--ct-primary);
   color: #fff;
 
   &:disabled {
@@ -122,7 +122,7 @@
 
 .secondary-button {
   background: #fff;
-  color: #294b45;
+  color: var(--ct-text);
 }
 
 .error-message {

@@ -13,18 +13,18 @@
 
   h1 {
     margin: 0.35rem 0 0.75rem;
-    color: #173f39;
+    color: var(--ct-heading);
     font-size: 2rem;
   }
 
   p {
     margin: 0;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }
 
 .eyebrow {
-  color: #176b5d !important;
+  color: var(--ct-primary);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -38,7 +38,7 @@
 }
 
 .total {
-  color: #637773;
+  color: var(--ct-muted);
   white-space: nowrap;
 }
 
@@ -48,9 +48,9 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border: 1px solid #176b5d;
+  border: 1px solid var(--ct-primary);
   border-radius: 0.5rem;
-  background: #176b5d;
+  background: var(--ct-primary);
   color: #ffffff;
   font-weight: 600;
   text-decoration: none;
@@ -60,8 +60,8 @@
   border-color 0.2s;
 
   &:hover {
-    border-color: #105548;
-    background: #105548;
+    border-color: var(--ct-primary-hover);
+    background: var(--ct-primary-hover);
   }
 
   &:focus-visible {
@@ -72,10 +72,10 @@
 
 .message {
   padding: 2rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #ffffff;
-  color: #637773;
+  color: var(--ct-muted);
   text-align: center;
 
   p {
@@ -103,7 +103,7 @@
 
 .table-container {
   overflow-x: auto;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--ct-border);
   border-radius: 0.75rem;
   background: #ffffff;
 }
@@ -115,20 +115,20 @@ table {
 }
 
 thead {
-  background: #f5f8f7;
+  background: #f8fafc;
 }
 
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid #dbe5e2;
-  color: #385650;
+  border-bottom: 1px solid var(--ct-border);
+  color: var(--ct-text);
   text-align: left;
   vertical-align: middle;
 }
 
 th {
-  color: #294b45;
+  color: var(--ct-text);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -139,7 +139,7 @@ tbody tr {
   transition: background-color 0.2s;
 
   &:hover {
-    background: #f9fbfa;
+    background: #f8fafc;
   }
 
   &:last-child td {
@@ -150,13 +150,13 @@ tbody tr {
 td {
   strong {
     display: block;
-    color: #294b45;
+    color: var(--ct-text);
   }
 
   small {
     display: block;
     margin-top: 0.25rem;
-    color: #758985;
+    color: var(--ct-muted);
   }
 }
 
@@ -167,14 +167,14 @@ td {
   min-width: 3.75rem;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: #dcefeb;
-  color: #176b5d;
+  background: var(--color-success-light);
+  color: var(--color-success);
   font-size: 0.75rem;
   font-weight: 700;
 
   &.inactive {
     background: #f1f2f2;
-    color: #687572;
+    color: var(--ct-muted);
   }
 }
 
@@ -183,9 +183,9 @@ td {
   align-items: center;
   min-height: 2.25rem;
   padding: 0 0.75rem;
-  border: 1px solid #b9cbc6;
+  border: 1px solid #cbd5e1;
   border-radius: 0.4rem;
-  color: #176b5d;
+  color: var(--ct-primary);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -193,7 +193,7 @@ td {
   border-color 0.2s;
 
   &:hover {
-    border-color: #176b5d;
+    border-color: var(--ct-primary);
     background: #eef7f5;
   }
 
@@ -211,22 +211,22 @@ td {
   margin-top: 1.5rem;
 
   span {
-    color: #294b45;
+    color: var(--ct-text);
   }
 
   button {
     min-height: 2.5rem;
     padding: 0 1rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #cbd5e1;
     border-radius: 0.5rem;
     background: #ffffff;
-    color: #294b45;
+    color: var(--ct-text);
     font: inherit;
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      border-color: #176b5d;
-      color: #176b5d;
+      border-color: var(--ct-primary);
+      color: var(--ct-primary);
     }
 
     &:disabled {
@@ -269,8 +269,8 @@ td {
 
   &.success {
     border: 1px solid #9bd5c8;
-    background: #edf9f6;
-    color: #176b5d;
+    background: var(--color-success-light);
+    color: var(--color-success);
   }
 
   &.error {
@@ -314,11 +314,11 @@ td {
 
 .activate-button {
   border: 1px solid #8fc9bb;
-  color: #176b5d;
+  color: var(--color-success);
 
   &:hover:not(:disabled) {
-    border-color: #176b5d;
-    background: #edf9f6;
+    border-color: var(--color-success);
+    background: var(--color-success-light);
   }
 }
 

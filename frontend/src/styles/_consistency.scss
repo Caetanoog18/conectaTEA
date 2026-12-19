@@ -1,0 +1,170 @@
+body .page-header h1,
+body .management-page h1,
+body .student-page h1,
+body .guardian-page h1,
+body .user-page h1,
+body .follow-up-page h1 {
+  color: var(--ct-heading);
+  letter-spacing: -0.035em;
+}
+
+body .page-header .eyebrow,
+body .management-page .eyebrow,
+body .student-page .eyebrow,
+body .guardian-page .eyebrow,
+body .user-page .eyebrow {
+  color: var(--ct-primary) !important;
+}
+
+body .page-header p:not(.eyebrow) {
+  color: var(--ct-muted);
+}
+
+body .management-page .card,
+body .student-page .card,
+body .guardian-page .card {
+  background: var(--ct-surface);
+  border-color: var(--ct-border);
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 4%);
+}
+
+body .table-container {
+  overflow-x: auto;
+  border-color: var(--ct-border);
+  border-radius: 16px;
+  background: var(--ct-surface);
+}
+
+body .table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ct-text);
+}
+
+body .table-container thead th {
+  background: #f8faff;
+  color: #475569;
+  font-weight: 600;
+}
+
+body .table-container tbody tr {
+  transition: background-color 150ms ease;
+}
+
+body .table-container tbody tr:hover {
+  background: #f5f8ff;
+}
+
+body .table-container td {
+  border-color: var(--ct-border);
+}
+
+body .table-container td strong {
+  color: var(--ct-heading);
+}
+
+body .table-container .edit-link,
+body .row-actions .edit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #d5dff5;
+  border-radius: 10px;
+  background: var(--ct-surface);
+  color: var(--ct-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+body .table-container .edit-link:hover,
+body .row-actions .edit-link:hover {
+  background: var(--ct-primary-soft);
+  border-color: var(--ct-primary);
+}
+
+body .row-actions .deactivate-button {
+  border-color: #fecaca;
+  border-radius: 10px;
+  background: var(--ct-surface);
+  color: var(--ct-danger);
+}
+
+body .row-actions .deactivate-button:hover:not(:disabled) {
+  background: var(--ct-danger-soft);
+  border-color: var(--ct-danger);
+}
+
+body .row-actions .activate-button {
+  border-color: #bbf7d0;
+  border-radius: 10px;
+  color: var(--ct-success);
+}
+
+body .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--ct-muted);
+}
+
+body .pagination button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  background: var(--ct-surface);
+  color: var(--ct-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+body .pagination button:hover:not(:disabled) {
+  background: var(--ct-primary-soft);
+  border-color: #c8d7ff;
+  color: var(--ct-primary);
+}
+
+body .pagination button:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+body .form-field > label:not(.file-upload-button) {
+  color: var(--ct-text);
+}
+
+body .help-text {
+  color: var(--ct-muted);
+}
+
+body .form-field small {
+  color: var(--ct-danger);
+}
+
+body .management-page fieldset {
+  min-width: 0;
+}
+
+body .management-page .form-field {
+  min-width: 0;
+}
+
+body .management-page .header-actions {
+  flex-wrap: wrap;
+}
+
+.management-page .page-header > div > p:not(.eyebrow),
+.management-page .help-text,
+.management-page .description {
+  color: var(--ct-muted);
+}

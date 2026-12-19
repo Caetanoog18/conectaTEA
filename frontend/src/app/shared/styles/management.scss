@@ -1,7 +1,7 @@
 .management-page {
   max-width: 1200px;
   margin: 0 auto;
-  color: #294b45;
+  color: var(--color-text);
 }
 
 .form-page {
@@ -17,17 +17,17 @@
 
   h1 {
     margin: 0.35rem 0 0.75rem;
-    color: #173f39;
+    color: var(--color-heading);
     font-size: 2rem;
   }
 
   p {
     margin: 0;
-    color: #637773;
+    color: var(--color-text-muted);
   }
 
   .eyebrow {
-    color: #176b5d;
+    color: var(--color-primary);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -40,13 +40,13 @@
 .confirmation {
   margin-bottom: 1.25rem;
   padding: 1.5rem;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: #fff;
 }
 
 .message {
-  color: #637773;
+  color: var(--color-text-muted);
 
   &.error {
     border-color: #f5b7b1;
@@ -79,10 +79,10 @@
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
   box-sizing: border-box;
-  border: 1px solid #b9cbc6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
   background: #fff;
-  color: #294b45;
+  color: var(--color-text);
   font: inherit;
   text-decoration: none;
   text-align: center;
@@ -90,8 +90,8 @@
 }
 
 .primary-button {
-  border-color: #176b5d;
-  background: #176b5d;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
   color: #fff;
 }
 
@@ -103,7 +103,7 @@
 
 .table-container {
   overflow-x: auto;
-  border: 1px solid #dbe5e2;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -117,13 +117,13 @@ table {
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid #dbe5e2;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: middle;
 }
 
 th {
-  background: #f5f8f7;
+  background: var(--color-surface-hover);
   font-size: 0.8rem;
 }
 
@@ -136,7 +136,7 @@ tbody tr:last-child td {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
   background: #dcefeb;
-  color: #176b5d;
+  color: var(--color-primary);
   font-size: 0.8rem;
   font-weight: 700;
 
@@ -185,10 +185,10 @@ fieldset {
     min-height: 2.75rem;
     box-sizing: border-box;
     padding: 0.5rem 0.75rem;
-    border: 1px solid #cbd9d5;
+    border: 1px solid var(--color-border-strong);
     border-radius: 0.5rem;
     background: #fff;
-    color: #294b45;
+    color: var(--color-text);
     font: inherit;
   }
 
@@ -198,7 +198,7 @@ fieldset {
 }
 
 .help-text {
-  color: #637773;
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
@@ -210,7 +210,7 @@ input:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #176b5d;
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 

@@ -6,12 +6,14 @@ import {finalize} from 'rxjs';
 import {StudentService} from '../../data-access/student.service';
 import {StudentRequest} from '../../data-access/student.models';
 import {cpfValidator, normalizeCpf} from '../../../../shared/validators/cpf.validator';
+import { BrazilianDateDirective } from '../../../../shared/directives/brazilian-date.directive';
 
 @Component({
   selector: 'app-student-form',
   imports: [
     ReactiveFormsModule,
-    RouterLink
+    RouterLink,
+    BrazilianDateDirective
   ],
   templateUrl: './student-form.html',
   styleUrl: './student-form.scss',

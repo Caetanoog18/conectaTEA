@@ -2,6 +2,7 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Acompanhamento</p>
+
       <h1>Observações e relatórios</h1>
 
       @if (student(); as currentStudent) {
@@ -56,8 +57,13 @@
       </button>
     </div>
   } @else if (student()) {
-    <section class="card" aria-labelledby="new-observation-title">
-      <h2 id="new-observation-title">Registrar observação</h2>
+    <section
+      class="card"
+      aria-labelledby="new-observation-title"
+    >
+      <h2 id="new-observation-title">
+        Registrar observação
+      </h2>
 
       @if (createError()) {
         <p class="error-text" role="alert">
@@ -73,7 +79,9 @@
         <fieldset [disabled]="busy()">
           <div class="form-grid">
             <div class="form-field">
-              <label for="observationTitle">Título</label>
+              <label for="observationTitle">
+                Título
+              </label>
 
               <input
                 id="observationTitle"
@@ -86,16 +94,23 @@
                 observationForm.controls.title.touched &&
                 observationForm.controls.title.invalid
                 ) {
-                <small>Informe um título de até 120 caracteres.</small>
+                <small>
+                  Informe um título de até 120 caracteres.
+                </small>
               }
             </div>
 
             <div class="form-field">
-              <label for="occurredAt">Data e horário da ocorrência</label>
+              <label for="occurredAt">
+                Data e horário da ocorrência
+              </label>
 
               <input
                 id="occurredAt"
                 type="text"
+                appBrazilianDate
+                [dateTime]="true"
+                dateStorage="brazilian"
                 formControlName="occurredAt"
                 placeholder="dd/mm/aaaa hh:mm"
                 maxlength="16"
@@ -104,8 +119,12 @@
                 required
               >
 
-              <span id="occurred-at-help" class="help-text">
-                Exemplo: 02/11/2026 14:30. Use o horário local.
+              <span
+                id="occurred-at-help"
+                class="help-text"
+              >
+                Exemplo: 02/11/2026 14:30.
+                Use o horário local.
               </span>
 
               @if (
@@ -113,14 +132,16 @@
                 observationForm.controls.occurredAt.invalid
                 ) {
                 <small>
-                  Informe uma data válida no formato dd/mm/aaaa hh:mm,
-                  que não esteja no futuro.
+                  Informe uma data válida no formato
+                  dd/mm/aaaa hh:mm, que não esteja no futuro.
                 </small>
               }
             </div>
 
             <div class="form-field full-width">
-              <label for="observationContent">Descrição</label>
+              <label for="observationContent">
+                Descrição
+              </label>
 
               <textarea
                 id="observationContent"
@@ -153,19 +174,31 @@
             class="primary-button"
             [disabled]="busy()"
           >
-            {{ saving() ? 'Registrando...' : 'Registrar observação' }}
+            {{
+              saving()
+                ? 'Registrando...'
+                : 'Registrar observação'
+            }}
           </button>
         </div>
       </form>
     </section>
 
-    <section class="card" aria-labelledby="observations-title">
-      <h2 id="observations-title">Observações registradas</h2>
+    <section
+      class="card"
+      aria-labelledby="observations-title"
+    >
+      <h2 id="observations-title">
+        Observações registradas
+      </h2>
 
       @if (observations().length === 0) {
         <p>Nenhuma observação disponível nesta página.</p>
       } @else {
-        @for (observation of observations(); track observation.id) {
+        @for (
+          observation of observations();
+          track observation.id
+          ) {
           <article class="record">
             <h3>{{ observation.title }}</h3>
 
@@ -196,7 +229,8 @@
 
           <span>
             Página {{ currentPage() + 1 }} de {{ totalPages() }}
-            · {{ totalElements() }} registros
+            · {{ totalElements() }}
+            {{ totalElements() === 1 ? 'registro' : 'registros' }}
           </span>
 
           <button
@@ -214,22 +248,24 @@
     </section>
 
     <section class="card" aria-labelledby="report-title">
-      <h2 id="report-title">Gerar relatório</h2>
+      <h2 id="report-title">
+        Gerar relatório
+      </h2>
 
-      <p class="help-text">
+      <p class="ct-period-help" id="report-period-help">
         Selecione um período de até 366 dias.
-        O horário inicial é incluído e o horário final não é incluído.
-        As datas e os horários são apresentados no horário local.
+        Os horários são opcionais.
+        Sem horário, o relatório inclui o dia inteiro.
       </p>
 
       <p class="help-text">
-        Preencha as datas no formato dd/mm/aaaa hh:mm.
-        Exemplo: 02/11/2026 14:30.
+        Quando informado, o horário final é exclusivo.
+        As datas e os horários seguem o horário local.
       </p>
 
       <p class="help-text">
-        A geração exige consentimento válido para geração de relatórios.
-        O limite é de 500 observações por relatório.
+        A geração exige consentimento válido para geração
+        de relatórios. O limite é de 500 observações por relatório.
       </p>
 
       @if (reportError()) {
@@ -244,44 +280,148 @@
         [attr.aria-busy]="generating()"
       >
         <fieldset [disabled]="busy()">
-          <div class="form-grid">
-            <div class="form-field">
-              <label for="reportFrom">Início do período</label>
+          <div class="form-grid report-period-grid">
+            <div class="ct-period-field">
+              <div class="ct-period-controls">
+                <div class="ct-period-date">
+                  <label class="ct-period-label" for="reportFrom">
+                    Início do período
+                  </label>
 
-              <input
-                id="reportFrom"
-                type="text"
-                formControlName="from"
-                placeholder="dd/mm/aaaa hh:mm"
-                maxlength="16"
-                autocomplete="off"
-                required
-              >
+                  <input
+                    id="reportFrom"
+                    type="text"
+                    appBrazilianDate
+                    dateStorage="brazilian"
+                    formControlName="from"
+                    placeholder="dd/mm/aaaa"
+                    maxlength="10"
+                    autocomplete="off"
+                    aria-describedby="report-period-help"
+                    required
+                  >
+                </div>
+
+                <div class="ct-period-time">
+                  <label
+                    class="ct-period-time-label"
+                    for="reportFromTime"
+                  >
+                    Hora opcional
+                  </label>
+
+                  <input
+                    id="reportFromTime"
+                    type="text"
+                    formControlName="fromTime"
+                    placeholder="hh:mm"
+                    maxlength="5"
+                    autocomplete="off"
+                    aria-label="Horário inicial opcional do relatório"
+                    aria-describedby="report-period-help"
+                  >
+                </div>
+              </div>
+
+              @if (
+                reportForm.controls.from.touched &&
+                reportForm.controls.from.hasError('required')
+                ) {
+                <small class="error-text">
+                  Informe a data inicial.
+                </small>
+              }
+
+              @if (
+                reportForm.controls.fromTime.touched &&
+                reportForm.controls.fromTime.invalid
+                ) {
+                <small class="error-text">
+                  Informe um horário válido entre 00:00 e 23:59.
+                </small>
+              }
             </div>
 
-            <div class="form-field">
-              <label for="reportTo">Fim do período — não incluído</label>
+            <div class="ct-period-field">
+              <div class="ct-period-controls">
+                <div class="ct-period-date">
+                  <label class="ct-period-label" for="reportTo">
+                    Fim do período
+                  </label>
 
-              <input
-                id="reportTo"
-                type="text"
-                formControlName="to"
-                placeholder="dd/mm/aaaa hh:mm"
-                maxlength="16"
-                autocomplete="off"
-                required
-              >
+                  <input
+                    id="reportTo"
+                    type="text"
+                    appBrazilianDate
+                    dateStorage="brazilian"
+                    formControlName="to"
+                    placeholder="dd/mm/aaaa"
+                    maxlength="10"
+                    autocomplete="off"
+                    aria-describedby="report-period-help"
+                    required
+                  >
+                </div>
+
+                <div class="ct-period-time">
+                  <label
+                    class="ct-period-time-label"
+                    for="reportToTime"
+                  >
+                    Hora opcional
+                  </label>
+
+                  <input
+                    id="reportToTime"
+                    type="text"
+                    formControlName="toTime"
+                    placeholder="hh:mm"
+                    maxlength="5"
+                    autocomplete="off"
+                    aria-label="Horário final opcional do relatório"
+                    aria-describedby="report-period-help"
+                  >
+                </div>
+              </div>
+
+              @if (
+                reportForm.controls.to.touched &&
+                reportForm.controls.to.hasError('required')
+                ) {
+                <small class="error-text">
+                  Informe a data final.
+                </small>
+              }
+
+              @if (
+                reportForm.controls.toTime.touched &&
+                reportForm.controls.toTime.invalid
+                ) {
+                <small class="error-text">
+                  Informe um horário válido entre 00:00 e 23:59.
+                </small>
+              }
             </div>
           </div>
 
           @if (
             (reportForm.touched || reportForm.dirty) &&
-            reportForm.invalid
+            reportForm.hasError('invalidPeriod') &&
+            reportForm.controls.fromTime.valid &&
+            reportForm.controls.toTime.valid
             ) {
-            <p class="error-text">
-              Informe as datas no formato dd/mm/aaaa hh:mm,
-              com início anterior ao fim
-              e duração máxima de 366 dias.
+            <p class="error-text" role="alert">
+              Confira as datas informadas.
+              O início deve ser anterior ao fim do período.
+            </p>
+          }
+
+          @if (
+            (reportForm.touched || reportForm.dirty) &&
+            reportForm.hasError('periodTooLong')
+            ) {
+            <p class="error-text" role="alert">
+              O período máximo permitido é de 366 dias.
             </p>
           }
         </fieldset>
@@ -292,7 +432,11 @@
             class="secondary-button"
             [disabled]="busy()"
           >
-            {{ generating() ? 'Processando...' : 'Visualizar relatório' }}
+            {{
+              generating()
+                ? 'Processando...'
+                : 'Visualizar relatório'
+            }}
           </button>
 
           <button
@@ -307,46 +451,183 @@
       </form>
 
       @if (report(); as currentReport) {
-        <section class="report-preview" aria-label="Relatório gerado">
-          <h3>Relatório de {{ currentReport.student.fullName }}</h3>
+        <section
+          class="report-preview"
+          aria-label="Relatório gerado"
+        >
+          <header class="report-brand">
+            <div class="report-identity">
+              <img
+                src="/branding/ribbon.png"
+                width="34"
+                height="46"
+                alt=""
+              >
 
-          <p>
-            Gerado por {{ currentReport.generatedBy.fullName }},
-            em {{ currentReport.generatedAt | date:'dd/MM/yyyy HH:mm' }}.
-          </p>
+              <span>
+                Conecta<strong>TEA</strong>
+              </span>
+            </div>
 
-          <p>
-            Período:
-            {{ currentReport.from | date:'dd/MM/yyyy HH:mm' }}
-            até
-            {{ currentReport.to | date:'dd/MM/yyyy HH:mm' }}
-            — fim não incluído.
-          </p>
+            <div class="report-emission">
+              <strong>Uso restrito</strong>
 
-          <p>
-            {{ purposeLabel(currentReport.purpose) }} ·
-            {{ currentReport.totalObservations }} observações
-          </p>
+              <span>
+                {{ currentReport.generatedAt | date:'dd/MM/yyyy HH:mm' }}
+              </span>
+            </div>
+          </header>
+
+          <div class="report-heading">
+            <h3>Relatório de acompanhamento</h3>
+
+            <p>
+              {{ currentReport.student.school || 'Instituição' }}
+              · {{ purposeLabel(currentReport.purpose) }}
+            </p>
+          </div>
+
+          <dl class="report-information">
+            <div>
+              <dt>Estudante</dt>
+
+              <dd class="student-name">
+                {{ currentReport.student.fullName }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Idade na emissão</dt>
+
+              <dd>
+                {{ currentReport.student.age || 'Não informada' }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Nome preferido</dt>
+
+              <dd>
+                {{
+                  currentReport.student.preferredName ||
+                  'Não informado'
+                }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Matrícula</dt>
+
+              <dd>
+                {{ currentReport.student.enrollmentNumber }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Ano letivo / Série / Turma</dt>
+
+              <dd>
+                {{ currentReport.student.schoolYear }} ·
+                {{ currentReport.student.gradeLevel }} ·
+                {{
+                  currentReport.student.className ||
+                  'Não informada'
+                }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Solicitado por</dt>
+
+              <dd>
+                {{ currentReport.generatedBy.fullName }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Início incluído</dt>
+
+              <dd>
+                {{ currentReport.from | date:'dd/MM/yyyy HH:mm' }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Fim excluído</dt>
+
+              <dd>
+                {{ currentReport.to | date:'dd/MM/yyyy HH:mm' }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="report-section-heading">
+            <h4>
+              Observações
+            </h4>
+
+            <span>
+              {{ currentReport.totalObservations }}
+              {{
+                currentReport.totalObservations === 1
+                  ? 'observação'
+                  : 'observações'
+              }}
+            </span>
+          </div>
 
           @if (currentReport.observations.length === 0) {
-            <p>Nenhuma observação encontrada no período.</p>
+            <p class="help-text">
+              Nenhuma observação encontrada no período.
+            </p>
           } @else {
             @for (
               observation of currentReport.observations;
-              track observation.id
+              track observation.id;
+              let index = $index
               ) {
-              <article class="record">
-                <h4>{{ observation.title }}</h4>
+              <article class="record report-observation">
+                <h4>
+                  {{ index + 1 }}. {{ observation.title }}
+                </h4>
 
-                <p class="help-text">
+                <p class="report-metadata">
                   {{ observation.authorName }} ·
+                  Ocorrência:
                   {{ observation.occurredAt | date:'dd/MM/yyyy HH:mm' }}
+                  · Registro:
+                  {{ observation.createdAt | date:'dd/MM/yyyy HH:mm' }}
                 </p>
 
-                <p class="record-content">{{ observation.content }}</p>
+                <div class="report-body">
+                  @for (
+                    paragraph of observation.content.split('\n');
+                    track $index
+                    ) {
+                    @if (paragraph.trim()) {
+                      <p>{{ paragraph.trim() }}</p>
+                    }
+                  }
+                </div>
+
+                <span class="report-reference">
+                  ID da observação: {{ observation.id }}
+                </span>
               </article>
             }
           }
+
+          <footer class="report-footer">
+            <p>
+              Documento de acompanhamento elaborado a partir
+              dos registros autorizados. Uso restrito à
+              finalidade indicada.
+            </p>
+
+            <span>
+              ConectaTEA · {{ currentReport.reportId }}
+            </span>
+          </footer>
         </section>
       }
     </section>

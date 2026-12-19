@@ -146,8 +146,13 @@
 
               <input
                 id="grantedAt"
-                type="datetime-local"
+                type="text"
+                appBrazilianDate
+                [dateTime]="true"
                 formControlName="grantedAt"
+                placeholder="dd/mm/aaaa hh:mm"
+                maxlength="16"
+                autocomplete="off"
                 required
                 aria-describedby="granted-at-help"
               >
@@ -173,8 +178,12 @@
 
               <input
                 id="validUntil"
-                type="date"
+                type="text"
+                appBrazilianDate
                 formControlName="validUntil"
+                placeholder="dd/mm/aaaa"
+                maxlength="10"
+                autocomplete="off"
                 aria-describedby="valid-until-help"
               >
 

@@ -1,5 +1,5 @@
 .result-count {
-  color: #637773;
+  color: var(--ct-muted);
 }
 
 td {
@@ -10,6 +10,6 @@ td {
 
   small {
     margin-top: 0.35rem;
-    color: #637773;
+    color: var(--ct-muted);
   }
 }

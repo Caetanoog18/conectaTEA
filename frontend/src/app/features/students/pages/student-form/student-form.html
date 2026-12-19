@@ -92,8 +92,12 @@
 
         <input
           id="birthDate"
-          type="date"
+          type="text"
+          appBrazilianDate
           formControlName="birthDate"
+          placeholder="dd/mm/aaaa"
+          maxlength="10"
+          autocomplete="off"
         />
 
         @if (hasError('birthDate', 'required')) {

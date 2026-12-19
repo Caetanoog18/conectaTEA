@@ -1,12 +1,17 @@
 services:
 
   postgres:
+
     volumes:
+
       - postgres-protected-test:/var/lib/postgresql/data
 
   backend:
+
     environment:
-      APP_PRIVACY_MIGRATION_ENABLED: "true"
+
+      APP_PRIVACY_MIGRATION_ENABLED: "${RUN_DATA_MIGRATION:-false}"
 
 volumes:
+
   postgres-protected-test:

@@ -1,0 +1,30 @@
+services:
+  backend:
+    user: "${LOCAL_UID:?Defina LOCAL_UID}:${LOCAL_GID:?Defina LOCAL_GID}"
+
+    environment:
+      APP_PRIVACY_ENABLED: "true"
+
+      APP_PRIVACY_ENCRYPTIONKEYFILE: /run/secrets/data-encryption-v1
+
+      APP_PRIVACY_LOOKUPKEYFILE: /run/secrets/data-lookup-v1
+
+    secrets:
+      - source: data-encryption-v1
+        target: data-encryption-v1
+
+      - source: data-lookup-v1
+        target: data-lookup-v1
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+secrets:
+  data-encryption-v1:
+    file: "${HOME}/.config/conectatea/secrets/data-encryption-v1"
+
+  data-lookup-v1:
+    file: "${HOME}/.config/conectatea/secrets/data-lookup-v1"

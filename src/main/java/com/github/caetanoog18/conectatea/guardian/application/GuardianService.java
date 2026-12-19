@@ -85,7 +85,7 @@ public class GuardianService {
         PageRequest pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))
+                Sort.by(Sort.Order.asc("id"))
         );
 
         Page<GuardianResponse> guardians = guardianRepository

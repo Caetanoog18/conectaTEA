@@ -347,3 +347,51 @@
     overflow-y: auto;
   }
 }
+
+/* Posicionamento do calendário em relação ao campo */
+
+.flatpickr-calendar.open {
+  position: fixed;
+  z-index: 1500;
+  margin: 0;
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.flatpickr-calendar.ct-open-above,
+.flatpickr-calendar.ct-open-below {
+  transform: none;
+}
+
+.flatpickr-calendar .flatpickr-current-month input.cur-year {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.flatpickr-calendar .flatpickr-current-month input.cur-year:focus {
+  outline: none;
+  border-color: #2456d8;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgb(36 86 216 / 12%);
+}
+
+.flatpickr-calendar .flatpickr-current-month .numInputWrapper {
+  width: 76px;
+  flex-shrink: 0;
+}
+
+.flatpickr-calendar .ct-calendar-today {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .flatpickr-calendar.open {
+    max-width: calc(100vw - 24px);
+  }
+}
+

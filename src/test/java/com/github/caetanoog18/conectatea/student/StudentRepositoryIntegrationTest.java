@@ -25,12 +25,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql("/school.sql")
 class StudentRepositoryIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private StudentRepository studentRepository;
 
     @Test
     void shouldPersistAndFindStudentByEnrollmentNumberIgnoringCase() {
-        Student student = new Student(
+        Student student = fx.student(
                 "João da Silva",
                 "João",
                 LocalDate.of(2015, 3, 12),
@@ -47,6 +50,6 @@ class StudentRepositoryIntegrationTest {
         assertThat(savedStudent.getEnrollmentNumber()).isEqualTo("MAT-2026-001");
         assertThat(savedStudent.isActive()).isTrue();
 
-        assertThat(studentRepository.findByEnrollmentNumberIgnoreCase("mat-2026-001")).contains(savedStudent);
+        assertThat(studentRepository.findByInstitutionIdAndEnrollmentNumberIgnoreCase(fx.school(), "mat-2026-001")).contains(savedStudent);
     }
 }

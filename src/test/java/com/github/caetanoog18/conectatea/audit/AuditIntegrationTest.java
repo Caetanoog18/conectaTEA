@@ -69,6 +69,9 @@ import static org.mockito.Mockito.doThrow;
 @Transactional
 @Sql("/school.sql")
 class AuditIntegrationTest extends AuthenticatedSchoolTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired private ObservationService observationService;
     @Autowired private TimelineService timelineService;
     @Autowired private AuditedOperation auditedOperation;
@@ -361,7 +364,7 @@ class AuditIntegrationTest extends AuthenticatedSchoolTest {
         );
 
         Student student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante Teste",
                         null,
                         LocalDate.of(2015, 5, 10),
@@ -374,7 +377,7 @@ class AuditIntegrationTest extends AuthenticatedSchoolTest {
         );
 
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel Teste",
                         TestCpf.next(),
                         "guardian-" + tag + "@example.com",

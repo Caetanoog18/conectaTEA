@@ -327,3 +327,201 @@ textarea {
     widows: 3;
   }
 }
+
+/* Visibilidade das observações médicas */
+
+.observation-visibility {
+  display: grid;
+  gap: 16px;
+
+  min-width: 0;
+  margin: 20px 0;
+  padding: 20px;
+
+  border: 1px solid #dce4f0;
+  border-radius: 16px;
+
+  background: #f8faff;
+}
+
+.observation-visibility legend {
+  padding: 0 8px;
+
+  color: #1e293b;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.visibility-description {
+  margin: 0;
+
+  color: #526174;
+
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visibility-options {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(210px, 1fr));
+
+  gap: 12px;
+}
+
+.visibility-option {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-height: 52px;
+  padding: 12px 14px;
+
+  background: #ffffff;
+
+  border: 1px solid #dce4ee;
+  border-radius: 12px;
+
+  color: #334155;
+
+  font-size: 0.9375rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.visibility-option:hover {
+  border-color: #91aff4;
+  background: #f0f5ff;
+}
+
+.visibility-option.visibility-selected {
+  background: #eaf1ff;
+  border-color: #2456d8;
+  color: #1945b8;
+}
+
+.visibility-option:focus-within {
+  outline: 3px solid #a7c1ff;
+  outline-offset: 2px;
+}
+
+.visibility-option input[type='checkbox'] {
+  flex: 0 0 auto;
+
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+
+  margin: 0;
+
+  accent-color: #2456d8;
+
+  cursor: pointer;
+}
+
+.visibility-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.visibility-action {
+  min-height: 36px;
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  color: #2456d8;
+
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.visibility-action:hover {
+  text-decoration: underline;
+}
+
+.visibility-summary {
+  display: grid;
+  gap: 4px;
+
+  padding: 14px;
+
+  background: #e8f7f1;
+
+  border: 1px solid #b6e5d4;
+  border-radius: 12px;
+
+  color: #11634c;
+
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.visibility-summary.visibility-private {
+  background: #fff7e8;
+  border-color: #f2d394;
+  color: #854d0e;
+}
+
+.observation-audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 10px 0;
+}
+
+.audience-caption {
+  color: #526174;
+
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.audience-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  background: #e9f0ff;
+  color: #1945b8;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.audience-badge.private-badge {
+  background: #fff2dc;
+  color: #854d0e;
+}
+
+@media (max-width: 600px) {
+
+  .visibility-options {
+    grid-template-columns: 1fr;
+  }
+
+  .observation-visibility {
+    padding: 14px;
+  }
+}
+

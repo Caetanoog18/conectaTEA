@@ -1,5 +1,7 @@
 package com.github.caetanoog18.conectatea.student.infrastructure;
 
+import com.github.caetanoog18.conectatea.privacy.protection.StudentPortraitProtection;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -8,9 +10,8 @@ import java.util.UUID;
 
 @Repository
 public class StudentPortraitRepository {
-
     private static final String FIND_PORTRAIT = """
-            SELECT photo
+            SELECT photo_encrypted
             FROM student_portraits
             WHERE institution_id = ?
               AND student_id = ?
@@ -20,7 +21,7 @@ public class StudentPortraitRepository {
             INSERT INTO student_portraits (
                 institution_id,
                 student_id,
-                photo
+                photo_encrypted
             )
             SELECT
                 institution_id,
@@ -30,8 +31,8 @@ public class StudentPortraitRepository {
             WHERE institution_id = ?
               AND id = ?
             ON CONFLICT (institution_id, student_id)
-            DO UPDATE
-            SET photo = EXCLUDED.photo
+            DO UPDATE SET
+                photo_encrypted = EXCLUDED.photo_encrypted
             """;
 
     private static final String DELETE_PORTRAIT = """
@@ -41,21 +42,37 @@ public class StudentPortraitRepository {
             """;
 
     private final JdbcTemplate jdbcTemplate;
+    private final StudentPortraitProtection protection;
 
-    public StudentPortraitRepository(JdbcTemplate jdbcTemplate) {
+    public StudentPortraitRepository(
+            JdbcTemplate jdbcTemplate,
+            StudentPortraitProtection protection
+    ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.protection = protection;
     }
 
-    public Optional<byte[]> findByInstitutionIdAndStudentId(UUID institutionId, UUID studentId) {
+    public Optional<byte[]> findByInstitutionIdAndStudentId(
+            UUID institutionId,
+            UUID studentId
+    ) {
         return jdbcTemplate.query(
                 FIND_PORTRAIT,
                 resultSet -> {
+
                     if (!resultSet.next()) {
                         return Optional.<byte[]>empty();
                     }
 
+                    byte[] encrypted =
+                            resultSet.getBytes("photo_encrypted");
+
                     return Optional.of(
-                            resultSet.getBytes("photo")
+                            protection.decrypt(
+                                    institutionId,
+                                    studentId,
+                                    encrypted
+                            )
                     );
                 },
                 institutionId,
@@ -64,23 +81,25 @@ public class StudentPortraitRepository {
     }
 
     public boolean save(UUID institutionId, UUID studentId, byte[] photo) {
-        int affectedRows = jdbcTemplate.update(
-                SAVE_PORTRAIT,
-                photo,
+        byte[] encrypted = protection.encrypt(
                 institutionId,
-                studentId
+                studentId,
+                photo
         );
 
-        return affectedRows == 1;
+        return jdbcTemplate.update(
+                SAVE_PORTRAIT,
+                encrypted,
+                institutionId,
+                studentId
+        ) == 1;
     }
 
     public boolean deleteByInstitutionIdAndStudentId(UUID institutionId, UUID studentId) {
-        int affectedRows = jdbcTemplate.update(
+        return jdbcTemplate.update(
                 DELETE_PORTRAIT,
                 institutionId,
                 studentId
-        );
-
-        return affectedRows == 1;
+        ) == 1;
     }
 }

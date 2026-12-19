@@ -13,14 +13,18 @@ public interface GuardianRepository extends JpaRepository<Guardian, UUID> {
 
     Optional<Guardian> findByIdAndInstitutionId(UUID id, UUID institutionId);
 
-    boolean existsByInstitutionIdAndCpf(UUID institutionId, String cpf);
-    boolean existsByInstitutionIdAndCpfAndIdNot(UUID institutionId, String cpf, UUID id);
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Guardian x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])}")
+    boolean existsByInstitutionIdAndCpf(UUID school, String value);
+
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Guardian x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])} and x.id <> ?3")
+    boolean existsByInstitutionIdAndCpfAndIdNot(UUID school, String value, UUID id);
+
+    @org.springframework.data.jpa.repository.Query("select x from Guardian x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])}")
+    Optional<Guardian> findByInstitutionIdAndCpf(UUID school, String value);
+
     boolean existsByInstitutionIdAndUserId(UUID institutionId, UUID userId);
     boolean existsByInstitutionIdAndUserIdAndIdNot(UUID institutionId, UUID userId, UUID id);
 
-    Optional<Guardian> findByCpf(String cpf);
-    boolean existsByCpf(String cpf);
-    boolean existsByCpfAndIdNot(String cpf, UUID id);
     boolean existsByUserId(UUID userId);
     boolean existsByUserIdAndIdNot(UUID userId, UUID id);
 }

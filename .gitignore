@@ -54,3 +54,27 @@ frontend/dist
 frontend/node_modules
 
 .env.final
+# ConectaTEA - proteção de dados
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.jks
+*.dump
+*.dump.age
+*.tar.age
+
+backup-identity.txt
+
+data-encryption-v*
+data-lookup-v*
+
+/secrets/
+/backups/
+/key-backups/
+

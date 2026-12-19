@@ -1,4 +1,14 @@
 package com.github.caetanoog18.conectatea.observation.domain;
+import com.github.caetanoog18.conectatea.identity.domain.UserRole;
+import java.util.Set;
+import java.util.HashSet;
+
+import com.github.caetanoog18.conectatea.privacy.crypto.DataLookupService;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntity;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntityListener;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
+
 
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.identity.domain.User;
@@ -21,8 +31,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(ProtectedEntityListener.class)
 @Table(name = "observations")
-public class Observation {
+public class Observation implements ProtectedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -30,6 +41,13 @@ public class Observation {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false, updatable = false)
     private Student student;
+
+    @Column(
+            name = "institution_id",
+            nullable = false,
+            updatable = false
+    )
+    private UUID protectionScope;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_user_id", nullable = false, updatable = false)
@@ -39,10 +57,10 @@ public class Observation {
     @Column(nullable = false, length = 40, updatable = false)
     private ConsentPurpose purpose;
 
-    @Column(nullable = false, length = 120, updatable = false)
+    @jakarta.persistence.Transient
     private String title;
 
-    @Column(nullable = false, length = 5000, updatable = false)
+    @jakarta.persistence.Transient
     private String content;
 
     @Column(name = "occurred_at", nullable = false, updatable = false)
@@ -51,6 +69,31 @@ public class Observation {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+
+    @Column(
+            name = "medical_note",
+            nullable = false,
+            updatable = false
+    )
+    private boolean medicalNote;
+
+    @jakarta.persistence.ElementCollection(
+            fetch = FetchType.LAZY
+    )
+    @jakarta.persistence.CollectionTable(
+            name = "observation_audience",
+            joinColumns = @JoinColumn(
+                    name = "observation_id"
+            )
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "viewer_role",
+            nullable = false,
+            length = 40
+    )
+    private Set<UserRole> audience = new HashSet<>();
 
     protected Observation() {
     }
@@ -63,7 +106,69 @@ public class Observation {
             String content,
             Instant occurredAt
     ) {
-        this.student = Objects.requireNonNull(student, "Student is required");
+
+        this(
+                student,
+                author,
+                purpose,
+                title,
+                content,
+                occurredAt,
+                null
+        );
+    }
+
+    public Observation(
+            Student student,
+            User author,
+            ConsentPurpose purpose,
+            String title,
+            String content,
+            Instant occurredAt,
+            Set<UserRole> visibleTo
+    ) {
+
+        this.student = Objects.requireNonNull(
+                student,
+                "Student is required"
+        );
+
+        Objects.requireNonNull(
+                author,
+                "Author is required"
+        );
+
+        this.medicalNote =
+                author.getRole() == UserRole.PHYSICIAN;
+
+        if (visibleTo != null) {
+
+            if (!medicalNote) {
+                throw new IllegalArgumentException(
+                        "Only physicians can select an audience"
+                );
+            }
+
+            Set<UserRole> allowedRoles = Set.of(
+                    UserRole.TEACHER,
+                    UserRole.AEE_TEACHER,
+                    UserRole.PSYCHOLOGIST,
+                    UserRole.PEDAGOGICAL_COORDINATOR,
+                    UserRole.PHYSICIAN
+            );
+
+            if (visibleTo.stream().anyMatch(
+                    role -> role == null || !allowedRoles.contains(role)
+            )) {
+                throw new IllegalArgumentException(
+                        "Invalid observation audience"
+                );
+            }
+
+            this.audience.addAll(visibleTo);
+        }
+
+        this.protectionScope = student.getInstitutionId();
         this.author = Objects.requireNonNull(author, "Author is required");
 
         if (purpose != ConsentPurpose.EDUCATIONAL_SUPPORT && purpose != ConsentPurpose.MULTIPROFESSIONAL_MONITORING) {
@@ -126,4 +231,63 @@ public class Observation {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    @Column(name = "title_encrypted", columnDefinition = "bytea")
+    private byte[] titleEncrypted;
+
+    @Column(name = "content_encrypted", columnDefinition = "bytea")
+    private byte[] contentEncrypted;
+
+    @Override
+    public void protectFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(protectionScope);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.titleEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.OBSERVATION_TITLE,
+                title
+        );
+
+        this.contentEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.OBSERVATION_CONTENT,
+                content
+        );
+
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(protectionScope);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.title = protection.recoverText(scope, id, ProtectedField.OBSERVATION_TITLE, titleEncrypted);
+
+        this.content = protection.recoverText(scope, id, ProtectedField.OBSERVATION_CONTENT, contentEncrypted);
+
+    }
+
+    public boolean isMedicalNote() {
+        return medicalNote;
+    }
+
+    public Set<UserRole> getAudience() {
+        return Set.copyOf(audience);
+    }
+
 }

@@ -56,6 +56,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class TimelineIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired private MockMvc mockMvc;
     @Autowired private EntityManager entityManager;
     @Autowired private UserRepository userRepository;
@@ -84,7 +87,7 @@ class TimelineIntegrationTest {
         student = persistStudent("TIMELINE-001");
 
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel de Teste",
                         TestCpf.next(),
                         "timeline-guardian@example.com",
@@ -330,7 +333,7 @@ class TimelineIntegrationTest {
 
     private Student persistStudent(String enrollmentNumber) {
         return studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante de Teste",
                         null,
                         LocalDate.of(2015, 5, 10),

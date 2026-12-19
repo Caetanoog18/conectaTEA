@@ -28,14 +28,14 @@ public interface StudentGuardianRepository extends JpaRepository<StudentGuardian
 
     @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
-    findAllByInstitutionIdAndStudent_IdOrderByGuardian_FullNameAsc(
+    findAllByInstitutionIdAndStudent_IdOrderByGuardian_IdAsc(
             UUID institutionId,
             UUID studentId
     );
 
     @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
-    findAllByInstitutionIdAndGuardian_IdOrderByStudent_FullNameAsc(
+    findAllByInstitutionIdAndGuardian_IdOrderByStudent_IdAsc(
             UUID institutionId,
             UUID guardianId
     );
@@ -52,11 +52,11 @@ public interface StudentGuardianRepository extends JpaRepository<StudentGuardian
 
     @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
-    findAllByStudent_IdOrderByGuardian_FullNameAsc(UUID studentId);
+    findAllByStudent_IdOrderByGuardian_IdAsc(UUID studentId);
 
     @EntityGraph(attributePaths = {"student", "guardian"})
     List<StudentGuardian>
-    findAllByGuardian_IdOrderByStudent_FullNameAsc(UUID guardianId);
+    findAllByGuardian_IdOrderByStudent_IdAsc(UUID guardianId);
 
     boolean existsByStudent_IdAndPrimaryContactTrue(UUID studentId);
 
@@ -85,7 +85,7 @@ public interface StudentGuardianRepository extends JpaRepository<StudentGuardian
                     and :requiredPurpose member of c.purposes
                     and :sharingPurpose member of c.purposes
               )
-            order by sg.primaryContact desc, g.fullName asc, sg.id asc
+            order by sg.primaryContact desc, sg.id asc
             """)
     List<StudentGuardian> findAuthorizedLegalGuardianContacts(
             @Param("studentId") UUID studentId,

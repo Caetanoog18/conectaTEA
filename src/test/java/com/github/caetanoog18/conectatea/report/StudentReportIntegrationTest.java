@@ -71,6 +71,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class StudentReportIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
 
     private static final Instant FROM =
             Instant.parse("2026-01-01T00:00:00Z");
@@ -126,7 +129,7 @@ class StudentReportIntegrationTest {
         student = createStudent();
 
         var guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel Teste",
                         TestCpf.next(),
                         "guardian-" + UUID.randomUUID() + "@example.com",
@@ -650,7 +653,7 @@ class StudentReportIntegrationTest {
 
     private Student createStudent() {
         Student saved = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante Teste",
                         null,
                         LocalDate.of(2015, 5, 10),

@@ -1,3 +1,10 @@
+
+import {AccessService} from '../../../../core/auth/access.service';
+
+import type {
+  ObservationAudience
+} from '../../data-access/student-records.models';
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -53,6 +60,101 @@ import {BrazilianDateDirective} from '../../../../shared/directives/brazilian-da
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StudentRecords implements OnInit {
+
+  private readonly access = inject(AccessService);
+
+  readonly selectedAudience =
+    signal<ObservationAudience[]>([]);
+
+  readonly audienceOptions: ReadonlyArray<{
+    role: ObservationAudience;
+    label: string;
+  }> = [
+    {
+      role: 'TEACHER',
+      label: 'Professores'
+    },
+    {
+      role: 'AEE_TEACHER',
+      label: 'Professores do AEE'
+    },
+    {
+      role: 'PSYCHOLOGIST',
+      label: 'Psicólogos'
+    },
+    {
+      role: 'PEDAGOGICAL_COORDINATOR',
+      label: 'Coordenação pedagógica'
+    },
+    {
+      role: 'PHYSICIAN',
+      label: 'Outros médicos'
+    }
+  ];
+
+  get isPhysician(): boolean {
+    return this.access.primaryRole === 'PHYSICIAN';
+  }
+
+  toggleAudience(
+    role: ObservationAudience,
+    checked: boolean
+  ): void {
+
+    if (!this.isPhysician || this.saving()) {
+      return;
+    }
+
+    this.selectedAudience.update(current => {
+
+      if (checked) {
+        return [...new Set([...current, role])];
+      }
+
+      return current.filter(item => item !== role);
+    });
+  }
+
+  selectAllAudience(): void {
+
+    if (!this.isPhysician || this.saving()) {
+      return;
+    }
+
+    this.selectedAudience.set(
+      this.audienceOptions.map(option => option.role)
+    );
+  }
+
+  clearAudience(): void {
+
+    if (!this.isPhysician || this.saving()) {
+      return;
+    }
+
+    this.selectedAudience.set([]);
+  }
+
+  audienceLabel(role: ObservationAudience): string {
+
+    return this.audienceOptions.find(
+      item => item.role === role
+    )?.label ?? role;
+  }
+
+  reportPurposeLabel(report: {
+    purpose: ObservationPurpose;
+    observations: Observation[];
+  }): string {
+
+    return report.observations.some(
+      item => item.purpose !== report.purpose
+    )
+      ? 'Acompanhamento integrado'
+      : this.purposeLabel(report.purpose);
+  }
+
+
   private readonly service = inject(StudentRecordsService);
   private readonly followUpService = inject(FollowUpService);
   private readonly downloadService = inject(ReportDownloadService);
@@ -153,6 +255,7 @@ export class StudentRecords implements OnInit {
         this.successMessage.set(null);
 
         this.observationForm.reset();
+        this.selectedAudience.set([]);
         this.reportForm.reset();
 
         const id = params.get('studentId');
@@ -213,7 +316,13 @@ export class StudentRecords implements OnInit {
       this.service.create(id, {
         title: values.title.trim(),
         content: values.content.trim(),
-        occurredAt: occurredAt.toISOString()
+        occurredAt: occurredAt.toISOString(),
+
+        ...(this.isPhysician
+          ? {
+              visibleTo: [...this.selectedAudience()]
+            }
+          : {})
       })
         .pipe(
           finalize(() => this.saving.set(false))
@@ -221,6 +330,7 @@ export class StudentRecords implements OnInit {
         .subscribe({
           next: () => {
             this.observationForm.reset();
+        this.selectedAudience.set([]);
 
             this.successMessage.set(
               'Observação registrada com sucesso.'

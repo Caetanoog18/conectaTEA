@@ -43,8 +43,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             @Param("institutionId") UUID institutionId
     );
 
+    @org.springframework.data.jpa.repository.Query("select u from User u where u.emailLookup = ?#{@dataLookupService.emailIndex([0])}")
     Optional<User> findByEmailIgnoreCase(String email);
+    @org.springframework.data.jpa.repository.Query("select count(u) > 0 from User u where u.emailLookup = ?#{@dataLookupService.emailIndex([0])}")
     boolean existsByEmailIgnoreCase(String email);
+    @org.springframework.data.jpa.repository.Query("select count(u) > 0 from User u where u.cpfLookup = ?#{@dataLookupService.cpfIndex(T(com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService).GLOBAL_SCOPE,[0])}")
     boolean existsByCpf(String cpf);
     Page<User> findByActiveTrueAndRoleIn(Collection<UserRole> roles, Pageable pageable);
 }

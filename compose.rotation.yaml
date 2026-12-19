@@ -1,0 +1,19 @@
+services:
+
+  backend:
+
+    environment:
+
+      APP_PRIVACY_ACTIVEKEYVERSION: "${ACTIVE_KEY_VERSION:-1}"
+
+      APP_PRIVACY_ENCRYPTIONKEYV2FILE: /run/secrets/data-encryption-v2
+
+    secrets:
+
+      - data-encryption-v2
+
+secrets:
+
+  data-encryption-v2:
+
+    file: ${HOME}/.config/conectatea/secrets/data-encryption-v2

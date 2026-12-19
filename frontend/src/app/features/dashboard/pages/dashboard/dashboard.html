@@ -43,4 +43,11 @@
       }
     </div>
   </section>
+
+  @if (access.primaryRole === 'ADMINISTRATOR') {
+
+    <app-statistics-export />
+
+  }
+
 </section>

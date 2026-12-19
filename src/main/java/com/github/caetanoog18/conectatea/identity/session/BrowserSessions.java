@@ -1,4 +1,7 @@
 package com.github.caetanoog18.conectatea.identity.session;
+import com.github.caetanoog18.conectatea.privacy.crypto.DataLookupService;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,7 +23,17 @@ public class BrowserSessions {
 
     private final JdbcTemplate database;
 
-    public BrowserSessions(JdbcTemplate database) {
+    private final DataLookupService lookup;
+
+    private final FieldProtectionService protection;
+
+    public BrowserSessions(
+            JdbcTemplate database,
+            DataLookupService lookup,
+            FieldProtectionService protection
+    ) {
+        this.lookup = lookup;
+        this.protection = protection;
         this.database = database;
     }
 
@@ -84,14 +97,14 @@ public class BrowserSessions {
                     now() + interval '10 minutes',
                     now() + interval '8 hours'
                 FROM users
-                WHERE lower(email) = lower(?)
+                WHERE email_lookup = ?
                   AND active
                   AND token_version = ?
                 """,
                 id,
                 UUID.randomUUID(),
                 hash(access),
-                login.getSubject(),
+                lookup.emailIndex(login.getSubject()),
                 version.longValue()
         );
 
@@ -105,11 +118,12 @@ public class BrowserSessions {
 
         return database.query("""
                 SELECT
-                    u.email,
+                    u.email_encrypted,
                     u.role,
                     s.school_id,
                     i.name,
-                    s.context_id
+                    s.context_id,
+                    u.id
                 FROM browser_sessions s
                 JOIN users u
                     ON s.user_id = u.id
@@ -134,7 +148,12 @@ public class BrowserSessions {
                   )
                 """,
                 (row, index) -> new Profile(
-                        row.getString(1),
+                        protection.recoverText(
+                                FieldProtectionService.GLOBAL_SCOPE,
+                                row.getObject(6, UUID.class),
+                                ProtectedField.USER_EMAIL,
+                                row.getBytes(1)
+                        ),
                         row.getString(2),
                         row.getObject(3, UUID.class),
                         row.getString(4),

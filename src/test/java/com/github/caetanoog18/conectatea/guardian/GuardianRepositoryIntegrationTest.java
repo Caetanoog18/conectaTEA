@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql("/school.sql")
 class GuardianRepositoryIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private GuardianRepository guardianRepository;
     @Autowired
@@ -41,7 +44,7 @@ class GuardianRepositoryIntegrationTest {
     @Test
     void shouldPersistGuardianAndLinkToStudent() {
         Student student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João da Silva",
                         "João",
                         LocalDate.of(2015, 3, 12),
@@ -53,7 +56,7 @@ class GuardianRepositoryIntegrationTest {
                 )
         );
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Maria da Silva",
                         "529.982.247-25",
                         "MARIA@EXAMPLE.COM",

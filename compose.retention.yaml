@@ -1,0 +1,11 @@
+services:
+
+  backend:
+
+    environment:
+
+      APP_PRIVACY_RETENTION_ENABLED: "true"
+
+      APP_PRIVACY_RETENTION_SESSIONDAYS: "30"
+
+      APP_PRIVACY_RETENTION_CRON: "0 0 3 * * *"

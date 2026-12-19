@@ -38,6 +38,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class BrowserSessionIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
 
     private static final String CONTEXT = "X-Session-Context";
 
@@ -59,27 +62,7 @@ class BrowserSessionIntegrationTest {
 
     @BeforeEach
     void createAccount() {
-        database.update("""
-                INSERT INTO users (
-                    id,
-                    full_name,
-                    email,
-                    password_hash,
-                    role,
-                    cpf
-                )
-                VALUES (
-                    gen_random_uuid(),
-                    'Session user',
-                    'session@example.org',
-                    ?,
-                    'TEACHER',
-                    ?
-                )
-                """,
-                encoder.encode("Session!Test43"),
-                TestCpf.next()
-        );
+        fx.user("Session user", "session@example.org", encoder.encode("Session!Test43"), "TEACHER");
     }
 
     private MockHttpServletResponse login() throws Exception {
@@ -123,9 +106,9 @@ class BrowserSessionIntegrationTest {
         String hash = database.queryForObject("""
                 SELECT password_hash
                 FROM users
-                WHERE email = 'session@example.org'
+                WHERE email_lookup = ?
                 """,
-                String.class
+                String.class, fx.email("session@example.org")
         );
 
         assertThat(hash)
@@ -278,9 +261,9 @@ class BrowserSessionIntegrationTest {
                 )
                 SELECT ?, id, role
                 FROM users
-                WHERE email = 'session@example.org'
+                WHERE email_lookup = ?
                 """,
-                school
+                school, fx.email("session@example.org")
         );
 
         var first = login();

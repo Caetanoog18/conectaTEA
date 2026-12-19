@@ -20,10 +20,10 @@ public interface StudentProfessionalLinkRepository extends JpaRepository<Student
             LocalDate referenceDate);
 
     List<StudentProfessionalLink>
-    findAllByStudent_IdOrderByProfessional_FullNameAsc(UUID studentId);
+    findAllByStudent_IdOrderByProfessional_IdAsc(UUID studentId);
 
     List<StudentProfessionalLink>
-    findAllByProfessional_IdAndActiveTrueOrderByStudent_FullNameAsc(UUID professionalId);
+    findAllByProfessional_IdAndActiveTrueOrderByStudent_IdAsc(UUID professionalId);
 
     Optional<StudentProfessionalLink> findByIdAndStudent_InstitutionId(UUID id, UUID institutionId);
 

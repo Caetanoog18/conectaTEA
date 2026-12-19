@@ -9,6 +9,9 @@ import java.util.UUID;
 
 @Sql("/school.sql")
 public abstract class RegistrationIntegrationSupport {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private JdbcTemplate database;
 
@@ -31,23 +34,14 @@ public abstract class RegistrationIntegrationSupport {
     }
 
     private void insertAccount(String role) {
-        database.update("""
-                INSERT INTO users (id, full_name, email, password_hash, role, cpf)
-                VALUES (?, ?, ?, 'test-hash', ?, ?)
-                """, UUID.randomUUID(), role, role + "@example.org", role, TestCpf.next());
+        fx.user(role, role + "@example.org", "test-hash", role);
     }
 
     protected UUID insertStudentInSecondSchool() {
         UUID institutionId = insertSchool("Secondary");
         UUID studentId = UUID.randomUUID();
 
-        database.update("""
-                INSERT INTO students (
-                    id, institution_id, full_name, birth_date,
-                    enrollment_number, school_year, grade_level, cpf
-                )
-                VALUES (?, ?, 'Other student', DATE '2015-01-01', 'OTHER', 2026, '5', ?)
-                """, studentId, institutionId, TestCpf.next());
+        studentId = fx.insertStudent(institutionId, "OTHER");
 
         return studentId;
     }

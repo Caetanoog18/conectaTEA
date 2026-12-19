@@ -78,6 +78,14 @@ public class ObservationController {
                 MULTIPROFESSIONAL_MONITORING.
 
                 A finalidade não é recebida no corpo da requisição.
+
+                Médicos podem selecionar as equipes autorizadas
+                individualmente por meio de visibleTo.
+
+                A ausência de equipes selecionadas mantém a
+                observação médica privada.
+
+                Outros profissionais não podem definir visibleTo.
                 A operação é registrada na auditoria.
                 """
     )
@@ -132,8 +140,9 @@ public class ObservationController {
             operationId = "listAuthorizedObservations",
             summary = "Listar observações autorizadas",
             description = """
-                Retorna apenas observações do estudante e da finalidade
-                autorizada para o perfil atual do profissional.
+                Retorna as observações autorizadas para o profissional,
+                considerando vínculo, consentimento, finalidade
+                e compartilhamento individual das observações médicas.
 
                 Os registros são ordenados por occurredAt decrescente.
                 Em caso de empate, o identificador é usado como critério
@@ -192,8 +201,8 @@ public class ObservationController {
                 Retorna a observação somente quando ela pertence ao
                 estudante e à finalidade autorizada para o profissional.
 
-                Uma observação de outro estudante ou de outra finalidade
-                é apresentada como não encontrada.
+                Uma observação de outro estudante ou sem autorização
+                de visualização é apresentada como não encontrada.
 
                 A consulta é registrada na auditoria.
                 """

@@ -1,8 +1,16 @@
+export type ObservationAudience =
+  | 'TEACHER'
+  | 'AEE_TEACHER'
+  | 'PSYCHOLOGIST'
+  | 'PEDAGOGICAL_COORDINATOR'
+  | 'PHYSICIAN';
+
 export type ObservationPurpose =
   | 'EDUCATIONAL_SUPPORT'
   | 'MULTIPROFESSIONAL_MONITORING';
 
 export interface Observation {
+  visibleTo?: ObservationAudience[] | null;
   id: string;
   studentId: string;
   authorId: string;
@@ -15,6 +23,7 @@ export interface Observation {
 }
 
 export interface CreateObservationRequest {
+  visibleTo?: ObservationAudience[];
   title: string;
   content: string;
   occurredAt: string;

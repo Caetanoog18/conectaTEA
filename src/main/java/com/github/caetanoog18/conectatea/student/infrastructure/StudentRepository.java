@@ -20,43 +20,23 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     Optional<Student> findByIdAndInstitutionId(UUID id, UUID institutionId);
     List<Student> findStudentsByInstitutionId(UUID institutionId, Pageable pageable);
 
-    @Query(value = """
-            SELECT EXISTS (
-                SELECT 1
-                FROM students
-                WHERE institution_id = :institutionId
-                  AND LOWER(enrollment_number) = LOWER(:enrollmentNumber)
-            )
-            """, nativeQuery = true)
-    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(
-            @Param("institutionId") UUID institutionId,
-            @Param("enrollmentNumber") String enrollmentNumber
-    );
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Student x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])}")
+    boolean existsByInstitutionIdAndCpf(UUID school, String value);
 
-    @Query(value = """
-            SELECT EXISTS (
-                SELECT 1
-                FROM students
-                WHERE institution_id = :institutionId
-                  AND LOWER(enrollment_number) = LOWER(:enrollmentNumber)
-                  AND id <> :studentId
-            )
-            """, nativeQuery = true)
-    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(
-            @Param("institutionId") UUID institutionId,
-            @Param("enrollmentNumber") String enrollmentNumber,
-            @Param("studentId") UUID studentId
-    );
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Student x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])} and x.id <> ?3")
+    boolean existsByInstitutionIdAndCpfAndIdNot(UUID school, String value, UUID id);
 
-    boolean existsByInstitutionIdAndCpf(UUID institutionId, String cpf);
-    boolean existsByInstitutionIdAndCpfAndIdNot(UUID institutionId, String cpf, UUID id);
+    @org.springframework.data.jpa.repository.Query("select x from Student x where x.institutionId = ?1 and x.cpfLookup = ?#{@dataLookupService.cpfIndex([0],[1])}")
+    Optional<Student> findByInstitutionIdAndCpf(UUID school, String value);
 
-    Optional<Student> findByEnrollmentNumberIgnoreCase(String enrollmentNumber);
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Student x where x.institutionId = ?1 and x.enrollmentNumberLookup = ?#{@dataLookupService.enrollmentIndex([0],[1])}")
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCase(UUID school, String value);
 
-    boolean existsByEnrollmentNumberIgnoreCase(String enrollmentNumber);
-    boolean existsByEnrollmentNumberIgnoreCaseAndIdNot(String enrollmentNumber, UUID id);
-    boolean existsByCpf(String cpf);
-    boolean existsByCpfAndIdNot(String cpf, UUID id);
+    @org.springframework.data.jpa.repository.Query("select count(x) > 0 from Student x where x.institutionId = ?1 and x.enrollmentNumberLookup = ?#{@dataLookupService.enrollmentIndex([0],[1])} and x.id <> ?3")
+    boolean existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(UUID school, String value, UUID id);
+
+    @org.springframework.data.jpa.repository.Query("select x from Student x where x.institutionId = ?1 and x.enrollmentNumberLookup = ?#{@dataLookupService.enrollmentIndex([0],[1])}")
+    Optional<Student> findByInstitutionIdAndEnrollmentNumberIgnoreCase(UUID school, String value);
 
     @Query("""
             select s

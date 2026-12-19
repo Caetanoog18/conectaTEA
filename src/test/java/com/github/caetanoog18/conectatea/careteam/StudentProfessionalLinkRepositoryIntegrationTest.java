@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql("/school.sql")
 class StudentProfessionalLinkRepositoryIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private StudentProfessionalLinkRepository linkRepository;
 
@@ -130,7 +133,7 @@ class StudentProfessionalLinkRepositoryIntegrationTest {
 
     private Student persistStudent() {
         return studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "João Pedro da Silva",
                         "João",
                         LocalDate.of(2015, 5, 10),

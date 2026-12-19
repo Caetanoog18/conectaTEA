@@ -64,6 +64,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @Sql("/school.sql")
 class MedicalDocumentIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private JdbcTemplate database;
 
@@ -120,7 +123,7 @@ class MedicalDocumentIntegrationTest {
         physician = user("Médica de teste", UserRole.PHYSICIAN);
         student = newStudent("MED-1");
 
-        Guardian guardian = guardians.saveAndFlush(new Guardian(
+        Guardian guardian = guardians.saveAndFlush(fx.guardian(
                 "Responsável de teste",
                 TestCpf.next(),
                 null,
@@ -360,7 +363,7 @@ class MedicalDocumentIntegrationTest {
         UUID id = uploadValid();
         var other = newStudent("MED-OTHER-AUTHORIZED");
 
-        var guardian = guardians.saveAndFlush(new Guardian(
+        var guardian = guardians.saveAndFlush(fx.guardian(
                 "Outra responsável",
                 TestCpf.next(),
                 null,
@@ -545,7 +548,7 @@ class MedicalDocumentIntegrationTest {
     }
 
     private Student newStudent(String enrollment) {
-        return students.saveAndFlush(new Student(
+        return students.saveAndFlush(fx.student(
                 "Ana Souza",
                 null,
                 LocalDate.of(2015, 5, 10),

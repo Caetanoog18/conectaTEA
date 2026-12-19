@@ -38,7 +38,7 @@ public interface InstitutionMembershipRepository
             SELECT membership
             FROM InstitutionMembership membership
             JOIN membership.user account
-            WHERE LOWER(account.email) = LOWER(:email)
+            WHERE account.emailLookup = :#{@dataLookupService.emailIndex(#email)}
               AND account.active = true
               AND membership.active = true
             ORDER BY membership.id.institutionId
@@ -50,7 +50,7 @@ public interface InstitutionMembershipRepository
             SELECT membership
             FROM InstitutionMembership membership
             JOIN membership.user account
-            WHERE LOWER(account.email) = LOWER(:email)
+            WHERE account.emailLookup = :#{@dataLookupService.emailIndex(#email)}
               AND membership.id.institutionId = :institutionId
               AND account.active = true
               AND membership.active = true

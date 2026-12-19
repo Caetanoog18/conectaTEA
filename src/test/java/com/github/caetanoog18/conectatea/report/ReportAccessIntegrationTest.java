@@ -48,6 +48,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional
 @Sql("/school.sql")
 class ReportAccessIntegrationTest extends AuthenticatedSchoolTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired private ReportAccessService reportAccessService;
     @Autowired private UserRepository userRepository;
     @Autowired private StudentRepository studentRepository;
@@ -68,7 +71,7 @@ class ReportAccessIntegrationTest extends AuthenticatedSchoolTest {
         authenticate(teacher);
 
         student = studentRepository.saveAndFlush(
-                new Student(
+                fx.student(
                         "Estudante Teste Relatorio",
                         null,
                         LocalDate.of(2015, 5, 10),
@@ -238,7 +241,7 @@ class ReportAccessIntegrationTest extends AuthenticatedSchoolTest {
 
     private StudentGuardian createGuardianLink() {
         Guardian guardian = guardianRepository.saveAndFlush(
-                new Guardian(
+                fx.guardian(
                         "Responsavel Teste",
                         TestCpf.next(),
                         "report-guardian-" + UUID.randomUUID() + "@example.com",

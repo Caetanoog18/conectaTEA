@@ -1,5 +1,12 @@
 package com.github.caetanoog18.conectatea.identity.domain;
 
+import com.github.caetanoog18.conectatea.privacy.crypto.DataLookupService;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntity;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntityListener;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
+
+
 import com.github.caetanoog18.conectatea.shared.domain.Cpf;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,16 +24,17 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(ProtectedEntityListener.class)
 @Table(name = "users")
-public class User {
+public class User implements ProtectedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "full_name", nullable = false, length = 120)
+    @jakarta.persistence.Transient
     private String fullName;
 
-    @Column(nullable = false, length = 254)
+    @jakarta.persistence.Transient
     private String email;
 
     @Column(name = "token_version", nullable = false)
@@ -50,7 +58,7 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @Column(nullable = false, length = 11)
+    @jakarta.persistence.Transient
     private String cpf;
 
     protected User() {
@@ -62,6 +70,10 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.cpf = Cpf.normalize(cpf);
+
+        // Sinaliza ao Hibernate uma alteração
+        // nos atributos protegidos.
+        this.cpfEncrypted = new byte[0];
         this.active = true;
         this.tokenVersion = 0L;
     }
@@ -129,5 +141,93 @@ public class User {
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @Column(name = "cpf_encrypted", columnDefinition = "bytea")
+    private byte[] cpfEncrypted;
+
+    @Column(name = "full_name_encrypted", columnDefinition = "bytea")
+    private byte[] fullNameEncrypted;
+
+    @Column(name = "email_encrypted", columnDefinition = "bytea")
+    private byte[] emailEncrypted;
+
+    @Column(name = "cpf_lookup", columnDefinition = "bytea")
+    private byte[] cpfLookup;
+
+    @Column(name = "email_lookup", columnDefinition = "bytea")
+    private byte[] emailLookup;
+
+    @Override
+    public void protectFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(FieldProtectionService.GLOBAL_SCOPE);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpfEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_CPF,
+                cpf
+        );
+
+        this.fullNameEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_FULL_NAME,
+                fullName
+        );
+
+        this.emailEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_EMAIL,
+                email
+        );
+
+        this.cpfLookup =
+                lookup.cpfIndex(scope, cpf);
+
+        this.emailLookup =
+                lookup.emailIndex(email);
+
+    }
+
+    @Override
+    public void recoverFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(FieldProtectionService.GLOBAL_SCOPE);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpf = protection.recoverText(scope, id, ProtectedField.USER_CPF, cpfEncrypted);
+
+        this.fullName = protection.recoverText(scope, id, ProtectedField.USER_FULL_NAME, fullNameEncrypted);
+
+        this.email = protection.recoverText(scope, id, ProtectedField.USER_EMAIL, emailEncrypted);
+
+        if (cpfLookup == null || !java.security.MessageDigest.isEqual(
+                cpfLookup,
+                lookup.cpfIndex(scope, cpf)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
+
+        if (emailLookup == null || !java.security.MessageDigest.isEqual(
+                emailLookup,
+                lookup.emailIndex(email)
+        )) {
+            throw new IllegalStateException("Invalid protected index");
+        }
+
     }
 }

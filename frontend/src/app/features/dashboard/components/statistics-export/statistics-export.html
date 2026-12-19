@@ -1,0 +1,65 @@
+<section class="statistics-card">
+
+  <div class="statistics-content">
+
+    <span class="statistics-label">
+      ESTATÍSTICAS
+    </span>
+
+    <h2>
+      Distribuição por faixa etária
+    </h2>
+
+    <p>
+      Exporte os dados agregados dos estudantes ativos
+      da instituição, sem identificação individual.
+    </p>
+
+    <p class="statistics-privacy">
+      Faixas etárias com menos de 10 estudantes
+      são omitidas para preservar a privacidade.
+    </p>
+
+  </div>
+
+  <div class="statistics-actions">
+
+    <button
+      type="button"
+      class="statistics-button"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+      (click)="exportStatistics()"
+    >
+      @if (loading()) {
+        Gerando arquivo...
+      } @else {
+        Exportar CSV
+      }
+    </button>
+
+    @if (error()) {
+
+      <p
+        class="statistics-error"
+        role="alert"
+      >
+        {{ error() }}
+      </p>
+
+    }
+
+    @if (success()) {
+
+      <p
+        class="statistics-success"
+        role="status"
+      >
+        {{ success() }}
+      </p>
+
+    }
+
+  </div>
+
+</section>

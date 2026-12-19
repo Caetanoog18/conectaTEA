@@ -44,6 +44,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class InstitutionManagementIntegrationTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.caetanoog18.conectatea.support.CryptoFixtures fx;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -64,10 +67,7 @@ class InstitutionManagementIntegrationTest {
     }
 
     private void insertAccount(String name, String role) {
-        database.update("""
-                INSERT INTO users (id, full_name, email, password_hash, role, cpf)
-                VALUES (gen_random_uuid(), ?, ?, 'test-hash', ?, ?)
-                """, name, name + "@example.org", role, TestCpf.next());
+        fx.user(name, name + "@example.org", "test-hash", role);
     }
 
     private RequestPostProcessor actor(String name, String role) {
@@ -120,8 +120,8 @@ class InstitutionManagementIntegrationTest {
         UUID school = persistInstitution().getId();
         database.update("""
                 INSERT INTO institution_memberships (institution_id, user_id, role)
-                SELECT ?, id, role FROM users WHERE email = 'local@example.org'
-                """, school);
+                SELECT ?, id, role FROM users WHERE email_lookup = ?
+                """, school, fx.email("local@example.org"));
         mockMvc.perform(post("/api/institution")
                         .with(actor("local", "ADMINISTRATOR"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -306,8 +306,8 @@ class InstitutionManagementIntegrationTest {
         Institution saved = institutionRepository.saveAndFlush(institution);
         database.update("""
                 INSERT INTO institution_memberships (institution_id, user_id, role)
-                SELECT ?, id, role FROM users WHERE email IN ('owner@example.org', 'teacher@example.org')
-                """, saved.getId());
+                SELECT ?, id, role FROM users WHERE email_lookup IN (?, ?)
+                """, saved.getId(), fx.email("owner@example.org"), fx.email("teacher@example.org"));
         return saved;
     }
 

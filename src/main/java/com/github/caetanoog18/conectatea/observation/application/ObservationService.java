@@ -1,4 +1,6 @@
 package com.github.caetanoog18.conectatea.observation.application;
+import com.github.caetanoog18.conectatea.timeline.infrastructure.ObservationTimelineSpecification;
+import org.springframework.data.domain.Sort;
 
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
@@ -48,13 +50,17 @@ public class ObservationService {
                                 access.purpose(),
                                 request.title(),
                                 request.content(),
-                                request.occurredAt()
+                                request.occurredAt(),
+                                request.visibleTo()
                         );
                     } catch (IllegalArgumentException exception) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid observation");
                     }
 
-                    return ObservationResponse.from(observationRepository.saveAndFlush(observation));
+                    return ObservationResponse.forViewer(
+                            observationRepository.saveAndFlush(observation),
+                            access.professional().getId()
+                    );
                 },
                 ObservationResponse::id
         );
@@ -75,13 +81,34 @@ public class ObservationService {
                         );
                     }
 
-                    var result = observationRepository
-                            .findAllByStudent_IdAndPurposeOrderByOccurredAtDescIdDesc(
+
+                    var visible =
+                            ObservationTimelineSpecification.authorizedPeriod(
                                     studentId,
+                                    access.student().getInstitutionId(),
+                                    access.professional(),
+                                    access.cross(),
                                     access.purpose(),
-                                    PageRequest.of(page, size)
+                                    null,
+                                    null
+                            );
+
+                    var result = observationRepository
+                            .findAll(
+                                    visible,
+                                    PageRequest.of(
+                                            page,
+                                            size,
+                                            Sort.by(
+                                                    Sort.Order.desc("occurredAt"),
+                                                    Sort.Order.desc("id")
+                                            )
+                                    )
                             )
-                            .map(ObservationResponse::from);
+                            .map(item -> ObservationResponse.forViewer(
+                                    item,
+                                    access.professional().getId()
+                            ));
 
                     return PagedResponse.from(result);
                 },
@@ -96,17 +123,36 @@ public class ObservationService {
                 observationId,
                 authenticatedEmail,
                 () -> {var access = accessService.requireReadAccess(studentId, authenticatedEmail);
-                    Observation observation = observationRepository
-                            .findByIdAndStudent_IdAndPurpose(
-                                    observationId,
+
+                    var visible =
+                            ObservationTimelineSpecification.authorizedPeriod(
                                     studentId,
-                                    access.purpose()
+                                    access.student().getInstitutionId(),
+                                    access.professional(),
+                                    access.cross(),
+                                    access.purpose(),
+                                    null,
+                                    null
+                            );
+
+                    Observation observation = observationRepository
+                            .findOne(
+                                    visible.and(
+                                            (root, query, builder) ->
+                                                    builder.equal(
+                                                            root.get("id"),
+                                                            observationId
+                                                    )
+                                    )
                             )
                             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                                     "Observation not found"
                             ));
 
-                    return ObservationResponse.from(observation);
+                    return ObservationResponse.forViewer(
+                            observation,
+                            access.professional().getId()
+                    );
                 },
                 ObservationResponse::id
         );

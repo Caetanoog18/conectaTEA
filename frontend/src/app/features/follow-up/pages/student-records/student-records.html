@@ -168,6 +168,121 @@
           </div>
         </fieldset>
 
+
+        @if (isPhysician) {
+
+          <fieldset
+            class="observation-visibility"
+            [disabled]="busy()"
+          >
+
+            <legend>
+              Visibilidade da observação
+            </legend>
+
+            <p class="visibility-description">
+              Selecione as equipes que poderão consultar
+              esta observação.
+            </p>
+
+            <div class="visibility-options">
+
+              @for (
+                option of audienceOptions;
+                track option.role
+              ) {
+
+                <label
+                  class="visibility-option"
+                  [class.visibility-selected]="
+                    selectedAudience().includes(option.role)
+                  "
+                >
+
+                  <input
+                    #audienceCheckbox
+                    type="checkbox"
+                    [checked]="
+                      selectedAudience().includes(option.role)
+                    "
+                    (change)="toggleAudience(
+                      option.role,
+                      audienceCheckbox.checked
+                    )"
+                  />
+
+                  <span>
+                    {{ option.label }}
+                  </span>
+
+                </label>
+
+              }
+
+            </div>
+
+            <div class="visibility-actions">
+
+              <button
+                type="button"
+                class="visibility-action"
+                (click)="selectAllAudience()"
+              >
+                Selecionar todas
+              </button>
+
+              <button
+                type="button"
+                class="visibility-action"
+                (click)="clearAudience()"
+              >
+                Limpar seleção
+              </button>
+
+            </div>
+
+            <div
+              class="visibility-summary"
+              [class.visibility-private]="
+                selectedAudience().length === 0
+              "
+              role="status"
+              aria-live="polite"
+            >
+
+              @if (selectedAudience().length === 0) {
+
+                <strong>Observação privada</strong>
+
+                <span>
+                  Somente você poderá consultar este registro.
+                </span>
+
+              } @else {
+
+                <strong>
+                  Compartilhada com
+                  {{ selectedAudience().length }}
+                  {{
+                    selectedAudience().length === 1
+                      ? 'equipe'
+                      : 'equipes'
+                  }}
+                </strong>
+
+                <span>
+                  O acesso exige vínculo ativo com o estudante
+                  e consentimento válido.
+                </span>
+
+              }
+
+            </div>
+
+          </fieldset>
+
+        }
+
         <div class="form-actions">
           <button
             type="submit"
@@ -201,6 +316,43 @@
           ) {
           <article class="record">
             <h3>{{ observation.title }}</h3>
+
+            @if (
+              isPhysician &&
+              observation.visibleTo != null
+            ) {
+
+              <div class="observation-audience">
+
+                @if (observation.visibleTo.length === 0) {
+
+                  <span class="audience-badge private-badge">
+                    Privada
+                  </span>
+
+                } @else {
+
+                  <span class="audience-caption">
+                    Visível para
+                  </span>
+
+                  @for (
+                    role of observation.visibleTo;
+                    track role
+                  ) {
+
+                    <span class="audience-badge">
+                      {{ audienceLabel(role) }}
+                    </span>
+
+                  }
+
+                }
+
+              </div>
+
+            }
+
 
             <p class="help-text">
               {{ observation.authorName }} ·
@@ -483,7 +635,7 @@
 
             <p>
               {{ currentReport.student.school || 'Instituição' }}
-              · {{ purposeLabel(currentReport.purpose) }}
+              · {{ reportPurposeLabel(currentReport) }}
             </p>
           </div>
 

@@ -1,5 +1,12 @@
 package com.github.caetanoog18.conectatea.identity.domain;
 
+import com.github.caetanoog18.conectatea.privacy.crypto.DataLookupService;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntity;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntityListener;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
+
+
 import com.github.caetanoog18.conectatea.shared.domain.Cpf;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,8 +24,9 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(ProtectedEntityListener.class)
 @Table(name = "users")
-public class User {
+public class User implements ProtectedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -129,5 +137,60 @@ public class User {
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @Column(name = "cpf_encrypted", columnDefinition = "bytea")
+    private byte[] cpfEncrypted;
+
+    @Column(name = "full_name_encrypted", columnDefinition = "bytea")
+    private byte[] fullNameEncrypted;
+
+    @Column(name = "email_encrypted", columnDefinition = "bytea")
+    private byte[] emailEncrypted;
+
+    @Column(name = "cpf_lookup", columnDefinition = "bytea")
+    private byte[] cpfLookup;
+
+    @Column(name = "email_lookup", columnDefinition = "bytea")
+    private byte[] emailLookup;
+
+    @Override
+    public void protectFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(FieldProtectionService.GLOBAL_SCOPE);
+
+        java.util.Objects.requireNonNull(id);
+
+        this.cpfEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_CPF,
+                cpf
+        );
+
+        this.fullNameEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_FULL_NAME,
+                fullName
+        );
+
+        this.emailEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.USER_EMAIL,
+                email
+        );
+
+        this.cpfLookup =
+                lookup.cpfIndex(scope, cpf);
+
+        this.emailLookup =
+                lookup.emailIndex(email);
+
     }
 }

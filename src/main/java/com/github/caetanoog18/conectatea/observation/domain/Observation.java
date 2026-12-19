@@ -1,5 +1,12 @@
 package com.github.caetanoog18.conectatea.observation.domain;
 
+import com.github.caetanoog18.conectatea.privacy.crypto.DataLookupService;
+import com.github.caetanoog18.conectatea.privacy.protection.FieldProtectionService;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntity;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedEntityListener;
+import com.github.caetanoog18.conectatea.privacy.protection.ProtectedField;
+
+
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.identity.domain.User;
 import com.github.caetanoog18.conectatea.student.domain.Student;
@@ -21,8 +28,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@jakarta.persistence.EntityListeners(ProtectedEntityListener.class)
 @Table(name = "observations")
-public class Observation {
+public class Observation implements ProtectedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -125,5 +133,38 @@ public class Observation {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    @Column(name = "title_encrypted", columnDefinition = "bytea")
+    private byte[] titleEncrypted;
+
+    @Column(name = "content_encrypted", columnDefinition = "bytea")
+    private byte[] contentEncrypted;
+
+    @Override
+    public void protectFields(
+            FieldProtectionService protection,
+            DataLookupService lookup
+    ) {
+
+        java.util.UUID scope =
+                java.util.Objects.requireNonNull(student.getInstitutionId());
+
+        java.util.Objects.requireNonNull(id);
+
+        this.titleEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.OBSERVATION_TITLE,
+                title
+        );
+
+        this.contentEncrypted = protection.protectText(
+                scope,
+                id,
+                ProtectedField.OBSERVATION_CONTENT,
+                content
+        );
+
     }
 }

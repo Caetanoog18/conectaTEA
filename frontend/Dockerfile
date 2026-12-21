@@ -13,6 +13,8 @@ RUN npm run build -- --configuration production \
 
 FROM nginx:stable-alpine
 
+COPY security-headers.conf /etc/nginx/security-headers.conf
+RUN echo 'proxy_set_header X-Forwarded-Proto $scheme;' > /etc/nginx/proto.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/frontend/browser/ /usr/share/nginx/html/
 

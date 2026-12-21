@@ -1,0 +1,16 @@
+# Sobreposição exclusiva para a demonstração em servidor Linux dedicado.
+services:
+  postgres:
+    ports: !reset []
+  mailpit:
+    ports: !reset []
+  backend:
+    environment:
+      APP_COOKIE_SECURE: "true"
+      CORS_ALLOWED_ORIGINS: https://${VPN_HOST:?Informe o DNS completo do servidor}
+      APP_INVITATION_BASE_URL: https://${VPN_HOST:?Informe o DNS completo do servidor}
+  frontend:
+    volumes:
+      - ./ops/vpn-proto.conf:/etc/nginx/proto.conf:ro,Z
+    ports: !override
+      - "127.0.0.1:8088:80"

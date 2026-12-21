@@ -217,4 +217,4 @@ Ele permite correlacionar a requisição com o evento armazenado no banco.
 - credenciais configuradas por variáveis de ambiente.
 
 Dados pessoais e informações de saúde exigem medidas adicionais conforme dispõe
-a Lei Complementar 13709/2018 conhecida como LGPD.
+a Lei nº 13.709/2018 conhecida como LGPD.

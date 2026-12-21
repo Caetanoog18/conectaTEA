@@ -1,5 +1,7 @@
 <section class="management-page">
+
   <header class="page-header">
+
     <div>
       <p class="eyebrow">Acompanhamento</p>
 
@@ -11,6 +13,7 @@
     </div>
 
     <div class="header-actions">
+
       <button
         type="button"
         class="secondary-button"
@@ -30,6 +33,7 @@
       >
         Voltar ao acompanhamento
       </a>
+
     </div>
   </header>
 
@@ -40,11 +44,15 @@
   }
 
   @if (loading()) {
-    <div class="message" role="status">
-      Carregando registros...
+
+    <div class="records-card" role="status">
+      Carregando registros do estudante...
     </div>
+
   } @else if (pageError()) {
+
     <div class="message error" role="alert">
+
       <p>{{ pageError() }}</p>
 
       <button
@@ -55,20 +63,28 @@
       >
         Tentar novamente
       </button>
+
     </div>
+
   } @else if (student()) {
-    <section
-      class="card"
-      aria-labelledby="new-observation-title"
-    >
-      <h2 id="new-observation-title">
-        Registrar observação
-      </h2>
+
+    <section class="records-card">
+
+      <div class="section-heading">
+        <p class="eyebrow">Novo registro</p>
+
+        <h2>Registrar observação</h2>
+
+        <p>
+          Registre informações relevantes para o
+          acompanhamento do estudante.
+        </p>
+      </div>
 
       @if (createError()) {
-        <p class="error-text" role="alert">
+        <div class="message error" role="alert">
           {{ createError() }}
-        </p>
+        </div>
       }
 
       <form
@@ -76,31 +92,39 @@
         (ngSubmit)="createObservation()"
         [attr.aria-busy]="saving()"
       >
+
         <fieldset [disabled]="busy()">
-          <div class="form-grid">
-            <div class="form-field">
+
+          <div class="records-grid">
+
+            <div class="records-field">
+
               <label for="observationTitle">
                 Título
               </label>
 
               <input
                 id="observationTitle"
+                type="text"
                 formControlName="title"
                 maxlength="120"
-                required
-              >
+                placeholder="Título da observação"
+                autocomplete="off"
+              />
 
               @if (
                 observationForm.controls.title.touched &&
                 observationForm.controls.title.invalid
                 ) {
-                <small>
-                  Informe um título de até 120 caracteres.
+                <small class="field-error">
+                  Informe um título com até 120 caracteres.
                 </small>
               }
+
             </div>
 
-            <div class="form-field">
+            <div class="records-field">
+
               <label for="occurredAt">
                 Data e horário da ocorrência
               </label>
@@ -115,261 +139,242 @@
                 placeholder="dd/mm/aaaa hh:mm"
                 maxlength="16"
                 autocomplete="off"
-                aria-describedby="occurred-at-help"
-                required
-              >
-
-              <span
-                id="occurred-at-help"
-                class="help-text"
-              >
-                Exemplo: 02/11/2026 14:30.
-                Use o horário local.
-              </span>
+              />
 
               @if (
                 observationForm.controls.occurredAt.touched &&
                 observationForm.controls.occurredAt.invalid
                 ) {
-                <small>
-                  Informe uma data válida no formato
-                  dd/mm/aaaa hh:mm, que não esteja no futuro.
+                <small class="field-error">
+                  Informe uma data e um horário válidos,
+                  sem ultrapassar o momento atual.
                 </small>
               }
+
             </div>
 
-            <div class="form-field full-width">
-              <label for="observationContent">
-                Descrição
-              </label>
-
-              <textarea
-                id="observationContent"
-                formControlName="content"
-                rows="6"
-                maxlength="5000"
-                required
-              ></textarea>
-
-              <span class="help-text">
-                {{ observationForm.controls.content.value.length }}/5000
-                caracteres
-              </span>
-
-              @if (
-                observationForm.controls.content.touched &&
-                observationForm.controls.content.invalid
-                ) {
-                <small>
-                  Informe a descrição, com até 5.000 caracteres.
-                </small>
-              }
-            </div>
           </div>
-        </fieldset>
 
+          <div class="records-field">
 
-        @if (isPhysician) {
+            <label for="observationContent">
+              Descrição da observação
+            </label>
 
-          <fieldset
-            class="observation-visibility"
-            [disabled]="busy()"
-          >
+            <textarea
+              id="observationContent"
+              formControlName="content"
+              maxlength="5000"
+              rows="6"
+              placeholder="Descreva os fatos observados..."
+            ></textarea>
 
-            <legend>
-              Visibilidade da observação
-            </legend>
+            <small class="character-count">
+              {{ observationForm.controls.content.value.length }}/5000
+            </small>
 
-            <p class="visibility-description">
-              Selecione as equipes que poderão consultar
-              esta observação.
-            </p>
-
-            <div class="visibility-options">
-
-              @for (
-                option of audienceOptions;
-                track option.role
+            @if (
+              observationForm.controls.content.touched &&
+              observationForm.controls.content.invalid
               ) {
+              <small class="field-error">
+                Informe a descrição da observação.
+              </small>
+            }
 
-                <label
-                  class="visibility-option"
-                  [class.visibility-selected]="
-                    selectedAudience().includes(option.role)
-                  "
-                >
+          </div>
 
-                  <input
-                    #audienceCheckbox
-                    type="checkbox"
-                    [checked]="
+          @if (isPhysician) {
+
+            <section class="observation-visibility">
+
+              <h3>Visibilidade da observação</h3>
+
+              <p>
+                Selecione os perfis profissionais que poderão
+                consultar esta observação, respeitando as
+                demais regras de acesso.
+              </p>
+
+              <div class="audience-options">
+
+                @for (
+                  option of audienceOptions;
+                  track option.role
+                  ) {
+
+                  <label
+                    class="audience-option"
+                    [class.selected]="
                       selectedAudience().includes(option.role)
                     "
-                    (change)="toggleAudience(
-                      option.role,
-                      audienceCheckbox.checked
-                    )"
-                  />
+                  >
 
-                  <span>
-                    {{ option.label }}
-                  </span>
+                    <input
+                      #audienceCheckbox
+                      type="checkbox"
+                      [checked]="
+                        selectedAudience().includes(option.role)
+                      "
+                      (change)="
+                        toggleAudience(
+                          option.role,
+                          audienceCheckbox.checked
+                        )
+                      "
+                    />
 
-                </label>
+                    <span>{{ option.label }}</span>
 
-              }
+                  </label>
+                }
 
-            </div>
+              </div>
 
-            <div class="visibility-actions">
+              <div class="records-actions">
 
-              <button
-                type="button"
-                class="visibility-action"
-                (click)="selectAllAudience()"
-              >
-                Selecionar todas
-              </button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="selectAllAudience()"
+                >
+                  Selecionar todas
+                </button>
 
-              <button
-                type="button"
-                class="visibility-action"
-                (click)="clearAudience()"
-              >
-                Limpar seleção
-              </button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="clearAudience()"
+                >
+                  Limpar seleção
+                </button>
 
-            </div>
+              </div>
 
-            <div
-              class="visibility-summary"
-              [class.visibility-private]="
-                selectedAudience().length === 0
-              "
-              role="status"
-              aria-live="polite"
-            >
+              <p class="visibility-status" role="status">
 
-              @if (selectedAudience().length === 0) {
-
-                <strong>Observação privada</strong>
-
-                <span>
-                  Somente você poderá consultar este registro.
-                </span>
-
-              } @else {
-
-                <strong>
-                  Compartilhada com
+                @if (selectedAudience().length === 0) {
+                  Observação privada.
+                } @else {
                   {{ selectedAudience().length }}
                   {{
                     selectedAudience().length === 1
-                      ? 'equipe'
-                      : 'equipes'
-                  }}
-                </strong>
+                      ? 'perfil selecionado'
+                      : 'perfis selecionados'
+                  }}.
+                }
 
-                <span>
-                  O acesso exige vínculo ativo com o estudante
-                  e consentimento válido.
-                </span>
+              </p>
 
-              }
+            </section>
+          }
 
-            </div>
+          <div class="records-actions">
 
-          </fieldset>
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="busy()"
+            >
+              {{
+                saving()
+                  ? 'Registrando...'
+                  : 'Registrar observação'
+              }}
+            </button>
 
-        }
+          </div>
 
-        <div class="form-actions">
-          <button
-            type="submit"
-            class="primary-button"
-            [disabled]="busy()"
-          >
-            {{
-              saving()
-                ? 'Registrando...'
-                : 'Registrar observação'
-            }}
-          </button>
-        </div>
+        </fieldset>
       </form>
     </section>
 
-    <section
-      class="card"
-      aria-labelledby="observations-title"
-    >
-      <h2 id="observations-title">
-        Observações registradas
-      </h2>
+    <section class="records-card">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">Histórico</p>
+
+        <h2>Observações registradas</h2>
+
+        <p>
+          Consulte os registros disponíveis para o seu
+          perfil profissional.
+        </p>
+
+      </div>
 
       @if (observations().length === 0) {
-        <p>Nenhuma observação disponível nesta página.</p>
+
+        <div class="empty-records">
+          Nenhuma observação disponível.
+        </div>
+
       } @else {
+
         @for (
           observation of observations();
           track observation.id
           ) {
+
           <article class="record">
+
             <h3>{{ observation.title }}</h3>
 
             @if (
               isPhysician &&
               observation.visibleTo != null
-            ) {
+              ) {
 
               <div class="observation-audience">
 
                 @if (observation.visibleTo.length === 0) {
 
-                  <span class="audience-badge private-badge">
+                  <span class="badge private">
                     Privada
                   </span>
 
                 } @else {
 
-                  <span class="audience-caption">
-                    Visível para
-                  </span>
-
                   @for (
                     role of observation.visibleTo;
                     track role
-                  ) {
-
-                    <span class="audience-badge">
+                    ) {
+                    <span class="badge">
                       {{ audienceLabel(role) }}
                     </span>
-
                   }
-
                 }
 
               </div>
-
             }
 
+            <p class="record-meta">
 
-            <p class="help-text">
-              {{ observation.authorName }} ·
+              {{ observation.authorName }}
+
+              ·
+
               {{ observation.occurredAt | date:'dd/MM/yyyy HH:mm' }}
-            </p>
 
-            <p class="help-text">
+              ·
+
               {{ purposeLabel(observation.purpose) }}
+
             </p>
 
-            <p class="record-content">{{ observation.content }}</p>
+            <p class="record-content">
+              {{ observation.content }}
+            </p>
+
           </article>
         }
       }
 
       @if (totalPages() > 0) {
-        <footer class="pagination">
+
+        <footer class="records-pagination">
+
           <button
             type="button"
             class="secondary-button"
@@ -380,50 +385,57 @@
           </button>
 
           <span>
-            Página {{ currentPage() + 1 }} de {{ totalPages() }}
-            · {{ totalElements() }}
-            {{ totalElements() === 1 ? 'registro' : 'registros' }}
+            Página {{ currentPage() + 1 }}
+            de {{ totalPages() }}
+
+            ·
+
+            {{ totalElements() }}
+
+            {{
+              totalElements() === 1
+                ? 'registro'
+                : 'registros'
+            }}
           </span>
 
           <button
             type="button"
             class="secondary-button"
             [disabled]="
-              currentPage() + 1 >= totalPages() || busy()
+              currentPage() + 1 >= totalPages() ||
+              busy()
             "
             (click)="loadPage(currentPage() + 1)"
           >
             Próxima
           </button>
+
         </footer>
       }
+
     </section>
 
-    <section class="card" aria-labelledby="report-title">
-      <h2 id="report-title">
-        Gerar relatório
-      </h2>
+    <section class="records-card">
 
-      <p class="ct-period-help" id="report-period-help">
-        Selecione um período de até 366 dias.
-        Os horários são opcionais.
-        Sem horário, o relatório inclui o dia inteiro.
-      </p>
+      <div class="section-heading">
 
-      <p class="help-text">
-        Quando informado, o horário final é exclusivo.
-        As datas e os horários seguem o horário local.
-      </p>
+        <p class="eyebrow">Relatórios</p>
 
-      <p class="help-text">
-        A geração exige consentimento válido para geração
-        de relatórios. O limite é de 500 observações por relatório.
-      </p>
+        <h2>Relatório de acompanhamento</h2>
+
+        <p>
+          Defina o período e os perfis profissionais
+          considerados na geração do relatório.
+        </p>
+
+      </div>
 
       @if (reportError()) {
-        <p class="error-text" role="alert">
+
+        <div class="message error" role="alert">
           {{ reportError() }}
-        </p>
+        </div>
       }
 
       <form
@@ -431,12 +443,48 @@
         (ngSubmit)="generateReport()"
         [attr.aria-busy]="generating()"
       >
+
         <fieldset [disabled]="busy()">
-          <div class="form-grid report-period-grid">
-            <div class="ct-period-field">
-              <div class="ct-period-controls">
-                <div class="ct-period-date">
-                  <label class="ct-period-label" for="reportFrom">
+
+          <div class="report-filters">
+
+            <div class="records-field">
+
+              <label for="reportAuthor">
+                Perfil de quem registrou a observação
+              </label>
+
+              <select
+                id="reportAuthor"
+                [formControl]="authorProfile"
+                aria-describedby="authorHelp"
+              >
+
+                @for (
+                  option of authorOptions;
+                  track option.value
+                  ) {
+                  <option [value]="option.value">
+                    {{ option.label }}
+                  </option>
+                }
+
+              </select>
+
+              <small id="authorHelp">
+                O filtro considera o perfil atual do autor
+                e mantém as restrições de acesso.
+              </small>
+
+            </div>
+
+            <div class="records-grid">
+
+              <div class="period-group">
+
+                <div class="records-field">
+
+                  <label for="reportFrom">
                     Início do período
                   </label>
 
@@ -449,16 +497,22 @@
                     placeholder="dd/mm/aaaa"
                     maxlength="10"
                     autocomplete="off"
-                    aria-describedby="report-period-help"
-                    required
-                  >
+                  />
+
+                  @if (
+                    reportForm.controls.from.touched &&
+                    reportForm.controls.from.invalid
+                    ) {
+                    <small class="field-error">
+                      Informe a data inicial.
+                    </small>
+                  }
+
                 </div>
 
-                <div class="ct-period-time">
-                  <label
-                    class="ct-period-time-label"
-                    for="reportFromTime"
-                  >
+                <div class="records-field">
+
+                  <label for="reportFromTime">
                     Hora opcional
                   </label>
 
@@ -469,35 +523,26 @@
                     placeholder="hh:mm"
                     maxlength="5"
                     autocomplete="off"
-                    aria-label="Horário inicial opcional do relatório"
-                    aria-describedby="report-period-help"
-                  >
+                  />
+
+                  @if (
+                    reportForm.controls.fromTime.touched &&
+                    reportForm.controls.fromTime.invalid
+                    ) {
+                    <small class="field-error">
+                      Horário inválido.
+                    </small>
+                  }
+
                 </div>
+
               </div>
 
-              @if (
-                reportForm.controls.from.touched &&
-                reportForm.controls.from.hasError('required')
-                ) {
-                <small class="error-text">
-                  Informe a data inicial.
-                </small>
-              }
+              <div class="period-group">
 
-              @if (
-                reportForm.controls.fromTime.touched &&
-                reportForm.controls.fromTime.invalid
-                ) {
-                <small class="error-text">
-                  Informe um horário válido entre 00:00 e 23:59.
-                </small>
-              }
-            </div>
+                <div class="records-field">
 
-            <div class="ct-period-field">
-              <div class="ct-period-controls">
-                <div class="ct-period-date">
-                  <label class="ct-period-label" for="reportTo">
+                  <label for="reportTo">
                     Fim do período
                   </label>
 
@@ -510,16 +555,22 @@
                     placeholder="dd/mm/aaaa"
                     maxlength="10"
                     autocomplete="off"
-                    aria-describedby="report-period-help"
-                    required
-                  >
+                  />
+
+                  @if (
+                    reportForm.controls.to.touched &&
+                    reportForm.controls.to.invalid
+                    ) {
+                    <small class="field-error">
+                      Informe a data final.
+                    </small>
+                  }
+
                 </div>
 
-                <div class="ct-period-time">
-                  <label
-                    class="ct-period-time-label"
-                    for="reportToTime"
-                  >
+                <div class="records-field">
+
+                  <label for="reportToTime">
                     Hora opcional
                   </label>
 
@@ -530,122 +581,141 @@
                     placeholder="hh:mm"
                     maxlength="5"
                     autocomplete="off"
-                    aria-label="Horário final opcional do relatório"
-                    aria-describedby="report-period-help"
-                  >
+                  />
+
+                  @if (
+                    reportForm.controls.toTime.touched &&
+                    reportForm.controls.toTime.invalid
+                    ) {
+                    <small class="field-error">
+                      Horário inválido.
+                    </small>
+                  }
+
                 </div>
+
               </div>
 
-              @if (
-                reportForm.controls.to.touched &&
-                reportForm.controls.to.hasError('required')
-                ) {
-                <small class="error-text">
-                  Informe a data final.
-                </small>
-              }
-
-              @if (
-                reportForm.controls.toTime.touched &&
-                reportForm.controls.toTime.invalid
-                ) {
-                <small class="error-text">
-                  Informe um horário válido entre 00:00 e 23:59.
-                </small>
-              }
             </div>
+
+            @if (
+              (reportForm.touched || reportForm.dirty) &&
+              reportForm.hasError('invalidPeriod') &&
+              reportForm.controls.fromTime.valid &&
+              reportForm.controls.toTime.valid
+              ) {
+
+              <p class="field-error" role="alert">
+                Confira as datas e os horários.
+                O início deve ser anterior ao fim.
+              </p>
+
+            }
+
+            @if (
+              (reportForm.touched || reportForm.dirty) &&
+              reportForm.hasError('periodTooLong')
+              ) {
+
+              <p class="field-error" role="alert">
+                O período máximo permitido é de 366 dias.
+              </p>
+
+            }
+
+            @if (authorProfile.value) {
+
+              <div class="active-filter">
+
+                <span>
+                  {{ authorProfileLabel(authorProfile.value) }}
+                </span>
+
+                <button
+                  type="button"
+                  aria-label="Remover filtro de autoria"
+                  (click)="clearAuthorProfile()"
+                >
+                  ×
+                </button>
+
+              </div>
+            }
+
+            <p class="filter-help">
+              Período máximo de 366 dias e limite de
+              500 observações por relatório.
+            </p>
+
           </div>
 
-          @if (
-            (reportForm.touched || reportForm.dirty) &&
-            reportForm.hasError('invalidPeriod') &&
-            reportForm.controls.fromTime.valid &&
-            reportForm.controls.toTime.valid
-            ) {
-            <p class="error-text" role="alert">
-              Confira as datas informadas.
-              O início deve ser anterior ao fim do período.
-            </p>
-          }
+          <div class="records-actions">
 
-          @if (
-            (reportForm.touched || reportForm.dirty) &&
-            reportForm.hasError('periodTooLong')
-            ) {
-            <p class="error-text" role="alert">
-              O período máximo permitido é de 366 dias.
-            </p>
-          }
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="busy()"
+            >
+              {{
+                generating()
+                  ? 'Gerando...'
+                  : 'Visualizar relatório'
+              }}
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="busy()"
+              (click)="generateReport(true)"
+            >
+              Baixar PDF
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="busy()"
+              (click)="clearReportFilters()"
+            >
+              Limpar filtros
+            </button>
+
+          </div>
+
         </fieldset>
-
-        <div class="form-actions">
-          <button
-            type="submit"
-            class="secondary-button"
-            [disabled]="busy()"
-          >
-            {{
-              generating()
-                ? 'Processando...'
-                : 'Visualizar relatório'
-            }}
-          </button>
-
-          <button
-            type="button"
-            class="primary-button"
-            [disabled]="busy()"
-            (click)="generateReport(true)"
-          >
-            Baixar PDF
-          </button>
-        </div>
       </form>
 
       @if (report(); as currentReport) {
-        <section
-          class="report-preview"
-          aria-label="Relatório gerado"
-        >
-          <header class="report-brand">
-            <div class="report-identity">
-              <img
-                src="/branding/ribbon.png"
-                width="34"
-                height="46"
-                alt=""
-              >
 
-              <span>
-                Conecta<strong>TEA</strong>
-              </span>
-            </div>
+        <section class="report-preview">
 
-            <div class="report-emission">
-              <strong>Uso restrito</strong>
+          <div class="section-heading">
 
-              <span>
-                {{ currentReport.generatedAt | date:'dd/MM/yyyy HH:mm' }}
-              </span>
-            </div>
-          </header>
+            <p class="eyebrow">Prévia do relatório</p>
 
-          <div class="report-heading">
-            <h3>Relatório de acompanhamento</h3>
+            <h2>Relatório de acompanhamento</h2>
 
             <p>
               {{ currentReport.student.school || 'Instituição' }}
-              · {{ reportPurposeLabel(currentReport) }}
+
+              ·
+
+              {{ reportPurposeLabel(currentReport) }}
             </p>
+
+            <p>
+              Emitido em
+              {{ currentReport.generatedAt | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+
           </div>
 
-          <dl class="report-information">
+          <dl class="report-summary">
+
             <div>
               <dt>Estudante</dt>
-
-              <dd class="student-name">
-                {{ currentReport.student.fullName }}
-              </dd>
+              <dd>{{ currentReport.student.fullName }}</dd>
             </div>
 
             <div>
@@ -679,12 +749,15 @@
               <dt>Ano letivo / Série / Turma</dt>
 
               <dd>
-                {{ currentReport.student.schoolYear }} ·
-                {{ currentReport.student.gradeLevel }} ·
-                {{
-                  currentReport.student.className ||
-                  'Não informada'
-                }}
+                {{ currentReport.student.schoolYear }}
+
+                ·
+
+                {{ currentReport.student.gradeLevel }}
+
+                ·
+
+                {{ currentReport.student.className || 'Não informada' }}
               </dd>
             </div>
 
@@ -711,77 +784,101 @@
                 {{ currentReport.to | date:'dd/MM/yyyy HH:mm' }}
               </dd>
             </div>
+
+            <div>
+              <dt>Perfil atual dos autores</dt>
+
+              <dd>
+                {{ authorProfileLabel(currentReport.authorProfile) }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Total de observações</dt>
+
+              <dd class="report-total">
+                {{ currentReport.totalObservations }}
+              </dd>
+            </div>
+
           </dl>
 
-          <div class="report-section-heading">
-            <h4>
-              Observações
-            </h4>
-
-            <span>
-              {{ currentReport.totalObservations }}
-              {{
-                currentReport.totalObservations === 1
-                  ? 'observação'
-                  : 'observações'
-              }}
-            </span>
-          </div>
-
           @if (currentReport.observations.length === 0) {
-            <p class="help-text">
-              Nenhuma observação encontrada no período.
-            </p>
-          } @else {
-            @for (
-              observation of currentReport.observations;
-              track observation.id;
-              let index = $index
-              ) {
-              <article class="record report-observation">
-                <h4>
-                  {{ index + 1 }}. {{ observation.title }}
-                </h4>
 
-                <p class="report-metadata">
-                  {{ observation.authorName }} ·
-                  Ocorrência:
-                  {{ observation.occurredAt | date:'dd/MM/yyyy HH:mm' }}
-                  · Registro:
-                  {{ observation.createdAt | date:'dd/MM/yyyy HH:mm' }}
-                </p>
+            <div class="empty-records">
 
-                <div class="report-body">
-                  @for (
-                    paragraph of observation.content.split('\n');
-                    track $index
-                    ) {
-                    @if (paragraph.trim()) {
-                      <p>{{ paragraph.trim() }}</p>
-                    }
+              Nenhuma observação autorizada foi encontrada
+              para os filtros selecionados.
+
+            </div>
+
+          }
+
+          @for (
+            observation of currentReport.observations;
+            track observation.id;
+            let index = $index
+            ) {
+
+            <article class="record">
+
+              <h3>
+                {{ index + 1 }}. {{ observation.title }}
+              </h3>
+
+              <p class="record-meta">
+
+                {{ observation.authorName }}
+
+                · Ocorrência
+
+                {{ observation.occurredAt | date:'dd/MM/yyyy HH:mm' }}
+
+                · Registro
+
+                {{ observation.createdAt | date:'dd/MM/yyyy HH:mm' }}
+
+              </p>
+
+              <div class="report-content">
+
+                @for (
+                  paragraph of observation.content.split('\n');
+                  track $index
+                  ) {
+
+                  @if (paragraph.trim()) {
+                    <p>{{ paragraph.trim() }}</p>
                   }
-                </div>
+                }
 
-                <span class="report-reference">
-                  ID da observação: {{ observation.id }}
-                </span>
-              </article>
-            }
+              </div>
+
+              <small>
+                ID da observação: {{ observation.id }}
+              </small>
+
+            </article>
+
           }
 
           <footer class="report-footer">
+
             <p>
-              Documento de acompanhamento elaborado a partir
-              dos registros autorizados. Uso restrito à
-              finalidade indicada.
+              Documento de uso restrito à finalidade
+              autorizada.
             </p>
 
-            <span>
+            <small>
               ConectaTEA · {{ currentReport.reportId }}
-            </span>
+            </small>
+
           </footer>
+
         </section>
       }
+
     </section>
   }
+
 </section>

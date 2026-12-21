@@ -1,0 +1,7 @@
+{
+  "groups": {"group:profissionais": ["profissional@example.org"]},
+  "tagOwners": {"tag:conectatea": ["autogroup:admin"]},
+  "grants": [
+    {"src":["group:profissionais"],"dst":["tag:conectatea"],"ip":["tcp:443"]}
+  ]
+}

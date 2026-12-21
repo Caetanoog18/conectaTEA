@@ -2,6 +2,7 @@ package com.github.caetanoog18.conectatea.report.infrastructure;
 
 import com.github.caetanoog18.conectatea.consent.domain.ConsentPurpose;
 import com.github.caetanoog18.conectatea.report.api.dto.StudentReportResponse;
+
 import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
@@ -11,12 +12,14 @@ import org.openpdf.text.PageSize;
 import org.openpdf.text.Paragraph;
 import org.openpdf.text.Phrase;
 import org.openpdf.text.Rectangle;
+
 import org.openpdf.text.pdf.BaseFont;
 import org.openpdf.text.pdf.ColumnText;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
 import org.openpdf.text.pdf.PdfPageEventHelper;
 import org.openpdf.text.pdf.PdfWriter;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,18 +35,33 @@ import java.util.UUID;
 
 @Component
 public class StudentReportPdfRenderer {
-    private static final Color PRIMARY = new Color(0x2456D8);
-    private static final Color TEXT = new Color(0x172B49);
-    private static final Color MUTED = new Color(0x52647E);
-    private static final Color SURFACE = new Color(0xEFF4FF);
-    private static final Color BORDER = new Color(0xDCE4F0);
+
+    private static final Color PRIMARY =
+            new Color(0x2456D8);
+
+    private static final Color TEXT =
+            new Color(0x172B49);
+
+    private static final Color MUTED =
+            new Color(0x52647E);
+
+    private static final Color SURFACE =
+            new Color(0xEFF4FF);
+
+    private static final Color BORDER =
+            new Color(0xDCE4F0);
 
     private static final DateTimeFormatter DATE_TIME =
             DateTimeFormatter
                     .ofPattern("dd/MM/yyyy HH:mm")
-                    .withZone(ZoneId.of("America/Sao_Paulo"));
+                    .withZone(
+                            ZoneId.of("America/Sao_Paulo")
+                    );
 
-    public byte[] render(StudentReportResponse report) {
+    public byte[] render(
+            StudentReportResponse report
+    ) {
+
         Document document = new Document(
                 PageSize.A4,
                 48,
@@ -52,8 +70,10 @@ public class StudentReportPdfRenderer {
                 60
         );
 
-        try (ByteArrayOutputStream output =
-                     new ByteArrayOutputStream()) {
+        try (
+                ByteArrayOutputStream output =
+                        new ByteArrayOutputStream()
+        ) {
 
             BaseFont regular = BaseFont.createFont(
                     "fonts/Inter-Regular.ttf",
@@ -123,6 +143,7 @@ public class StudentReportPdfRenderer {
             document.open();
 
             try {
+
                 addHeader(
                         document,
                         writer,
@@ -152,9 +173,9 @@ public class StudentReportPdfRenderer {
 
                 add(
                         document,
-                        "Documento de acompanhamento elaborado "
-                                + "a partir dos registros autorizados. "
-                                + "Uso restrito à finalidade indicada.",
+                        "Documento de acompanhamento elaborado " +
+                                "a partir dos registros autorizados. " +
+                                "Uso restrito à finalidade indicada.",
                         small
                 );
 
@@ -165,9 +186,11 @@ public class StudentReportPdfRenderer {
             return output.toByteArray();
 
         } catch (ResponseStatusException exception) {
+
             throw exception;
 
         } catch (Exception exception) {
+
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "PDF generation failed",
@@ -196,6 +219,7 @@ public class StudentReportPdfRenderer {
         );
 
         ribbon.scaleToFit(27, 31);
+
         ribbon.setAbsolutePosition(48, 770);
 
         writer.getDirectContent().addImage(ribbon);
@@ -223,6 +247,7 @@ public class StudentReportPdfRenderer {
         );
 
         brand.setIndentationLeft(33);
+
         brand.setSpacingAfter(16);
 
         document.add(brand);
@@ -231,8 +256,8 @@ public class StudentReportPdfRenderer {
                 writer.getDirectContent(),
                 Element.ALIGN_RIGHT,
                 new Phrase(
-                        "USO RESTRITO    /    "
-                                + format(report.generatedAt()),
+                        "USO RESTRITO    /    " +
+                                format(report.generatedAt()),
                         small
                 ),
                 document.right(),
@@ -246,16 +271,24 @@ public class StudentReportPdfRenderer {
                 title
         );
 
+        boolean integratedMonitoring =
+                report.observations()
+                        .stream()
+                        .anyMatch(
+                                item ->
+                                        item.purpose()
+                                                != report.purpose()
+                        );
+
+        String purpose = integratedMonitoring
+                ? "Acompanhamento integrado"
+                : purposeLabel(report.purpose());
+
         add(
                 document,
                 displayValue(report.student().school())
                         + "   •   "
-                        + (report.observations().stream()
-                                .anyMatch(item ->
-                                        item.purpose() != report.purpose()
-                                )
-                                ? "Acompanhamento integrado"
-                                : purposeLabel(report.purpose())),
+                        + purpose,
                 body
         );
     }
@@ -267,6 +300,7 @@ public class StudentReportPdfRenderer {
             Font body,
             Font small
     ) {
+
         var student = report.student();
 
         PdfPTable table = new PdfPTable(
@@ -274,7 +308,9 @@ public class StudentReportPdfRenderer {
         );
 
         table.setWidthPercentage(100);
+
         table.setSpacingBefore(7);
+
         table.setSpacingAfter(16);
 
         field(
@@ -345,7 +381,36 @@ public class StudentReportPdfRenderer {
                 body
         );
 
+        field(
+                table,
+                "PERFIL ATUAL DOS AUTORES",
+                authorProfileLabel(report),
+                small,
+                body
+        );
+
+        field(
+                table,
+                "TOTAL DE OBSERVAÇÕES",
+                String.valueOf(
+                        report.totalObservations()
+                ),
+                small,
+                heading
+        );
+
         document.add(table);
+    }
+
+    private static String authorProfileLabel(
+            StudentReportResponse report
+    ) {
+
+        if (report.authorProfile() == null) {
+            return "Todos os perfis autorizados";
+        }
+
+        return report.authorProfile().label();
     }
 
     private static void addObservations(
@@ -356,6 +421,7 @@ public class StudentReportPdfRenderer {
             Font small,
             Font footer
     ) {
+
         add(
                 document,
                 "Observações: " + report.totalObservations(),
@@ -369,10 +435,17 @@ public class StudentReportPdfRenderer {
         );
 
         if (report.observations().isEmpty()) {
+
+            String message = report.authorProfile() == null
+                    ? "Nenhuma observação encontrada " +
+                    "no período autorizado."
+                    : "Nenhuma observação autorizada foi " +
+                    "encontrada para o perfil e o período " +
+                    "selecionados.";
+
             add(
                     document,
-                    "Nenhuma observação encontrada "
-                            + "no período autorizado.",
+                    message,
                     body
             );
 
@@ -384,20 +457,28 @@ public class StudentReportPdfRenderer {
         for (var observation : report.observations()) {
 
             String observationTitle =
-                    number++ + ". "
+                    number++
+                            + ". "
                             + displayObservationTitle(
                             observation.title()
                     );
 
             String metadata =
-                    displayValue(observation.authorName())
+                    displayValue(
+                            observation.authorName()
+                    )
                             + "   •   Ocorrência: "
-                            + format(observation.occurredAt())
+                            + format(
+                            observation.occurredAt()
+                    )
                             + "   •   Registro: "
-                            + format(observation.createdAt());
+                            + format(
+                            observation.createdAt()
+                    );
 
             String observationId =
-                    "ID da observação: " + observation.id();
+                    "ID da observação: "
+                            + observation.id();
 
             addObservationHeader(
                     document,
@@ -420,6 +501,7 @@ public class StudentReportPdfRenderer {
     private static String displayObservationTitle(
             String title
     ) {
+
         if (title == null || title.isBlank()) {
             return "Observação";
         }
@@ -436,18 +518,25 @@ public class StudentReportPdfRenderer {
             Font small,
             Font footer
     ) {
+
         PdfPTable table = new PdfPTable(1);
 
         table.setWidthPercentage(100);
+
         table.setSpacingBefore(10);
+
         table.setSpacingAfter(7);
+
         table.setKeepTogether(true);
 
         PdfPCell cell = new PdfPCell();
 
         cell.setBorder(Rectangle.NO_BORDER);
+
         cell.setPadding(0);
+
         cell.setUseAscender(true);
+
         cell.setUseDescender(true);
 
         Paragraph titleParagraph = new Paragraph(
@@ -456,8 +545,12 @@ public class StudentReportPdfRenderer {
         );
 
         titleParagraph.setLeading(0, 1.35f);
+
         titleParagraph.setSpacingAfter(5);
-        titleParagraph.setAlignment(Element.ALIGN_LEFT);
+
+        titleParagraph.setAlignment(
+                Element.ALIGN_LEFT
+        );
 
         cell.addElement(titleParagraph);
 
@@ -467,8 +560,12 @@ public class StudentReportPdfRenderer {
         );
 
         metadataParagraph.setLeading(0, 1.35f);
+
         metadataParagraph.setSpacingAfter(4);
-        metadataParagraph.setAlignment(Element.ALIGN_LEFT);
+
+        metadataParagraph.setAlignment(
+                Element.ALIGN_LEFT
+        );
 
         cell.addElement(metadataParagraph);
 
@@ -478,8 +575,12 @@ public class StudentReportPdfRenderer {
         );
 
         idParagraph.setLeading(0, 1.35f);
+
         idParagraph.setSpacingAfter(2);
-        idParagraph.setAlignment(Element.ALIGN_LEFT);
+
+        idParagraph.setAlignment(
+                Element.ALIGN_LEFT
+        );
 
         cell.addElement(idParagraph);
 
@@ -493,9 +594,14 @@ public class StudentReportPdfRenderer {
             String content,
             Font font
     ) {
-        String normalized = checked(content, font);
+
+        String normalized = checked(
+                content,
+                font
+        );
 
         for (String line : normalized.split("\\n+")) {
+
             if (line.isBlank()) {
                 continue;
             }
@@ -510,7 +616,9 @@ public class StudentReportPdfRenderer {
             );
 
             paragraph.setLeading(0, 1.55f);
+
             paragraph.setFirstLineIndent(22);
+
             paragraph.setSpacingAfter(6);
 
             document.add(paragraph);
@@ -524,15 +632,22 @@ public class StudentReportPdfRenderer {
             Font labelFont,
             Font valueFont
     ) {
+
         PdfPCell cell = new PdfPCell();
 
         cell.setBackgroundColor(SURFACE);
+
         cell.setBorderColor(Color.WHITE);
+
         cell.setBorderWidth(1);
+
         cell.setPadding(10);
 
         cell.addElement(
-                new Paragraph(label, labelFont)
+                new Paragraph(
+                        label,
+                        labelFont
+                )
         );
 
         cell.addElement(
@@ -553,14 +668,19 @@ public class StudentReportPdfRenderer {
             String value,
             Font font
     ) {
+
         Paragraph paragraph = new Paragraph(
                 checked(value, font),
                 font
         );
 
         paragraph.setLeading(0, 1.35f);
+
         paragraph.setSpacingAfter(7);
-        paragraph.setAlignment(Element.ALIGN_LEFT);
+
+        paragraph.setAlignment(
+                Element.ALIGN_LEFT
+        );
 
         document.add(paragraph);
     }
@@ -569,6 +689,7 @@ public class StudentReportPdfRenderer {
             String value,
             Font font
     ) {
+
         String text = Normalizer.normalize(
                         value,
                         Normalizer.Form.NFC
@@ -577,14 +698,17 @@ public class StudentReportPdfRenderer {
                 .replace('\r', '\n')
                 .replace("\t", "    ");
 
-        boolean unsupported = text.codePoints()
-                .anyMatch(codePoint ->
-                        codePoint != '\n'
-                                && !font.getBaseFont()
-                                .charExists(codePoint)
+        boolean unsupported = text
+                .codePoints()
+                .anyMatch(
+                        codePoint ->
+                                codePoint != '\n'
+                                        && !font.getBaseFont()
+                                        .charExists(codePoint)
                 );
 
         if (unsupported) {
+
             throw new ResponseStatusException(
                     HttpStatus.valueOf(422),
                     "Report contains characters unsupported by the PDF font"
@@ -594,29 +718,38 @@ public class StudentReportPdfRenderer {
         return text;
     }
 
-    private static String displayValue(String value) {
+    private static String displayValue(
+            String value
+    ) {
+
         return value == null || value.isBlank()
                 ? "Não informado"
                 : value;
     }
 
-    private static String format(Instant value) {
+    private static String format(
+            Instant value
+    ) {
+
         return DATE_TIME.format(value);
     }
 
     private static String purposeLabel(
             ConsentPurpose purpose
     ) {
+
         return switch (purpose) {
+
             case EDUCATIONAL_SUPPORT ->
                     "Apoio educacional";
 
             case MULTIPROFESSIONAL_MONITORING ->
                     "Acompanhamento multiprofissional";
 
-            default -> throw new IllegalArgumentException(
-                    "Unsupported report purpose"
-            );
+            default ->
+                    throw new IllegalArgumentException(
+                            "Unsupported report purpose"
+                    );
         };
     }
 
@@ -631,7 +764,9 @@ public class StudentReportPdfRenderer {
                 UUID reportId,
                 Font font
         ) {
+
             this.reportId = reportId;
+
             this.font = font;
         }
 
@@ -640,6 +775,7 @@ public class StudentReportPdfRenderer {
                 PdfWriter writer,
                 Document document
         ) {
+
             var canvas = writer.getDirectContent();
 
             canvas.saveState();

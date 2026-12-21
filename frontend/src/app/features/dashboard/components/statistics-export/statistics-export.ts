@@ -10,7 +10,12 @@ import {
   HttpErrorResponse
 } from '@angular/common/http';
 
-import {finalize} from 'rxjs';
+import {
+  finalize,
+  from,
+  map,
+  switchMap
+} from 'rxjs';
 
 @Component({
   selector: 'app-statistics-export',
@@ -36,9 +41,7 @@ export class StatisticsExport {
     }
 
     this.loading.set(true);
-
     this.error.set('');
-
     this.success.set('');
 
     this.http.get(
@@ -47,10 +50,21 @@ export class StatisticsExport {
         responseType: 'blob'
       }
     ).pipe(
+
+      switchMap(file =>
+        from(file.text()).pipe(
+          map(content => ({
+            file,
+            content
+          }))
+        )
+      ),
+
       finalize(() => this.loading.set(false))
+
     ).subscribe({
 
-      next: file => {
+      next: ({file, content}) => {
 
         if (
           !file.size ||
@@ -58,6 +72,33 @@ export class StatisticsExport {
         ) {
           this.error.set(
             'O arquivo recebido é inválido.'
+          );
+
+          return;
+        }
+
+        const lines = content
+          .replace(/^\uFEFF/, '')
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(line => line.length > 0);
+
+        if (
+          lines.length === 0 ||
+          lines[0] !== 'Faixa etária;Quantidade'
+        ) {
+          this.error.set(
+            'O formato das estatísticas recebidas é inválido.'
+          );
+
+          return;
+        }
+
+        if (lines.length === 1) {
+          this.error.set(
+            'Nenhuma faixa etária atingiu o mínimo de ' +
+            '10 estudantes para exportação. ' +
+            'Essa regra protege a privacidade dos estudantes.'
           );
 
           return;
@@ -83,14 +124,13 @@ export class StatisticsExport {
         );
 
         this.success.set(
-          'Exportação concluída.'
+          'Exportação concluída com sucesso.'
         );
       },
 
       error: (response: HttpErrorResponse) => {
 
         if (response.status === 403) {
-
           this.error.set(
             'Você não possui permissão para realizar esta exportação.'
           );
@@ -99,7 +139,6 @@ export class StatisticsExport {
         }
 
         if (response.status === 404) {
-
           this.error.set(
             'A exportação estatística está indisponível.'
           );

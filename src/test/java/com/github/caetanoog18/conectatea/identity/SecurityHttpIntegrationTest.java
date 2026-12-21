@@ -35,6 +35,27 @@ class SecurityHttpIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
+    void anonymousRequestShouldNotExposeSessionDataOrDiagnosticFields() throws Exception {
+        mockMvc.perform(get("/api/auth/me").queryParam("probe", "CT_SYNTHETIC_PRIVATE"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.exception").doesNotExist())
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.instance").value("/api/auth/me"));
+    }
+
+    @Test
+    void teacherShouldNotReceiveUserListOrDiagnosticFields() throws Exception {
+        mockMvc.perform(get("/api/users")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.content").doesNotExist())
+                .andExpect(jsonPath("$.users").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.exception").doesNotExist());
+    }
+
+    @Test
     void unauthenticatedRequestShouldReturnProblemDetail() throws Exception {
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized())

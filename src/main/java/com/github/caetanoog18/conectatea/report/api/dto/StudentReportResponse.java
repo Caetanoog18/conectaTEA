@@ -19,8 +19,35 @@ public record StudentReportResponse(
         Instant from,
         Instant to,
         int totalObservations,
-        List<ObservationResponse> observations
+        List<ObservationResponse> observations,
+        GenerateStudentReportRequest.AuthorProfile authorProfile
+
 ) {
+
+    public StudentReportResponse(
+            UUID reportId,
+            Instant generatedAt,
+            StudentSummary student,
+            RequesterSummary generatedBy,
+            ConsentPurpose purpose,
+            Instant from,
+            Instant to,
+            int totalObservations,
+            List<ObservationResponse> observations
+    ) {
+        this(
+                reportId,
+                generatedAt,
+                student,
+                generatedBy,
+                purpose,
+                from,
+                to,
+                totalObservations,
+                observations,
+                null
+        );
+    }
 
     public StudentReportResponse {
         observations = List.copyOf(observations);
@@ -36,6 +63,7 @@ public record StudentReportResponse(
             String className,
             String age,
             String school
+
     ) {
 
         public StudentSummary(
@@ -60,11 +88,21 @@ public record StudentReportResponse(
             );
         }
 
-        public static StudentSummary from(Student student) {
-            return from(student, Instant.now(), "Instituição");
+        public static StudentSummary from(
+                Student student
+        ) {
+            return from(
+                    student,
+                    Instant.now(),
+                    "Instituição"
+            );
         }
 
-        public static StudentSummary from(Student student, Instant issuedAt, String school) {
+        public static StudentSummary from(
+                Student student,
+                Instant issuedAt,
+                String school
+        ) {
             return new StudentSummary(
                     student.getId(),
                     student.getFullName(),
@@ -82,12 +120,14 @@ public record StudentReportResponse(
         }
     }
 
-    public record RequesterSummary(UUID id, String fullName) {
+    public record RequesterSummary(
+            UUID id,
+            String fullName
+
+    ) {
+
         public static RequesterSummary from(User user) {
-            return new RequesterSummary(
-                    user.getId(),
-                    user.getFullName()
-            );
+            return new RequesterSummary(user.getId(), user.getFullName());
         }
     }
 }

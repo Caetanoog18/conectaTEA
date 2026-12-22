@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+  external_labels:
+    project: conectatea
+    environment: observability
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  - job_name: conectatea-api
+    metrics_path: /metrics
+
+    dns_sd_configs:
+      - names:
+          - backend
+        type: A
+        port: 9404
+        refresh_interval: 5s
+
+  - job_name: notification-service
+    metrics_path: /metrics
+
+    dns_sd_configs:
+      - names:
+          - notification-service
+        type: A
+        port: 9404
+        refresh_interval: 5s
+
+  - job_name: rabbitmq
+    metrics_path: /metrics/per-object
+
+    static_configs:
+      - targets:
+          - rabbitmq:15692

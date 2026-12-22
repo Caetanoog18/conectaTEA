@@ -1,0 +1,245 @@
+x-telemetry: &telemetry
+
+  OBSERVABILITY_ENABLED: "true"
+
+  OBSERVABILITY_PORT: "9404"
+
+  OTEL_TRACES_EXPORTER: otlp
+
+  OTEL_METRICS_EXPORTER: none
+
+  OTEL_LOGS_EXPORTER: none
+
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+
+  OTEL_TRACES_SAMPLER: always_on
+
+  OTEL_BSP_SCHEDULE_DELAY: "2000"
+
+  OTEL_BSP_MAX_QUEUE_SIZE: "2048"
+
+  OTEL_BSP_MAX_EXPORT_BATCH_SIZE: "256"
+
+  OTEL_INSTRUMENTATION_JDBC_STATEMENT_SANITIZER_ENABLED: "true"
+
+  OTEL_INSTRUMENTATION_COMMON_DB_STATEMENT_SANITIZER_ENABLED: "true"
+
+  OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS: ""
+
+  OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_RESPONSE_HEADERS: ""
+
+  OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_REQUEST_HEADERS: ""
+
+  OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_RESPONSE_HEADERS: ""
+
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=observability
+
+
+services:
+
+  backend:
+
+    environment:
+
+      <<: *telemetry
+
+      OTEL_SERVICE_NAME: conectatea-api
+
+      JAVA_TOOL_OPTIONS: >-
+        -Xms128m
+        -Xmx512m
+        -javaagent:/opt/otel/opentelemetry-javaagent.jar
+
+    volumes:
+
+      - ./.observability/opentelemetry-javaagent.jar:/opt/otel/opentelemetry-javaagent.jar:ro,z
+
+    networks:
+
+      - default
+
+      - internal-api
+
+      - monitoring
+
+    mem_limit: 1024m
+
+
+  notification-service:
+
+    environment:
+
+      <<: *telemetry
+
+      OTEL_SERVICE_NAME: notification-service
+
+      JAVA_TOOL_OPTIONS: >-
+        -Xms64m
+        -Xmx256m
+        -javaagent:/opt/otel/opentelemetry-javaagent.jar
+
+    volumes:
+
+      - ./.observability/opentelemetry-javaagent.jar:/opt/otel/opentelemetry-javaagent.jar:ro,z
+
+    networks:
+
+      - notification-network
+
+      - internal-api
+
+      - delivery-network
+
+      - monitoring
+
+    mem_limit: 768m
+
+
+  rabbitmq:
+
+    networks:
+
+      - default
+
+      - delivery-network
+
+      - monitoring
+
+
+  prometheus:
+
+    image: prom/prometheus:v3.5.0
+
+    command:
+
+      - --config.file=/etc/prometheus/prometheus.yml
+
+      - --storage.tsdb.path=/prometheus
+
+      - --storage.tsdb.retention.time=3d
+
+      - --storage.tsdb.retention.size=1GB
+
+    ports:
+
+      - "127.0.0.1:9090:9090"
+
+    volumes:
+
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro,Z
+
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro,Z
+
+      - observability-prometheus-data:/prometheus
+
+    networks:
+
+      - monitoring
+
+    mem_limit: 512m
+
+    cpus: 1.0
+
+    restart: unless-stopped
+
+    security_opt:
+
+      - no-new-privileges:true
+
+
+  grafana:
+
+    image: grafana/grafana:12.2.0
+
+    environment:
+
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?Missing Grafana user}
+
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Missing Grafana password}
+
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+
+    ports:
+
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+
+      - observability-grafana-data:/var/lib/grafana
+
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro,Z
+
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro,Z
+
+    networks:
+
+      - monitoring
+
+    depends_on:
+
+      - prometheus
+
+      - jaeger
+
+    mem_limit: 512m
+
+    cpus: 1.0
+
+    restart: unless-stopped
+
+    security_opt:
+
+      - no-new-privileges:true
+
+
+  jaeger:
+
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+
+    environment:
+
+      GOMEMLIMIT: 384MiB
+
+    ports:
+
+      - "127.0.0.1:16686:16686"
+
+    networks:
+
+      - monitoring
+
+    mem_limit: 512m
+
+    cpus: 1.0
+
+    restart: unless-stopped
+
+    security_opt:
+
+      - no-new-privileges:true
+
+
+networks:
+
+  monitoring:
+
+    driver: bridge
+
+
+volumes:
+
+  observability-prometheus-data:
+
+  observability-grafana-data:

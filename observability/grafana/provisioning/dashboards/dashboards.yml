@@ -1,0 +1,22 @@
+apiVersion: 1
+
+providers:
+
+  - name: ConectaTEA
+
+    orgId: 1
+
+    folder: ConectaTEA
+
+    type: file
+
+    disableDeletion: false
+
+    editable: false
+
+    updateIntervalSeconds: 30
+
+    options:
+      path: /var/lib/grafana/dashboards
+
+      foldersFromFilesStructure: false

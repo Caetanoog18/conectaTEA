@@ -9,11 +9,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.annotation.Profile;
 
 import java.time.Clock;
 import java.util.UUID;
 
 @Service
+@Profile("!distributed")
 @ConditionalOnProperty(name = "app.messaging.enabled", havingValue = "true")
 public class InvitationDeliveryService {
     private final InvitationOutbox outbox;

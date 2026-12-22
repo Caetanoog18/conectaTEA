@@ -5,8 +5,10 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 @Component
+@Profile("!distributed")
 @ConditionalOnProperty(name = "app.messaging.enabled", havingValue = "true")
 public class InvitationConsumer {
     private final InvitationDeliveryService delivery;

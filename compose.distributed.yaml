@@ -1,0 +1,132 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: distributed
+      APP_MESSAGING_ENABLED: "true"
+      NOTIFICATION_EXTERNAL: "true"
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+
+    secrets:
+      - source: notification-pass
+        target: notification-pass
+      - source: backend-identity
+        target: backend.p12
+      - source: worker-trust
+        target: worker.trust
+
+    networks:
+      - default
+      - internal-api
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+
+    environment:
+      NOTIFICATION_ENABLED: "true"
+
+      NOTIFICATION_DB_HOST: notification-postgres
+      NOTIFICATION_DB_PORT: "5432"
+      NOTIFICATION_DB_NAME: ${NOTIFICATION_DB_NAME}
+      NOTIFICATION_DB_USER: ${NOTIFICATION_DB_USER}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+
+      NOTIFICATION_SERVER_ADDRESS: 0.0.0.0
+      NOTIFICATION_SERVER_PORT: "8092"
+
+      NOTIFICATION_API_URL: https://backend:9443
+
+      NOTIFICATION_RABBIT_HOST: rabbitmq
+      NOTIFICATION_RABBIT_PORT: "5672"
+      NOTIFICATION_RABBIT_USER: ${RABBITMQ_USER}
+      NOTIFICATION_RABBIT_PASSWORD: ${RABBITMQ_PASSWORD}
+      NOTIFICATION_RABBIT_VHOST: ${RABBITMQ_VHOST}
+
+      NOTIFICATION_MAIL_HOST: mailpit
+      NOTIFICATION_MAIL_PORT: "1025"
+
+      NOTIFICATION_BASE_URL: http://localhost:8091
+      NOTIFICATION_SENDER: no-reply@conectatea.local
+
+      NOTIFICATION_POLL_MS: "500"
+      NOTIFICATION_MAX_ATTEMPTS: "5"
+      NOTIFICATION_BASE_DELAY_SECONDS: "10"
+
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+
+    user: "${LOCAL_UID}:${LOCAL_GID}"
+
+    secrets:
+      - source: notification-pass
+        target: notification-pass
+      - source: worker-identity
+        target: worker.p12
+      - source: backend-trust
+        target: backend.trust
+
+    depends_on:
+      notification-postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:8092/actuator/health/readiness
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+    networks:
+      - notification-network
+      - internal-api
+      - delivery-network
+
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+  rabbitmq:
+    networks:
+      - default
+      - delivery-network
+
+  mailpit:
+    networks:
+      - default
+      - delivery-network
+
+secrets:
+  notification-pass:
+    file: ${HOME}/.config/conectatea/notifications/pass
+
+  backend-identity:
+    file: ${HOME}/.config/conectatea/notifications/backend.p12
+
+  worker-identity:
+    file: ${HOME}/.config/conectatea/notifications/worker.p12
+
+  backend-trust:
+    file: ${HOME}/.config/conectatea/notifications/backend.trust
+
+  worker-trust:
+    file: ${HOME}/.config/conectatea/notifications/worker.trust
+
+networks:
+  internal-api:
+    driver: bridge
+    internal: true
+
+  delivery-network:
+    driver: bridge

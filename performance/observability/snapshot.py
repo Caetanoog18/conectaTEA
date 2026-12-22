@@ -125,7 +125,66 @@ def query(expression, timestamp):
     return round(value, 6)
 
 
+def history():
+    rows = []
+    for path in RESULTS.glob("*.csv"):
+        with path.open(encoding="utf-8-sig", newline="") as source:
+            rows.extend(csv.DictReader(source))
+    return sorted(rows, key=lambda row: row["timestamp_utc"])
+
+
+def evidence(row, previous):
+    scenario = row["scenario"]
+
+    def value(record, field):
+        raw = record.get(field)
+        return float(raw) if raw not in (None, "") else math.nan
+
+    if scenario == "api-offline":
+        if value(row, "api_instances") == 0:
+            return "API sem alvo UP"
+    elif scenario == "api-recovered":
+        if value(row, "api_instances") >= 1:
+            return "API com alvo UP"
+    elif scenario == "smtp-dead":
+        if any(value(row, key) > 0 for key in (
+            "outbox_pending", "inbox_pending", "inbox_processing", "inbox_unreported"
+        )):
+            return "PENDENTE"
+        if previous and all(
+            value(row, key) > value(previous, key)
+            for key in ("outbox_dead", "inbox_dead", "dlq_ready")
+        ) and all(
+            value(row, key) == 0 for key in (
+                "outbox_pending", "inbox_pending", "inbox_processing", "inbox_unreported"
+            )
+        ) and all(
+            value(row, key) == 1 for key in (
+                "outbox_collection", "inbox_collection", "rabbitmq_up"
+            )
+        ):
+            return "DEAD e DLQ aumentaram (confirmar causa no banco)"
+    else:
+        return ""
+    return "INCONCLUSIVO"
+
+
+def review():
+    before = None
+    fields = ("api_instances", "worker_instances", "outbox_pending",
+              "inbox_pending", "outbox_dead", "inbox_dead", "dlq_ready")
+    for row in history():
+        if row["scenario"] == "smtp-before":
+            before = row
+        print(row["timestamp_utc"], row["scenario"], evidence(row, before))
+        print("  ", " ".join(f"{k}={row.get(k) or 'N/D'}" for k in fields))
+
+
 def main():
+    if sys.argv[1:] == ["--review"]:
+        review()
+        return
+
     scenario = sys.argv[1] if len(sys.argv) > 1 else "baseline"
 
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}", scenario):
@@ -154,6 +213,13 @@ def main():
             expression,
             now.timestamp(),
         )
+
+    if scenario in ("api-offline", "api-recovered", "smtp-dead"):
+        before = next((r for r in reversed(history())
+                       if r["scenario"] == "smtp-before"), None)
+        verdict = evidence(row, before)
+        if verdict in ("PENDENTE", "INCONCLUSIVO"):
+            sys.exit(f"{scenario}: {verdict}. Aguarde a coleta e repita a captura.")
 
     with filename.open(
         "w",

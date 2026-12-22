@@ -252,17 +252,31 @@ for target in data["data"]["activeTargets"]:
 
         echo "Notification Service"
 
-        for container in $(
-            "${dc[@]}" ps -q notification-service
-        ); do
+        containers=$("${dc[@]}" ps --status running -q notification-service)
+        if [[ -z "$containers" ]]; then
+            echo "ERRO: nenhuma instância de notification-service em execução." >&2
+            exit 1
+        fi
 
-            docker exec "$container" \
-                wget -qO- \
-                http://127.0.0.1:8092/actuator/health
+        failed=0
 
-            echo
+        while IFS= read -r container; do
+            echo "Container: $container"
 
-        done
+            if ! docker exec "$container" wget -qO- \
+                http://127.0.0.1:8092/actuator/health |
+                python3 -c 'import json, sys
+data = json.load(sys.stdin)
+print(json.dumps(data))
+sys.exit(0 if data.get("status") == "UP" else 1)'
+            then
+                echo "ERRO: health check falhou em $container." >&2
+                failed=1
+            fi
+
+        done <<< "$containers"
+
+        exit "$failed"
 
         ;;
 

@@ -51,6 +51,36 @@ jobs:
       - name: Execute backend verification
         run: ./mvnw -B -ntp clean verify
 
+  notification-service:
+    name: Notification Service - Java 21
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: services/notification-service/pom.xml
+
+      - name: Prepare Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Verify Docker availability
+        run: docker version
+
+      - name: Execute notification service verification
+        run: ./mvnw -B -ntp -f services/notification-service/pom.xml clean verify
+
   frontend:
     name: Frontend - Angular
 

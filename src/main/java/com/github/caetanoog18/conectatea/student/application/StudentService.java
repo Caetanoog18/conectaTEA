@@ -1,6 +1,8 @@
 package com.github.caetanoog18.conectatea.student.application;
 
 import com.github.caetanoog18.conectatea.institution.application.RegistrationAccess;
+import com.github.caetanoog18.conectatea.student.application.exception.StudentVersionConflictException;
+import com.github.caetanoog18.conectatea.student.application.exception.StudentVersionRequiredException;
 import com.github.caetanoog18.conectatea.audit.application.AuditedOperation;
 import com.github.caetanoog18.conectatea.audit.domain.AuditAction;
 import com.github.caetanoog18.conectatea.shared.api.dto.PagedResponse;
@@ -22,6 +24,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 import java.util.UUID;
 import java.util.List;
@@ -125,6 +128,7 @@ public class StudentService {
 
     private StudentResponse updateStudent(UUID studentId, StudentRequest request) {
         Student student = findStudent(studentId);
+        validateVersion(student, request.version());
 
         if (studentRepository.existsByInstitutionIdAndEnrollmentNumberIgnoreCaseAndIdNot(access.institutionId(), request.enrollmentNumber(), studentId)) {
             throw new EnrollmentNumberAlreadyInUseException();
@@ -150,6 +154,16 @@ public class StudentService {
         return StudentResponse.from(save(student));
     }
 
+    private void validateVersion(Student student, Long version) {
+        if (version == null) {
+            throw new StudentVersionRequiredException();
+        }
+
+        if (student.getVersion() != version.longValue()) {
+            throw new StudentVersionConflictException();
+        }
+    }
+
     @Transactional
     public StudentResponse updateStatus(
             UUID studentId,
@@ -173,7 +187,7 @@ public class StudentService {
             student.deactivate();
         }
 
-        return StudentResponse.from(studentRepository.saveAndFlush(student));
+        return StudentResponse.from(save(student));
     }
 
     private Student findStudent(UUID studentId) {
@@ -185,6 +199,8 @@ public class StudentService {
     private Student save(Student student) {
         try {
             return studentRepository.saveAndFlush(student);
+        } catch (OptimisticLockingFailureException exception) {
+            throw new StudentVersionConflictException();
         } catch (DataIntegrityViolationException exception) {
             throw new RegistrationConflictException();
         }

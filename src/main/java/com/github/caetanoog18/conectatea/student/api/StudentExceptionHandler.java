@@ -4,6 +4,9 @@ import com.github.caetanoog18.conectatea.student.application.exception.Enrollmen
 import com.github.caetanoog18.conectatea.student.application.exception.InvalidStudentPortraitException;
 import com.github.caetanoog18.conectatea.student.application.exception.StudentNotFoundException;
 import com.github.caetanoog18.conectatea.student.application.exception.StudentPortraitTooLargeException;
+import com.github.caetanoog18.conectatea.student.application.exception.StudentVersionConflictException;
+import com.github.caetanoog18.conectatea.student.application.exception.StudentVersionRequiredException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +16,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class StudentExceptionHandler {
     @ExceptionHandler(EnrollmentNumberAlreadyInUseException.class)
-    public ResponseEntity<ProblemDetail> handleDuplicateEnrollment(EnrollmentNumberAlreadyInUseException exception) {
+    public ResponseEntity<ProblemDetail> handleDuplicateEnrollment(
+            EnrollmentNumberAlreadyInUseException exception) {
         return buildProblem(
                 HttpStatus.CONFLICT,
                 "Enrollment number already in use",
@@ -48,13 +52,31 @@ public class StudentExceptionHandler {
         );
     }
 
-    private ResponseEntity<ProblemDetail> buildProblem(HttpStatus status, String title, String detail) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+    @ExceptionHandler(StudentVersionRequiredException.class)
+    public ResponseEntity<ProblemDetail> handleMissingVersion(StudentVersionRequiredException exception) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "Student version required",
+                exception.getMessage()
+        );
+    }
 
+    @ExceptionHandler(StudentVersionConflictException.class)
+    public ResponseEntity<ProblemDetail> handleVersionConflict(StudentVersionConflictException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+
+        problem.setTitle("Student version conflict");
+        problem.setProperty("code", "STUDENT_VERSION_CONFLICT");
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    private ResponseEntity<ProblemDetail> buildProblem(
+            HttpStatus status, String title, String detail
+    ) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setTitle(title);
 
-        return ResponseEntity
-                .status(status)
-                .body(problem);
+        return ResponseEntity.status(status).body(problem);
     }
 }

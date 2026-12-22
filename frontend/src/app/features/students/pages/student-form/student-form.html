@@ -29,6 +29,22 @@
         {{ errorMessage() }}
       </div>
     }
+  @if (versionConflict()) {
+    <div class="version-conflict" role="alert">
+      <strong>Cadastro atualizado por outro usuário</strong>
+      <p>
+        Recarregue os dados mais recentes antes de continuar.
+        Você pode copiar suas alterações antes de recarregar.
+      </p>
+        <button
+          type="button"
+          class="version-conflict-button"
+          [disabled]="loading() || saving()"
+          (click)="reloadStudent()">
+          Recarregar cadastro
+        </button>
+      </div>
+    }
 
     <form
       class="student-form"

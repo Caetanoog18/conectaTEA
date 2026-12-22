@@ -1,12 +1,13 @@
 package com.github.caetanoog18.conectatea.student.api.dto;
 
-import org.hibernate.validator.constraints.br.CPF;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.br.CPF;
 
 import java.time.LocalDate;
 
@@ -40,6 +41,31 @@ public record StudentRequest(
 
         @NotBlank(message = "CPF is required")
         @CPF(message = "CPF must be valid")
-        String cpf
+        String cpf,
+
+        @PositiveOrZero(message = "Version must be zero or greater")
+        Long version
 ) {
+        public StudentRequest(
+                String fullName,
+                String preferredName,
+                LocalDate birthDate,
+                String enrollmentNumber,
+                Integer schoolYear,
+                String gradeLevel,
+                String className,
+                String cpf
+        ) {
+                this(
+                        fullName,
+                        preferredName,
+                        birthDate,
+                        enrollmentNumber,
+                        schoolYear,
+                        gradeLevel,
+                        className,
+                        cpf,
+                        null
+                );
+        }
 }

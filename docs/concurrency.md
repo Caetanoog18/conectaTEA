@@ -128,3 +128,60 @@ o processador, a memória e a revisão Git.
 
 Os resultados experimentais devem ser interpretados
 considerando a carga do sistema e os recursos disponíveis.
+
+## Concorrência aplicada ao domínio
+
+O cadastro de estudantes utiliza controle otimista de concorrência
+por meio do mecanismo de versionamento do Hibernate.
+
+A coluna row_version armazena a versão atual de cada registro.
+
+Durante a edição, o cliente envia a versão recebida na consulta
+do estudante. A aplicação compara essa versão com aquela
+persistida no PostgreSQL.
+
+Em caso de divergência, a API retorna HTTP 409 com o código
+STUDENT_VERSION_CONFLICT.
+
+O Hibernate também verifica a versão durante a persistência,
+protegendo operações de escrita sobrepostas.
+
+### Integridade de cadastros
+
+Os testes de integração utilizam transações independentes
+para verificar restrições de unicidade envolvendo:
+
+- CPF de usuários.
+- CPF de estudantes por instituição.
+- Matrícula por instituição.
+- Vínculos profissionais ativos.
+
+### Isolamento institucional
+
+Os testes verificam a possibilidade de utilizar os mesmos
+identificadores de cadastro em instituições distintas,
+respeitando as regras de unicidade de cada entidade.
+
+As consultas devem considerar a instituição correspondente
+ao registro solicitado.
+
+### Consistência do cache
+
+A contagem de estudantes utiliza chaves do Redis compostas
+pelo identificador da instituição e pela versão da contagem.
+
+A criação e a exclusão de estudantes alteram a versão
+mantida pelo PostgreSQL.
+
+Uma gravação atrasada associada à versão anterior permanece
+isolada da chave utilizada pelas consultas posteriores.
+
+### Experimentos de integração
+
+Os testes utilizam PostgreSQL e Redis isolados por Testcontainers.
+
+Os cenários incluem atualizações concorrentes,
+revogação de vínculos, cadastros simultâneos
+e gravações atrasadas no cache.
+
+Os testes utilizam dados sintéticos.

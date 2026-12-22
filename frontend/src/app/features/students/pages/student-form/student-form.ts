@@ -34,6 +34,9 @@ export class StudentForm {
 
   readonly editMode = this.studentId !== null;
 
+  private studentVersion: number | undefined;
+  readonly versionConflict = signal(false);
+
   readonly loading = signal(this.editMode);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -100,6 +103,15 @@ export class StudentForm {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.versionConflict()) {
+      this.errorMessage.set('Recarregue o cadastro antes de tentar salvar novamente.');
+      return;
+    }
+
+    if (this.editMode && this.studentVersion == null) {
+      this.errorMessage.set('Não foi possível identificar a versão do cadastro. Recarregue a página.');
+      return;
+    }
 
     const value = this.form.getRawValue();
 
@@ -112,6 +124,7 @@ export class StudentForm {
       gradeLevel: value.gradeLevel.trim(),
       className: value.className.trim(),
       cpf: normalizeCpf(value.cpf),
+      ...(this.editMode ? {version: this.studentVersion} : {})
     };
 
     this.saving.set(true);
@@ -150,6 +163,8 @@ export class StudentForm {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: student => {
+          this.studentVersion = student.version;
+          this.versionConflict.set(false);
           this.form.patchValue({
             fullName: student.fullName,
             preferredName:
@@ -181,21 +196,45 @@ export class StudentForm {
     }
 
     if (error.status === 409) {
-      return 'Esta matrícula já está sendo utilizada.';
-    }
+      if (error.error?.code === 'STUDENT_VERSION_CONFLICT') {
+        this.versionConflict.set(true);
 
-    if (error.status === 400) {
-      return error.error?.detail ??
-        'Verifique os dados informados.';
-    }
+        return 'Este cadastro foi alterado por outro usuário. ' +
+          'Suas alterações ainda não foram salvas.';
+      }
 
-    if (error.status === 409) {
+      if (error.error?.title === 'CPF already in use') {
+        return 'Este CPF já está sendo utilizado.';
+      }
+
+      if (error.error?.title === 'Enrollment number already in use') {
+        return 'Esta matrícula já está sendo utilizada.';
+      }
+
       return 'O CPF ou a matrícula já está sendo utilizado em outro cadastro.';
     }
 
-    return error.error?.detail ??
-      'Não foi possível salvar o estudante.';
+    if (error.status === 400) {
+      return error.error?.detail ?? 'Verifique os dados informados.';
+    }
 
+    return error.error?.detail ?? 'Não foi possível salvar o estudante.';
+  }
+  reloadStudent(): void {
+    if (!this.studentId || this.loading() || this.saving()) {
+      return;
+    }
 
+    const confirmed = window.confirm(
+      'Ao recarregar, as alterações locais serão descartadas. Deseja continuar?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.loadStudent(this.studentId);
   }
 }

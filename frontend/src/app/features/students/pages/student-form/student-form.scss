@@ -140,3 +140,46 @@
     grid-column: auto;
   }
 }
+
+.version-conflict {
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid #e5b347;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #78350f;
+
+  strong {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    margin: 0 0 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+.version-conflict-button {
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: #92400e;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #78350f;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

@@ -68,6 +68,7 @@ services:
       APP_PRIVACY_LOOKUPKEYFILE: /run/secrets/messaging-lookup
 
       APP_MESSAGING_ENABLED: ${MESSAGING_ENABLED:-true}
+      MESSAGING_POLL_MS: ${MESSAGING_POLL_MS:-500}
 
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"

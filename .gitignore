@@ -45,7 +45,6 @@ application-secrets.properties
 *.log
 logs/
 
-
 run_application_backend_test.txt
 
 frontend/.vscode
@@ -78,3 +77,10 @@ data-lookup-v*
 /backups/
 /key-backups/
 
+# Local observability environment
+.env.observability
+.observability/
+performance/observability/results/
+
+__pycache__/
+*.pyc

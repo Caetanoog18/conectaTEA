@@ -1,0 +1,232 @@
+groups:
+
+  - name: conectatea-availability
+
+    rules:
+
+      - alert: ConectaTeaApiUnavailable
+
+        expr: |
+          (max(up{job="conectatea-api"}) == 0)
+          or absent(up{job="conectatea-api"})
+
+        for: 30s
+
+        labels:
+          severity: critical
+
+        annotations:
+          summary: API principal indisponível
+
+      - alert: NotificationServiceUnavailable
+
+        expr: |
+          (max(up{job="notification-service"}) == 0)
+          or absent(up{job="notification-service"})
+
+        for: 30s
+
+        labels:
+          severity: critical
+
+        annotations:
+          summary: Microsserviço de notificações indisponível
+
+      - alert: RabbitMqUnavailable
+
+        expr: |
+          (max(up{job="rabbitmq"}) == 0)
+          or absent(up{job="rabbitmq"})
+
+        for: 30s
+
+        labels:
+          severity: critical
+
+        annotations:
+          summary: Métricas do RabbitMQ indisponíveis
+
+  - name: conectatea-notifications
+
+    rules:
+
+      - alert: OutboxBacklog
+
+        expr: |
+          max(
+            conectatea_outbox_events{status="PENDING"}
+          ) > 50
+
+        for: 1m
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Acúmulo de eventos na Outbox
+
+      - alert: InboxBacklog
+
+        expr: |
+          max(
+            conectatea_inbox_events{status="PENDING"}
+          ) > 50
+
+        for: 1m
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Acúmulo de notificações pendentes
+
+      - alert: NotificationDeliveryDelayed
+
+        expr: |
+          max(
+            conectatea_inbox_oldest_pending_seconds
+          ) > 60
+
+        for: 30s
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Notificações aguardando processamento
+
+      - alert: DeadLetterQueueNotEmpty
+
+        expr: |
+          max(
+            rabbitmq_queue_messages_ready{
+              queue="conectatea.invitation.dlq"
+            }
+          ) > 0
+
+        for: 15s
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Existem mensagens na DLQ
+
+      - alert: UnreportedNotifications
+
+        expr: |
+          max(conectatea_inbox_unreported) > 0
+
+        for: 1m
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Resultados aguardando confirmação da API
+
+      - alert: ExpiredNotificationReservations
+
+        expr: |
+          max(
+            conectatea_inbox_expired_reservations
+          ) > 0
+
+        for: 30s
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Reservas de processamento expiradas
+
+      - alert: OutboxMetricsCollectionFailed
+
+        expr: |
+          conectatea_outbox_collection_success == 0
+          or
+          time() - conectatea_outbox_collection_timestamp_seconds > 30
+
+        for: 20s
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Falha na coleta de métricas da Outbox
+
+      - alert: InboxMetricsCollectionFailed
+
+        expr: |
+          conectatea_inbox_collection_success == 0
+          or
+          time() - conectatea_inbox_collection_timestamp_seconds > 30
+
+        for: 20s
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: Falha na coleta de métricas da Inbox
+
+  - name: conectatea-performance
+
+    rules:
+
+      - alert: HighHttpLatency
+
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(
+                http_server_requests_seconds_bucket{
+                  job="conectatea-api",
+                  uri="/api/invitations",
+                  method="POST"
+                }[2m]
+              )
+            )
+          ) > 0.5
+
+        for: 1m
+
+        labels:
+          severity: warning
+
+        annotations:
+          summary: P95 HTTP superior a 500 ms
+
+      - alert: HighHttpErrorRate
+
+        expr: |
+          (
+            sum(
+              rate(
+                http_server_requests_seconds_count{
+                  job="conectatea-api",
+                  status=~"5.."
+                }[2m]
+              )
+            )
+            /
+            clamp_min(
+              sum(
+                rate(
+                  http_server_requests_seconds_count{
+                    job="conectatea-api"
+                  }[2m]
+                )
+              ),
+              0.001
+            )
+          ) > 0.05
+
+        for: 1m
+
+        labels:
+          severity: critical
+
+        annotations:
+          summary: Taxa HTTP 5xx superior a 5%

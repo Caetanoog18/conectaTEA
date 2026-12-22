@@ -8,7 +8,10 @@ import com.github.caetanoog18.conectatea.identity.domain.User;
 import com.github.caetanoog18.conectatea.identity.infrastructure.UserRepository;
 import com.github.caetanoog18.conectatea.institution.application.CurrentInstitutionService;
 import com.github.caetanoog18.conectatea.institution.infrastructure.InstitutionMembershipRepository;
+import com.github.caetanoog18.conectatea.messaging.InvitationOutbox;
 import com.github.caetanoog18.conectatea.shared.domain.Cpf;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -36,6 +39,8 @@ public class InvitationService {
     private final AuditEventRepository audit;
     private final Clock clock;
     private final Duration validity;
+    private final ObjectProvider<InvitationOutbox> outbox;
+    private final boolean messagingEnabled;
 
     public InvitationService(
             InvitationRepository invitations,
@@ -47,13 +52,12 @@ public class InvitationService {
             PasswordEncoder passwordEncoder,
             AuditEventRepository audit,
             Clock clock,
-            @Value("${app.invitation.validity:PT24H}")
-            Duration validity
+            @Value("${app.invitation.validity:PT24H}") Duration validity,
+            ObjectProvider<InvitationOutbox> outbox,
+            @Value("${app.messaging.enabled:false}") boolean messagingEnabled
     ) {
         if (validity.isNegative() || validity.isZero()) {
-            throw new IllegalArgumentException(
-                    "Invitation validity must be positive"
-            );
+            throw new IllegalArgumentException("Invitation validity must be positive");
         }
 
         this.invitations = invitations;
@@ -66,6 +70,8 @@ public class InvitationService {
         this.audit = audit;
         this.clock = clock;
         this.validity = validity;
+        this.outbox = outbox;
+        this.messagingEnabled = messagingEnabled;
     }
 
     @Transactional
@@ -73,9 +79,7 @@ public class InvitationService {
         UUID institutionId = institutions.requireAdministrator();
         UUID administratorId = institutions.getCurrent().userId();
 
-        String email = request.email()
-                .strip()
-                .toLowerCase(Locale.ROOT);
+        String email = request.email().strip().toLowerCase(Locale.ROOT);
 
         if (users.existsByEmailIgnoreCase(email)) {
             throw registrationConflict();
@@ -98,13 +102,14 @@ public class InvitationService {
         invitations.revokePending(institutionId, email, now);
 
         try {
-            invitations.save(
-                    invitation,
-                    tokens.hash(token),
-                    now
-            );
+            invitations.save(invitation, tokens.hash(token), now);
         } catch (DataIntegrityViolationException exception) {
             throw registrationConflict();
+        }
+
+        if (messagingEnabled) {
+            outbox.getObject().enqueue(invitation, token);
+            return;
         }
 
         mail.send(invitation, token);
@@ -119,7 +124,6 @@ public class InvitationService {
         String cpf = Cpf.normalize(request.cpf());
 
         validateRegistration(invitation.email(), cpf);
-
         validatePassword(request.password());
 
         User user = new User(
@@ -138,10 +142,7 @@ public class InvitationService {
                     saved.getId()
             );
 
-            if (!invitations.markAccepted(
-                    invitation.id(),
-                    clock.instant()
-            )) {
+            if (!invitations.markAccepted(invitation.id(), clock.instant())) {
                 throw invalidInvitation();
             }
 

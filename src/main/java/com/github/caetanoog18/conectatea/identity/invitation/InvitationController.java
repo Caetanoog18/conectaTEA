@@ -35,7 +35,7 @@ public class InvitationController {
             responses = {
                     @ApiResponse(
                             responseCode = "204",
-                            description = "Convite enviado"
+                            description = "Convite registrado para entrega"
                     ),
                     @ApiResponse(
                             responseCode = "400",

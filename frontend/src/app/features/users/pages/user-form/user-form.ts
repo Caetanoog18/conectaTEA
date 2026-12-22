@@ -79,7 +79,7 @@ export class UserForm {
     ).subscribe({
       next: () => {
         this.successMessage.set(
-          `Convite enviado para ${email}.`
+          `Convite registrado para ${email}. O envio do e-mail poderá levar alguns instantes.`
         );
 
         this.form.reset();

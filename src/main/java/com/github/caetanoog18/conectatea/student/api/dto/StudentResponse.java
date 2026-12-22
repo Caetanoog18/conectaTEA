@@ -18,7 +18,8 @@ public record StudentResponse(
         boolean active,
         Instant createdAt,
         Instant updatedAt,
-        String cpf
+        String cpf,
+        long version
 ) {
     public static StudentResponse from(Student student) {
         return new StudentResponse(
@@ -33,7 +34,8 @@ public record StudentResponse(
                 student.isActive(),
                 student.getCreatedAt(),
                 student.getUpdatedAt(),
-                student.getCpf()
+                student.getCpf(),
+                student.getVersion()
         );
     }
 }

@@ -141,17 +141,18 @@ class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
         Student student = persistStudent("MAT-2026-001", "João da Silva");
 
         String requestBody = """
-                {
-                  "fullName": "João Pedro da Silva",
-                  "preferredName": "João",
-                  "birthDate": "2015-03-12",
-                  "enrollmentNumber": "mat-2026-001",
-                  "schoolYear": 2026,
-                  "gradeLevel": "5º ano",
-                  "className": "Turma B",
-                  "cpf": "52998224725"
-                }
-                """;
+        {
+          "fullName": "João Pedro da Silva",
+          "preferredName": "João",
+          "birthDate": "2015-03-12",
+          "enrollmentNumber": "mat-2026-001",
+          "schoolYear": 2026,
+          "gradeLevel": "5º ano",
+          "className": "Turma B",
+          "cpf": "52998224725",
+          "version": %d
+        }
+        """.formatted(student.getVersion());
 
         MvcResult result = mockMvc.perform(
                         put("/api/students/{studentId}", student.getId())
@@ -358,5 +359,78 @@ class StudentManagementIntegrationTest extends RegistrationIntegrationSupport {
         mockMvc.perform(get("/api/students/{studentId}", otherStudentId)
                         .with(withRole("ADMINISTRATOR")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnStudentVersion() throws Exception {
+        Student student = persistStudent("MAT-VERSION-001", "Student Version");
+
+        mockMvc.perform(get("/api/students/{studentId}", student.getId())
+                        .with(withRole("ADMINISTRATOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(student.getVersion()));
+    }
+
+    @Test
+    void shouldRejectStudentUpdateWithoutVersion() throws Exception {
+        Student student = persistStudent("MAT-VERSION-002", "Student Version");
+
+        String body = studentRequestBody(
+                "MAT-VERSION-002",
+                "Updated Student"
+        );
+
+        mockMvc.perform(put("/api/students/{studentId}", student.getId())
+                        .with(withRole("ADMINISTRATOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Student version required"));
+    }
+
+    @Test
+    void shouldRejectOutdatedStudentVersion() throws Exception {
+        Student student = persistStudent("MAT-VERSION-003", "Original Student");
+        long oldVersion = student.getVersion();
+
+        student.update(
+                "Updated Student",
+                null,
+                student.getBirthDate(),
+                student.getEnrollmentNumber(),
+                student.getSchoolYear(),
+                student.getGradeLevel(),
+                student.getClassName(),
+                student.getCpf()
+        );
+
+        studentRepository.saveAndFlush(student);
+
+        assertThat(student.getVersion()).isGreaterThan(oldVersion);
+
+        String body = """
+            {
+              "fullName": "Outdated Student",
+              "preferredName": null,
+              "birthDate": "2015-03-12",
+              "enrollmentNumber": "MAT-VERSION-003",
+              "schoolYear": 2026,
+              "gradeLevel": "5º ano",
+              "className": "Turma A",
+              "cpf": "%s",
+              "version": %d
+            }
+            """.formatted(student.getCpf(), oldVersion);
+
+        mockMvc.perform(put("/api/students/{studentId}", student.getId())
+                        .with(withRole("ADMINISTRATOR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STUDENT_VERSION_CONFLICT"));
+
+        Student preserved = studentRepository.findById(student.getId()).orElseThrow();
+
+        assertThat(preserved.getFullName()).isEqualTo("Updated Student");
     }
 }

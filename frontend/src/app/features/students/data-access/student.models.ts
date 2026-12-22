@@ -11,6 +11,7 @@ export interface Student {
   active: boolean;
   createdAt: string;
   updatedAt: string;
+  version?: number;
 }
 
 export interface StudentRequest {
@@ -22,4 +23,5 @@ export interface StudentRequest {
   gradeLevel: string;
   className: string;
   cpf: string;
+  version?: number;
 }

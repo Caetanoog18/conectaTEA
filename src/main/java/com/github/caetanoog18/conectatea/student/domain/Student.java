@@ -14,9 +14,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,6 +30,10 @@ public class Student implements ProtectedEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long version;
 
     @Column(name = "institution_id", updatable = false)
     private UUID institutionId;
@@ -93,8 +97,6 @@ public class Student implements ProtectedEntity {
         this.className = normalizeOptionalText(className);
         this.cpf = Cpf.normalize(cpf);
 
-        // Sinaliza ao Hibernate uma alteração
-        // nos atributos protegidos.
         this.cpfEncrypted = new byte[0];
     }
 
@@ -137,6 +139,8 @@ public class Student implements ProtectedEntity {
     public UUID getId() {
         return id;
     }
+
+    public long getVersion() {return version;}
 
     public String getFullName() {
         return fullName;

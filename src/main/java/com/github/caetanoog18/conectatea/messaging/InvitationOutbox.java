@@ -157,16 +157,16 @@ public class InvitationOutbox {
     @Transactional(propagation = Propagation.MANDATORY)
     public void sent(UUID eventId) {
         database.update("""
-                UPDATE invitation_outbox
-                SET status = 'SENT',
-                    attempts = attempts + 1,
-                    token_encrypted = NULL,
-                    completed_at = CURRENT_TIMESTAMP,
-                    updated_at = CURRENT_TIMESTAMP,
-                    last_error = NULL
-                WHERE id = ?
-                  AND status = 'PENDING'
-                """, eventId);
+            UPDATE invitation_outbox
+            SET status = 'SENT',
+                attempts = attempts + 1,
+                token_encrypted = NULL,
+                completed_at = clock_timestamp(),
+                updated_at = clock_timestamp(),
+                last_error = NULL
+            WHERE id = ?
+              AND status = 'PENDING'
+            """, eventId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

@@ -84,3 +84,5 @@ performance/observability/results/
 
 __pycache__/
 *.pyc
+# Local PDF performance experiments
+/performance/reports/results/
